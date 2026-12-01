@@ -282,6 +282,8 @@ For a real deployment, set `ENVIRONMENT=production`, `COOKIE_SECURE=true`, a str
 
 The product is one React SPA plus one FastAPI service, both already containerised. Host them on one origin behind nginx (simplest, and cookies work unchanged) or split them between a static host and an API host.
 
+The repository includes a `render.yaml` Blueprint that creates both services on Render: a Docker web service for the API and a static site for the SPA, with the SPA fallback route already configured. Values marked `sync: false` are filled in from the Render dashboard so no secret is committed.
+
 ### 1. Production settings
 
 Generate a key, then set these on the API host:
