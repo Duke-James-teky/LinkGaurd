@@ -52,11 +52,19 @@ async def lifespan(_: FastAPI):
     if settings.seed_on_startup:
         from app.db.seed import ensure_seed_data
 
-        with SessionLocal() as db:
+        # Seeding is idempotent but chatty, so a hosted database can drop the
+        # connection mid-run. Retry once with a fresh pool before giving up.
+        for attempt in (1, 2):
             try:
-                ensure_seed_data(db)
+                with SessionLocal() as db:
+                    ensure_seed_data(db)
+                break
             except Exception as exc:  # pragma: no cover - seed safety
-                logger.warning("Seed data could not be applied: %s", exc)
+                engine.dispose()
+                if attempt == 2:
+                    logger.warning("Seed data could not be applied: %s", exc)
+                else:
+                    logger.warning("Seed attempt %s failed (%s); retrying", attempt, exc)
     yield
 
 

@@ -16,6 +16,20 @@ if settings.database_url.startswith("sqlite"):
     _connect_args["check_same_thread"] = False
     if ":memory:" in settings.database_url:
         _engine_kwargs["poolclass"] = StaticPool
+else:
+    # Hosted Postgres behind a pooler (Supabase/Supavisor, PgBouncer) closes idle
+    # sessions without warning. Recycle before that happens and use TCP keepalives
+    # so a silently dropped socket is detected instead of erroring mid-query.
+    _engine_kwargs["pool_recycle"] = 300
+    _connect_args.update(
+        {"keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 5}
+    )
+    # Supabase's session pooler allows only 15 clients for the whole project
+    # (error EMAXCONNSESSION), so a single process must not claim the entire
+    # budget: the defaults (5 pooled + 10 overflow) would exhaust it alone.
+    _engine_kwargs["pool_size"] = 3
+    _engine_kwargs["max_overflow"] = 2
+    _engine_kwargs["pool_timeout"] = 30
 
 engine = create_engine(
     settings.database_url,

@@ -316,6 +316,11 @@ cd backend
 
 The API image runs this on start (`RUN_MIGRATIONS=false` on extra containers to skip it).
 
+Supabase's session pooler (`:5432`) allows only **15 client connections for the whole project** and refuses new ones with `EMAXCONNSESSION` when they are used up. The app therefore caps its pool at `3 + 2` connections per process, and severed sessions free themselves a few minutes after a crash. Two consequences worth knowing:
+
+- Keep `SEED_ON_STARTUP=false` in steady state; a boot that has to seed holds a connection for ~30 seconds and doubles the load during a zero-downtime deploy.
+- If you need more concurrency than one process provides, switch `DATABASE_URL` to the transaction pooler (`:6543`) and set `prepare_threshold=None` in `connect_args`, since transaction mode cannot hold session-level prepared statements.
+
 ### 3. API container
 
 ```bash
