@@ -11,8 +11,11 @@ services:
   - type: web
     name: linkguard-api
     runtime: docker
-    # Free works for a trial but sleeps after 15 minutes idle; a real audience wants Starter.
-    plan: starter
+    # ZERO-COST: free web service (512 MB, 0.1 vCPU, 750 instance-hours/month).
+    # Sleeps after 15 minutes idle; use a free uptime monitor (e.g. UptimeRobot)
+    # to ping /health every 5 minutes and keep it warm (stays within 750 h/month).
+    # Do NOT change to a paid plan without the owner's explicit approval.
+    plan: free
     region: frankfurt
     rootDir: backend
     dockerfilePath: ./Dockerfile

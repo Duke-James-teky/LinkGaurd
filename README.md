@@ -284,6 +284,19 @@ The product is one React SPA plus one FastAPI service, both already containerise
 
 The repository includes a `render.yaml` Blueprint that creates both services on Render: a Docker web service for the API and a static site for the SPA, with the SPA fallback route already configured. Values marked `sync: false` are filled in from the Render dashboard so no secret is committed.
 
+### Free-tier (zero-cost) deployment
+
+This project is configured to deploy on **free tiers only**. Do not move any service to a paid plan without the owner's explicit approval.
+
+- **Backend (FastAPI):** Render free web service (`plan: free` in `render.yaml`). 512 MB RAM, 0.1 vCPU, 750 instance-hours/month (enough for one service 24/7). Spins down after 15 minutes idle; wake takes ~1 minute. Keep it warm with a free uptime monitor (UptimeRobot, 5-minute checks) pinging `GET /health`.
+- **Frontend (React/Vite):** Cloudflare Pages free tier (unlimited bandwidth, 500 builds/month, 100 custom domains, automatic HTTPS, no card). SPA fallback is provided by `frontend/public/_redirects`. Build command `npm run build`, output directory `dist`, env var `VITE_API_BASE_URL`.
+- **Database:** Supabase free tier (already provisioned). Note: free projects pause after 7 days of inactivity; resume in the Supabase dashboard before demos.
+- **Cache / rate limiting:** leave `REDIS_URL` empty → in-memory. **Celery worker/beat are not run on the free tier** (no second process / hours budget); expired-scan cleanup and one-time-token sweeping are skipped. Token expiry is still enforced at use time.
+- **Media / uploads:** local disk on Render free is ephemeral and is wiped on restart/redeploy. Feedback attachments and generated PDFs will not persist. Migrating these to Supabase Storage is a follow-up if persistence is required.
+- **Free domain:** each host provides a free subdomain — frontend `*.pages.dev`, backend `*.onrender.com`. A custom apex domain (e.g. `linkguard.app`) is a registrar cost (~US$10–15/yr) and is not required to run the app.
+
+If an always-on backend (no sleep) is needed without paying, the alternatives are Northflank Sandbox (2 services, always on, no card, card verification only) or an Oracle Cloud Always Free VM (card verification required, capacity varies by region). Both require more setup than Render.
+
 ### 1. Production settings
 
 Generate a key, then set these on the API host:
