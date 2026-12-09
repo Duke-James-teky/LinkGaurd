@@ -151,3 +151,76 @@ def test_support_upload_is_linked_to_the_ticket_conversation(user_client, tmp_pa
     assert len(attachments) == 1
     assert attachments[0]["id"] == uploaded.json()["id"]
     assert attachments[0]["original_name"] == "report.pdf"
+
+def test_cloudinary_sdk_uses_private_resource_types_for_video_and_raw(monkeypatch):
+    import sys
+    import types
+
+    from app.services import media_service
+
+    calls = {"uploads": [], "downloads": []}
+
+    fake_cloudinary = types.ModuleType("cloudinary")
+    fake_cloudinary.config = lambda **kwargs: None
+
+    fake_uploader = types.ModuleType("cloudinary.uploader")
+
+    def fake_upload(data, **kwargs):
+        calls["uploads"].append(kwargs)
+        return {
+            "public_id": f"linkguard/support/{kwargs['folder'].split('/')[-1]}/{kwargs['public_id']}",
+            "format": "pdf" if kwargs["resource_type"] == "raw" else "mp4",
+        }
+
+    fake_uploader.upload = fake_upload
+    fake_uploader.destroy = lambda *args, **kwargs: {"result": "ok"}
+
+    fake_utils = types.ModuleType("cloudinary.utils")
+
+    def fake_private_download_url(public_id, file_format, **kwargs):
+        calls["downloads"].append(
+            {"public_id": public_id, "file_format": file_format, **kwargs}
+        )
+        return "https://api.cloudinary.test/private-download"
+
+    fake_utils.private_download_url = fake_private_download_url
+    fake_cloudinary.uploader = fake_uploader
+    fake_cloudinary.utils = fake_utils
+
+    monkeypatch.setitem(sys.modules, "cloudinary", fake_cloudinary)
+    monkeypatch.setitem(sys.modules, "cloudinary.uploader", fake_uploader)
+    monkeypatch.setitem(sys.modules, "cloudinary.utils", fake_utils)
+    monkeypatch.setattr(settings, "cloudinary_cloud_name", "test-cloud")
+    monkeypatch.setattr(settings, "cloudinary_api_key", "test-key")
+    monkeypatch.setattr(settings, "cloudinary_api_secret", "test-secret")
+
+    video = media_service.upload_private_attachment(
+        _mp4(),
+        content_type="video/mp4",
+        original_name="clip.mp4",
+        ticket_id="ticket-video",
+    )
+    document = media_service.upload_private_attachment(
+        b"%PDF-1.4\\nprivate document",
+        content_type="application/pdf",
+        original_name="report.pdf",
+        ticket_id="ticket-document",
+    )
+
+    assert video["storage_resource_type"] == "video"
+    assert document["storage_resource_type"] == "raw"
+    assert calls["uploads"][0]["type"] == "authenticated"
+    assert calls["uploads"][0]["resource_type"] == "video"
+    assert calls["uploads"][1]["type"] == "authenticated"
+    assert calls["uploads"][1]["resource_type"] == "raw"
+    assert calls["uploads"][1]["public_id"].endswith(".pdf")
+
+    url = media_service.private_download_url(
+        public_id=document["stored_name"],
+        resource_type="raw",
+        file_format="pdf",
+    )
+    assert url == "https://api.cloudinary.test/private-download"
+    assert calls["downloads"][0]["type"] == "authenticated"
+    assert calls["downloads"][0]["resource_type"] == "raw"
+    assert calls["downloads"][0]["attachment"] is True
