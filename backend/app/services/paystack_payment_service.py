@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -18,7 +17,7 @@ from app.models.user import User
 from app.services import paystack_service
 from app.services.audit_service import record_audit
 from app.services.notification_service import notify
-from app.services.subscription_service import activate, get_subscription, plan_by_code
+from app.services.subscription_service import activate, plan_by_code
 
 logger = logging.getLogger(__name__)
 
