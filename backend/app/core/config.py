@@ -200,8 +200,10 @@ class Settings(BaseSettings):
                     raise ValueError("Live Paystack secret key is required when Premium is enabled.")
                 if not self.paystack_public_key.startswith("pk_live_"):
                     raise ValueError("Live Paystack public key is required when Premium is enabled.")
-                if not self.paystack_webhook_secret:
-                    raise ValueError("PAYSTACK_WEBHOOK_SECRET is required when Premium is enabled.")
+                if not self.paystack_webhook_secret.startswith("whsec_"):
+                    raise ValueError(
+                        "PAYSTACK_WEBHOOK_SECRET must be a Paystack webhook signing secret beginning with whsec_."
+                    )
                 if self.paystack_base_url.rstrip("/") != "https://api.paystack.co":
                     raise ValueError("PAYSTACK_BASE_URL must be the official HTTPS Paystack endpoint.")
         return self
