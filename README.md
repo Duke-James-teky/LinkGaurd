@@ -32,7 +32,7 @@ LinkGuard is a full-stack link and QR inspection workspace with a practical secu
 - In-app notifications with per-category preferences.
 - Feedback and support tickets with replies and private attachments.
 - Guided onboarding tour that can be restarted; account deletion and privacy controls.
-- Premium plans and a manual OPay payment flow (see below).
+- Premium plans with Paystack-hosted checkout and server-verified settlement (see below).
 
 ### Administration
 - Platform overview with real database counts and charts (no fabricated statistics).
@@ -40,7 +40,7 @@ LinkGuard is a full-stack link and QR inspection workspace with a practical secu
 - Question bank CRUD, review workflow, analytics, CSV/Excel import preview and optional AI-generated drafts.
 - Lesson, category, daily-tip and Threat Watch management.
 - Feedback inbox with status/priority handling and staff replies.
-- Manual payment verification and rejection; every privileged action is audit-logged.
+- Payment history and Paystack settlement monitoring; every privileged action is audit-logged.
 - Audit log viewer and database-backed settings with deployment information.
 
 ---
@@ -49,7 +49,7 @@ LinkGuard is a full-stack link and QR inspection workspace with a practical secu
 
 | Layer | Stack |
 | --- | --- |
-| Frontend | React 18, Vite 6, Tailwind CSS 3, React Router 6, TanStack Query 5, Recharts, Lucide |
+| Frontend | React 18, Vite 6, Tailwind CSS 3, React Router 7, TanStack Query 5, Recharts, Lucide |
 | Backend | Python 3.13, FastAPI, Pydantic 2, SQLAlchemy 2 (sync), Alembic |
 | Auth | Argon2id password hashing, JWT access/refresh tokens in httpOnly cookies, CSRF double submit |
 | Data | SQLite for local development, PostgreSQL for Docker/production; Redis for cache and rate limiting |
@@ -188,17 +188,23 @@ Configuration is read from environment variables (and `backend/.env`). See `back
 | `GOOGLE_SAFE_BROWSING_API_KEY` | Optional threat feed |
 | `VIRUSTOTAL_API_KEY` | Optional threat feed |
 | `OPENAI_API_KEY` | Optional AI question drafting (admin only) |
-| `PREMIUM_ENABLED` | Gates checkout and trial activation |
-| `OPAY_ACCOUNT_NUMBER`, `OPAY_ACCOUNT_NAME` | Required before enabling Premium; never commit real values |
+| `PREMIUM_ENABLED` | Gates checkout and trial activation; default is `false` |
+| `PAYSTACK_SECRET_KEY` | Server-side Paystack test/live API key; never commit it |
+| `PAYSTACK_PUBLIC_KEY` | Matching Paystack test/live public key |
+| `PAYSTACK_WEBHOOK_SECRET` | Paystack `whsec_` signing secret for webhook verification |
+| `PAYSTACK_CALLBACK_URL` | Optional frontend callback URL; must match the configured frontend origin and callback route |
+| `BREVO_API_KEY` | Server-side Brevo transactional email API key |
+| `BREVO_SENDER_EMAIL` | Verified sender address configured in Brevo |
+| `BREVO_SENDER_NAME`, `BREVO_REPLY_TO_EMAIL` | Optional sender display name and reply-to address |
+| `SMTP_*` | Local-development email fallback when Brevo is not configured |
 | `WHATSAPP_SUPPORT_NUMBER` | Support number; defaults to `+2349112305039` |
-| `SMTP_*` | Email delivery; without it, verification/reset tokens are returned only outside production |
 | `SENTRY_DSN` | Optional error reporting |
 
 Production guardrails are enforced by the settings validator: a weak/default `SECRET_KEY`, `COOKIE_SECURE=false`, or wildcard CORS causes startup to fail.
 
 ---
 
-## Premium and manual payments
+## Premium and Paystack payments
 
 Published prices, exactly as configured:
 
@@ -208,11 +214,21 @@ Published prices, exactly as configured:
 | Six months | **₦10,000** |
 | Annual | **₦20,000** |
 
-- Payment is **manual OPay transfer only**. There is no Paystack integration and no card storage.
-- Account details are supplied by `OPAY_ACCOUNT_NUMBER` / `OPAY_ACCOUNT_NAME`; they are returned only inside authenticated checkout and only when `PREMIUM_ENABLED=true`. They are never included in public pages or source defaults.
-- The user submits the transaction reference. An administrator compares it with the transfer and explicitly verifies or rejects it. **Nothing is auto-approved.**
-- A four-day trial (`TRIAL_DAYS=4`) is modelled server-side but is not activated before Premium is ready; trial use is recorded once.
-- To launch Premium: set the OPay variables, set `PREMIUM_ENABLED=true`, restart the API, then verify the checkout page and account details as an administrator.
+- New Premium checkouts use Paystack's hosted checkout page. LinkGuard never handles or stores card numbers, CVVs, PINs or OTPs.
+- The backend creates a unique payment reference and initializes a NGN transaction with the expected amount and the signed-in user's email.
+- The browser is redirected to the Paystack authorization URL. Returning to the frontend is not proof of payment: the backend verifies the reference directly with Paystack before activating Premium.
+- The webhook endpoint `POST /api/v1/webhooks/paystack` verifies the exact raw request body using the Paystack signing secret. It supports the timestamped `Paystack-Signature` header, five-minute replay protection, rotating `v1` signatures and the deprecated `X-Paystack-Signature` while the legacy key remains active.
+- Settlement reconciles the provider reference, amount in kobo, NGN currency and customer email against the original LinkGuard payment. Duplicate webhook events are idempotent.
+- Premium is disabled by default. Keep `PREMIUM_ENABLED=false` until the frontend callback route is implemented and test-mode initialize, callback verification and webhook flows have passed. Live Premium requires matching live Paystack keys and a webhook signing secret.
+- There is no automatic recurring charge in this implementation. Each selected plan is a one-time NGN checkout and LinkGuard activates the purchased access period after verified settlement.
+- The previous OPay manual-payment flow is not used for new Paystack checkouts. Legacy OPay columns remain only so historic records can still be read.
+
+### Brevo transactional email
+
+Brevo sends account-verification and password-recovery messages from the backend through the official transactional email endpoint. The API key and sender details are server-side environment variables only. The sender address/domain must be verified in Brevo before delivery will succeed. SMTP remains a local-development fallback; production startup requires Brevo to be configured.
+
+For local development, leave the Paystack keys blank and keep `PREMIUM_ENABLED=false`. Brevo is optional locally when the SMTP fallback is configured. Never put Brevo or Paystack secret values in the frontend environment or commit them to Git.
+
 
 WhatsApp support: **+234 911 230 5039** — <https://wa.me/2349112305039>.
 
