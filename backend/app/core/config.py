@@ -187,8 +187,13 @@ class Settings(BaseSettings):
                 raise ValueError("COOKIE_SECURE must be true in production.")
             if not self.cors_origin_list or "*" in self.cors_origin_list:
                 raise ValueError("CORS_ORIGINS must contain exact frontend origins, never a wildcard.")
-            if not self.database_url.startswith(("postgresql+psycopg://", "postgresql://")):
-                raise ValueError("Production DATABASE_URL must use PostgreSQL.")
+            if not self.database_url.startswith("postgresql+psycopg://"):
+                raise ValueError(
+                    "Production DATABASE_URL must use the psycopg 3 driver prefix: "
+                    "postgresql+psycopg://."
+                )
+            if not self.frontend_url.startswith("https://"):
+                raise ValueError("FRONTEND_URL must use HTTPS in production.")
             if self.payment_provider != "paystack":
                 raise ValueError("Production payment provider must be Paystack.")
             if not self.brevo_email_configured:
