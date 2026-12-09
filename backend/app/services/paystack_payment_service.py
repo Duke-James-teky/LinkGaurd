@@ -128,6 +128,7 @@ def _find_payment(db: Session, reference: str, *, user_id: str | None = None) ->
     )
     if user_id is not None:
         statement = statement.where(Payment.user_id == user_id)
+    statement = statement.with_for_update()
     payment = db.scalar(statement)
     if payment is None:
         raise NotFoundError("That payment could not be found.")
@@ -178,7 +179,7 @@ def _settle_from_provider(
         or actual_amount != payment.amount_kobo
         or currency != "NGN"
         or linked_user is None
-        or (customer_email and customer_email != linked_user.email.lower())
+        or customer_email != linked_user.email.lower()
     )
     if mismatch:
         payment.status = "verification_failed"
@@ -283,7 +284,11 @@ def process_webhook(db: Session, raw_body: bytes, signature: str | None) -> dict
         raise ConflictError("The Paystack webhook event type is missing.", code="invalid_webhook")
 
     reference = str(data.get("reference") or "")[:120] or None
-    provider_id = str(data.get("id") or reference or "unknown")[:120]
+    if event_type == "charge.success" and not reference:
+        raise ConflictError("The Paystack success event has no transaction reference.", code="invalid_webhook")
+    provider_id = str(data.get("id") or reference or "")[:120]
+    if not provider_id:
+        raise ConflictError("The Paystack webhook event has no transaction identifier.", code="invalid_webhook")
     event_key = f"{event_type}:{provider_id}"[:160]
 
     if db.scalar(
@@ -310,7 +315,9 @@ def process_webhook(db: Session, raw_body: bytes, signature: str | None) -> dict
         return {"status": "ignored", "result": "event_not_applicable"}
 
     payment = db.scalar(
-        select(Payment).where(Payment.reference == reference, Payment.provider == "paystack")
+        select(Payment)
+        .where(Payment.reference == reference, Payment.provider == "paystack")
+        .with_for_update()
     )
     if payment is None:
         event.processed_at = utcnow()
