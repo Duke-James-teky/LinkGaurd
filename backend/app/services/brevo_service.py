@@ -37,7 +37,6 @@ def send_transactional_email(recipient: str, subject: str, body: str) -> bool:
         },
         "to": [{"email": recipient}],
         "subject": subject,
-        "textContent": body,
         "htmlContent": (
             '<div style="font-family:Arial,sans-serif;line-height:1.65;color:#172033">'
             '<div style="font-weight:700;font-size:20px;color:#0f766e">LinkGuard</div>'
