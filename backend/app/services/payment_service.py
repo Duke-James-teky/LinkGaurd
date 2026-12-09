@@ -13,7 +13,6 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.errors import (
-    ConflictError,
     NotFoundError,
     ServiceUnavailableError,
     ValidationAppError,
