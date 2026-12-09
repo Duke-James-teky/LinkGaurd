@@ -35,7 +35,6 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id", name="pk_phone_verification_tokens"),
-        sa.UniqueConstraint("token_hash", name="uq_phone_verification_tokens_token_hash"),
     )
     op.create_index(
         "ix_phone_verification_tokens_user_id",
