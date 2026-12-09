@@ -96,6 +96,11 @@ def verify_checkout_payment(
 def submit_payment(
     payload: PaymentCreateRequest, request: Request, db: DbSession, user: CurrentUser
 ) -> dict:
+    if not settings.premium_enabled:
+        raise ServiceUnavailableError(
+            "Premium checkout is not open yet. No payment should be made at this time.",
+            code="premium_not_launched",
+        )
     if settings.payment_provider != "opay_manual":
         raise ServiceUnavailableError(
             "Manual payment references are disabled. Use the secure Paystack checkout.",
