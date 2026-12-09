@@ -44,20 +44,15 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     trust_proxy_headers: bool = True
 
-    # --- Email (optional; required for verification/reset in production) ---
-    smtp_host: str = ""
-    smtp_port: int = 587
-    smtp_username: str = ""
-    smtp_password: str = ""
-    smtp_from: str = ""
-    smtp_from_name: str = ""
-    smtp_timeout: float = 10.0
-    smtp_use_tls: bool = True
+    # --- Transactional email (Brevo) ---------------------------------------
+    brevo_api_key: str = ""
+    brevo_sender_email: str = ""
+    brevo_sender_name: str = "LinkGuard"
+    brevo_reply_to_email: str = ""
 
     # --- Storage ------------------------------------------------------------
     database_url: str = "sqlite:///./linkguard.db"
     db_echo: bool = False
-    redis_url: str = ""
     media_root: str = "./media"
     max_upload_bytes: int = 5 * 1024 * 1024
     allowed_upload_types: str = (
@@ -100,19 +95,17 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
 
-    # --- Premium / payments -------------------------------------------------
+    # --- Premium / Paystack payments ---------------------------------------
     premium_enabled: bool = False
     trial_days: int = 4
-    payment_provider: str = "opay_manual"
-    # Never commit real payment account details. Supply these through the
-    # deployment environment (or an untracked .env file) before enabling Premium.
-    opay_account_number: str = ""
-    opay_account_name: str = ""
-    whatsapp_support_number: str = "+2349112305039"
+    payment_provider: str = "paystack"
+    payment_mode: Literal["test", "live"] = "test"
+    paystack_secret_key: str = ""
+    paystack_base_url: str = "https://api.paystack.co"
+    paystack_callback_url: str = ""
+    whatsapp_support_number: str = ""
 
     # --- Observability ------------------------------------------------------
-    sentry_dsn: str = ""
-    sentry_traces_sample_rate: float = 0.0
     metrics_enabled: bool = True
 
     # --- Seed / bootstrap ---------------------------------------------------
@@ -158,8 +151,25 @@ class Settings(BaseSettings):
                 raise ValueError("SECRET_KEY must be a unique value of at least 32 characters in production.")
             if not self.cookie_secure:
                 raise ValueError("COOKIE_SECURE must be true in production.")
-            if "*" in self.cors_origin_list:
-                raise ValueError("Wildcard CORS origins are not allowed in production.")
+            if "*" in self.cors_origin_list or not self.cors_origin_list:
+                raise ValueError("CORS_ORIGINS must contain explicit production origins.")
+            if not self.database_url.startswith("postgresql+psycopg://"):
+                raise ValueError("DATABASE_URL must use a PostgreSQL psycopg connection in production.")
+            if not self.frontend_url.startswith("https://"):
+                raise ValueError("FRONTEND_URL must use HTTPS in production.")
+            if self.auto_create_tables:
+                raise ValueError("AUTO_CREATE_TABLES must be false in production; use Alembic migrations.")
+            if self.seed_on_startup:
+                raise ValueError("SEED_ON_STARTUP must be false in production after the initial seed.")
+            if not self.brevo_api_key or not self.brevo_sender_email:
+                raise ValueError("BREVO_API_KEY and BREVO_SENDER_EMAIL are required in production.")
+            if self.premium_enabled:
+                if not self.paystack_secret_key or not self.paystack_callback_url:
+                    raise ValueError("PAYSTACK_SECRET_KEY and PAYSTACK_CALLBACK_URL are required when Premium is enabled.")
+                if self.payment_mode != "live" or not self.paystack_secret_key.startswith("sk_live_"):
+                    raise ValueError("Live Premium requires a Paystack live secret key and PAYMENT_MODE=live.")
+                if not self.paystack_callback_url.startswith("https://"):
+                    raise ValueError("PAYSTACK_CALLBACK_URL must use HTTPS in production.")
         return self
 
 

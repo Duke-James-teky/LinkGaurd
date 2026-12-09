@@ -55,11 +55,7 @@ from app.schemas.quiz import (
     QuestionReviewRequest,
     QuestionUpdateRequest,
 )
-from app.schemas.subscription import (
-    AdminPaymentOut,
-    PaymentRejectRequest,
-    PaymentVerifyRequest,
-)
+from app.schemas.subscription import AdminPaymentOut
 from app.schemas.user import AdminUserOut
 from app.services import (
     admin_service,
@@ -618,7 +614,7 @@ def feedback_reply(
 
 
 # --------------------------------------------------------------------------
-# Manual payment verification
+# Payment ledger (Paystack verifies automatically)
 # --------------------------------------------------------------------------
 
 
@@ -636,24 +632,4 @@ def payments(
     )
     return {"items": items, "pagination": page_meta(total, page, page_size)}
 
-
-@router.post("/payments/{payment_id}/approve", response_model=AdminPaymentOut)
-def approve_payment(
-    payment_id: str, payload: PaymentVerifyRequest, request: Request, db: DbSession, admin: AdminUser
-) -> dict:
-    data = payment_service.approve_payment(
-        db, admin=admin, payment_id=payment_id, note=payload.note, request=request
-    )
-    data.update({"user_id": None, "user_email": None, "user_name": None, "verified_by_email": admin.email})
-    return data
-
-
-@router.post("/payments/{payment_id}/reject", response_model=AdminPaymentOut)
-def reject_payment(
-    payment_id: str, payload: PaymentRejectRequest, request: Request, db: DbSession, admin: AdminUser
-) -> dict:
-    data = payment_service.reject_payment(
-        db, admin=admin, payment_id=payment_id, reason=payload.reason, request=request
-    )
-    data.update({"user_id": None, "user_email": None, "user_name": None, "verified_by_email": admin.email})
-    return data
+# --------------------------------------------------------------------------

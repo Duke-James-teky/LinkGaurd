@@ -25,27 +25,9 @@ from app.db.session import SessionLocal, engine
 logger = get_logger(__name__)
 
 
-def _init_sentry() -> None:
-    if not settings.sentry_dsn:
-        return
-    try:  # pragma: no cover - optional dependency / environment dependent
-        import sentry_sdk
-
-        sentry_sdk.init(
-            dsn=settings.sentry_dsn,
-            environment=settings.environment,
-            traces_sample_rate=settings.sentry_traces_sample_rate,
-            send_default_pii=False,
-        )
-        logger.info("Sentry error reporting enabled")
-    except Exception as exc:  # pragma: no cover
-        logger.warning("Sentry could not be initialised: %s", exc)
-
-
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     configure_logging()
-    _init_sentry()
     if settings.auto_create_tables:
         Base.metadata.create_all(bind=engine)
         logger.info("Database schema ensured")
@@ -122,9 +104,10 @@ def readiness() -> JSONResponse:
     try:
         with SessionLocal() as db:
             db.execute(text("SELECT 1"))
-    except Exception as exc:  # pragma: no cover - environment dependent
+    except Exception:  # pragma: no cover - environment dependent
         database_ok = False
-        detail = str(exc)[:200]
+        detail = "Database connection unavailable."
+        logger.exception("Database readiness check failed")
     from app.core.cache import cache
 
     payload = {

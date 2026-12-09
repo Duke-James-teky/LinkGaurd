@@ -32,7 +32,7 @@ export default function Premium() {
       <SectionHeading
         eyebrow="Premium"
         title="Deeper inspection, when you need it"
-        description="Premium extends the free workspace. Billing is a manual OPay transfer, verified by an administrator."
+        description="Premium extends the free workspace. Billing is processed securely by Paystack."
       />
 
       {!config.premium_enabled ? (
@@ -78,7 +78,7 @@ export default function Premium() {
             </p>
             <p>
               <span className="block font-medium text-slate-700">Payment method</span>
-              Manual OPay transfer, administrator verification
+              Paystack secure checkout
             </p>
             <p>
               <span className="block font-medium text-slate-700">Auto-renewal</span>
@@ -136,14 +136,14 @@ export default function Premium() {
         <Card>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
             <Sparkles className="h-4 w-4 text-accent-700" aria-hidden="true" />
-            How manual payment works
+            How Paystack checkout works
           </h2>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-slate-600">
             <li>Choose a plan and note the exact amount.</li>
-            <li>Transfer the exact amount to the OPay account shown in checkout.</li>
-            <li>Copy the transaction reference from your receipt.</li>
-            <li>Submit the reference here for administrator verification.</li>
-            <li>Premium activates only after an administrator confirms the transfer.</li>
+            <li>Complete payment on Paystack's hosted checkout page.</li>
+            <li>LinkGuard verifies the transaction directly with Paystack.</li>
+            <li>No manual reference submission is required.</li>
+            <li>Premium activates only after Paystack confirms the exact amount and currency.</li>
           </ol>
           <p className="mt-3 text-xs leading-5 text-slate-500">
             Account details are shown only inside checkout and are never sent in notifications or public pages.

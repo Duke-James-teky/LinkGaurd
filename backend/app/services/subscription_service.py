@@ -136,7 +136,14 @@ def maybe_start_trial(db: Session, user_id: str) -> Subscription:
     return subscription
 
 
-def activate(db: Session, user_id: str, plan_code: str, *, actor_id: str | None = None) -> Subscription:
+def activate(
+    db: Session,
+    user_id: str,
+    plan_code: str,
+    *,
+    actor_id: str | None = None,
+    commit: bool = True,
+) -> Subscription:
     plan = plan_by_code(plan_code)
     if not plan:
         raise ValueError("Unknown plan")
@@ -153,8 +160,10 @@ def activate(db: Session, user_id: str, plan_code: str, *, actor_id: str | None 
     subscription.trial_used = True
     subscription.activated_by = actor_id
     subscription.cancelled_at = None
-    db.commit()
-    db.refresh(subscription)
+    db.flush()
+    if commit:
+        db.commit()
+        db.refresh(subscription)
     return subscription
 
 
