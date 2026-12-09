@@ -6,7 +6,8 @@ import uuid
 from pathlib import Path
 
 from app.core.config import settings
-from app.core.errors import ValidationAppError
+from app.core.errors import ServiceUnavailableError, ValidationAppError
+from app.services import media_service
 
 IMAGE_TYPES = {
     "image/png": ".png",
@@ -60,9 +61,10 @@ def save_attachment(
     ticket_id: str,
 ) -> dict:
     content_type = (content_type or "").split(";")[0].strip().lower()
-    if content_type not in settings.upload_content_types:
+    allowed_types = settings.upload_content_types
+    if content_type not in allowed_types:
         raise ValidationAppError(
-            "Only images and voice notes are accepted (PNG, JPEG, WEBP, GIF, WEBM, MP3, OGG, WAV).",
+            "Only permitted image formats and voice notes are accepted.",
             code="unsupported_file_type",
         )
     if len(data) > settings.max_upload_bytes:
@@ -77,15 +79,39 @@ def save_attachment(
         )
 
     kind = "image" if content_type in IMAGE_TYPES else "voice"
-    extension = IMAGE_TYPES.get(content_type) or AUDIO_TYPES.get(content_type) or ".bin"
-    stored_name = f"tickets/{ticket_id}/{uuid.uuid4().hex}{extension}"
+    filename = _safe_name(original_name or "attachment")
+
+    if settings.cloudinary_configured:
+        stored = media_service.upload_private_attachment(
+            data,
+            content_type=content_type,
+            original_name=filename,
+            ticket_id=ticket_id,
+        )
+        return {
+            **stored,
+            "original_name": filename,
+            "content_type": content_type,
+            "size_bytes": len(data),
+            "kind": kind,
+        }
+
+    if settings.environment == "production":
+        raise ServiceUnavailableError(
+            "Private attachment storage is not configured. Please try again later.",
+            code="media_storage_not_configured",
+        )
+
+    stored_name = f"tickets/{ticket_id}/{uuid.uuid4().hex}{IMAGE_TYPES.get(content_type) or AUDIO_TYPES.get(content_type) or '.bin'}"
     target = media_root() / stored_name
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
-
     return {
         "stored_name": stored_name,
-        "original_name": _safe_name(original_name or "attachment"),
+        "storage_provider": "local",
+        "storage_resource_type": "image" if kind == "image" else "video",
+        "storage_format": Path(stored_name).suffix.lstrip("."),
+        "original_name": filename,
         "content_type": content_type,
         "size_bytes": len(data),
         "kind": kind,
@@ -100,6 +126,29 @@ def attachment_path(stored_name: str) -> Path:
     if not candidate.exists():
         raise ValidationAppError("That attachment is no longer available.", code="attachment_missing")
     return candidate
+
+
+def attachment_download_url(attachment) -> str | None:
+    if attachment.storage_provider != "cloudinary":
+        return None
+    return media_service.private_download_url(
+        public_id=attachment.stored_name,
+        resource_type=attachment.storage_resource_type or "image",
+        file_format=attachment.storage_format or Path(attachment.original_name).suffix.lstrip("."),
+    )
+
+
+def delete_attachment(attachment) -> None:
+    if attachment.storage_provider == "cloudinary":
+        media_service.delete_private_attachment(
+            public_id=attachment.stored_name,
+            resource_type=attachment.storage_resource_type or "image",
+        )
+        return
+    try:
+        attachment_path(attachment.stored_name).unlink(missing_ok=True)
+    except ValidationAppError:
+        return
 
 
 def delete_ticket_folder(ticket_id: str) -> None:
