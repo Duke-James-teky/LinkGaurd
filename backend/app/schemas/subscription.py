@@ -65,6 +65,7 @@ class PaymentOut(BaseModel):
     provider: str = "opay_manual"
     provider_status: str | None = None
     provider_transaction_id: str | None = None
+    gateway_response: str | None = None
     payer_name: str | None = None
     payer_bank: str | None = None
     paid_at: datetime | None = None
@@ -81,7 +82,7 @@ class AdminPaymentOut(PaymentOut):
     verified_by_email: str | None = None
 
 
-class PaymentVerifyRequest(BaseModel):
+class PaymentApproveRequest(BaseModel):
     note: str | None = Field(default=None, max_length=1000)
 
 
