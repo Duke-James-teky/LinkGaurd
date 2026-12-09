@@ -15,14 +15,19 @@ def client_ip(request: Request) -> str:
     Render, Cloudflare). The left-most X-Forwarded-For entry is the client.
     """
     if settings.trust_proxy_headers:
+        # Cloudflare overwrites CF-Connecting-IP at its edge. Prefer it over
+        # X-Forwarded-For, whose left-most value can be supplied by a caller.
+        real_ip = request.headers.get("cf-connecting-ip")
+        if real_ip:
+            return real_ip.strip()
+        real_ip = request.headers.get("x-real-ip")
+        if real_ip:
+            return real_ip.strip()
         forwarded = request.headers.get("x-forwarded-for")
         if forwarded:
             first = forwarded.split(",")[0].strip()
             if first:
                 return first
-        real_ip = request.headers.get("cf-connecting-ip") or request.headers.get("x-real-ip")
-        if real_ip:
-            return real_ip.strip()
     if request.client and request.client.host:
         return request.client.host
     return "unknown"
