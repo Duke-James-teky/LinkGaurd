@@ -127,6 +127,8 @@ class PaymentVerifyRequest(BaseModel):
     @classmethod
     def _verify_reference(cls, value: str) -> str:
         cleaned = "".join(value.split())
-        if not cleaned:
-            raise ValueError("A payment reference is required.")
+        if not re.fullmatch(r"[A-Za-z0-9.\\-=]{4,120}", cleaned):
+            raise ValueError(
+                "The Paystack reference may contain only letters, numbers, hyphens, periods and equals signs."
+            )
         return cleaned
