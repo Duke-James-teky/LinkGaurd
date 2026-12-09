@@ -332,9 +332,11 @@ def process_webhook(db: Session, raw_body: bytes, signature: str | None) -> dict
         db.commit()
         return {"status": "duplicate", "result": "payment_already_activated"}
 
-    # Do not trust the webhook payload as proof of funds. Ask Paystack directly.
-    provider_data = paystack_service.verify_transaction(reference)
-    _settle_from_provider(db, payment, provider_data, commit=False)
+    # The exact raw webhook body was authenticated with Paystack's signing
+    # secret. Reconcile its signed transaction fields against the pending
+    # payment record before granting Premium. Avoid an extra provider API
+    # roundtrip so the webhook can be acknowledged promptly.
+    _settle_from_provider(db, payment, data, commit=False)
     event.processed_at = utcnow()
     db.commit()
     return {"status": "processed", "result": payment.status}
