@@ -140,3 +140,89 @@ def test_paystack_verification_reference_rejects_path_characters():
     assert PaymentVerifyRequest.model_validate({"reference": "lg-good-1234"}).reference == "lg-good-1234"
     with pytest.raises(ValidationError):
         PaymentVerifyRequest.model_validate({"reference": "../bad-reference"})
+
+
+def test_signed_paystack_webhook_activates_matching_payment_without_provider_roundtrip(
+    user_client, monkeypatch
+):
+    import hashlib
+    import hmac
+    import json
+
+    from app.core.config import settings
+    from app.db.base import utcnow
+    from app.db.session import SessionLocal
+    from app.models.subscription import Payment
+    from app.services import paystack_service
+
+    reference = f"lg-webhook-{uuid.uuid4().hex}"
+    with SessionLocal() as db:
+        payment = Payment(
+            user_id=user_client.user_id,
+            plan="monthly",
+            amount_kobo=200_000,
+            currency="NGN",
+            reference=reference,
+            provider="paystack",
+            status="pending",
+            provider_status="pending",
+            submitted_at=utcnow(),
+        )
+        db.add(payment)
+        db.commit()
+        db.refresh(payment)
+        payment_id = payment.id
+
+    event = {
+        "event": "charge.success",
+        "data": {
+            "id": 987654321,
+            "status": "success",
+            "reference": reference,
+            "amount": 200_000,
+            "currency": "NGN",
+            "customer": {"email": user_client.user_email},
+        },
+    }
+    raw_body = json.dumps(event, separators=(",", ":")).encode("utf-8")
+    timestamp = 1_800_000_000
+    signing_secret = "whsec_integration_test_secret"
+    digest = hmac.new(
+        signing_secret.encode("utf-8"),
+        str(timestamp).encode("ascii") + b"." + raw_body,
+        hashlib.sha512,
+    ).hexdigest()
+    signature = f"t={timestamp},v1=whk_test-key:{digest}"
+
+    monkeypatch.setattr(settings, "paystack_webhook_secret", signing_secret)
+    monkeypatch.setattr(paystack_service.time, "time", lambda: timestamp)
+
+    def fail_if_called(_reference):
+        raise AssertionError("The signed webhook should not make a second Paystack API request.")
+
+    monkeypatch.setattr(paystack_service, "verify_transaction", fail_if_called)
+
+    response = user_client.post(
+        "/api/v1/webhooks/paystack",
+        content=raw_body,
+        headers={"Content-Type": "application/json", "Paystack-Signature": signature},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json() == {"status": "processed", "result": "activated"}
+
+    with SessionLocal() as db:
+        stored_payment = db.get(Payment, payment_id)
+        assert stored_payment is not None
+        assert stored_payment.status == "activated"
+        assert stored_payment.provider_transaction_id == "987654321"
+
+    subscription = user_client.get("/api/v1/subscriptions/me").json()
+    assert subscription["is_premium"] is True
+
+    duplicate = user_client.post(
+        "/api/v1/webhooks/paystack",
+        content=raw_body,
+        headers={"Content-Type": "application/json", "Paystack-Signature": signature},
+    )
+    assert duplicate.status_code == 200
+    assert duplicate.json()["status"] == "duplicate"
