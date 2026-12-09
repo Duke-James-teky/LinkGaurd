@@ -115,6 +115,10 @@ def admin_client(register_user):
 
 @pytest.fixture
 def premium_enabled(monkeypatch):
+    original_enabled = settings.premium_enabled
+    original_provider = settings.payment_provider
     monkeypatch.setattr(settings, "premium_enabled", True)
+    monkeypatch.setattr(settings, "payment_provider", "opay_manual")
     yield
-    monkeypatch.setattr(settings, "premium_enabled", False)
+    monkeypatch.setattr(settings, "premium_enabled", original_enabled)
+    monkeypatch.setattr(settings, "payment_provider", original_provider)

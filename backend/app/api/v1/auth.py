@@ -1,7 +1,7 @@
 """Authentication endpoints."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Request, Response, status
 
 from app.api.deps_helpers import session_payload
 from app.core.config import settings
@@ -38,8 +38,21 @@ from app.services.auth_service import (
     send_verification,
     verify_email,
 )
+from app.services.brevo_service import send_transactional_sms
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+def _queue_security_sms(background_tasks: BackgroundTasks, user: User, message: str) -> None:
+    profile = user.profile
+    if (
+        profile
+        and profile.phone_number
+        and profile.phone_verified_at
+        and profile.sms_security_alerts
+    ):
+        background_tasks.add_task(send_transactional_sms, profile.phone_number, message)
+
 
 
 def _issue(response: Response, user: User) -> str:
@@ -126,10 +139,19 @@ async def forgot_password(payload: ForgotPasswordRequest, request: Request, db: 
 
 @router.post("/reset-password", response_model=MessageResponse)
 def reset_password_endpoint(
-    payload: ResetPasswordRequest, request: Request, response: Response, db: DbSession
+    payload: ResetPasswordRequest,
+    request: Request,
+    response: Response,
+    background_tasks: BackgroundTasks,
+    db: DbSession,
 ) -> dict:
     check_rate_limit("auth:reset", client_ip(request), 10, 3600)
-    reset_password(db, token=payload.token, password=payload.password, request=request)
+    updated_user = reset_password(db, token=payload.token, password=payload.password, request=request)
+    _queue_security_sms(
+        background_tasks,
+        updated_user,
+        "LinkGuard security alert: your password was reset. If this wasn't you, contact LinkGuard support.",
+    )
     clear_auth_cookies(response)
     return {"message": "Your password has been reset. Please sign in with the new password."}
 
@@ -155,7 +177,12 @@ async def resend_verification(request: Request, user: CurrentUser, db: DbSession
 
 @router.post("/change-password", response_model=MessageResponse)
 def change_password_endpoint(
-    payload: ChangePasswordRequest, request: Request, response: Response, user: CurrentUser, db: DbSession
+    payload: ChangePasswordRequest,
+    request: Request,
+    response: Response,
+    background_tasks: BackgroundTasks,
+    user: CurrentUser,
+    db: DbSession,
 ) -> dict:
     change_password(
         db,
@@ -163,6 +190,11 @@ def change_password_endpoint(
         current_password=payload.current_password,
         new_password=payload.new_password,
         request=request,
+    )
+    _queue_security_sms(
+        background_tasks,
+        user,
+        "LinkGuard security alert: your password was changed. If this wasn't you, contact LinkGuard support.",
     )
     clear_auth_cookies(response)
     return {"message": "Password updated. Please sign in again with your new password."}

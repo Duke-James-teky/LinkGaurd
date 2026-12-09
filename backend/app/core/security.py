@@ -150,6 +150,14 @@ def hash_token(raw_token: str) -> str:
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
 
+def hash_short_code(code: str) -> str:
+    """Pepper low-entropy OTPs with the application secret before persistence."""
+    import hashlib
+    import hmac
+
+    return hmac.new(settings.secret_key.encode("utf-8"), code.encode("ascii"), hashlib.sha256).hexdigest()
+
+
 def generate_url_token() -> tuple[str, str]:
     raw = secrets.token_urlsafe(40)
     return raw, hash_token(raw)

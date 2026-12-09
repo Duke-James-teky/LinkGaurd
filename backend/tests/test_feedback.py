@@ -53,11 +53,17 @@ def test_ticket_lifecycle_and_staff_reply(user_client, admin_client):
 def test_attachment_validation_and_download(user_client):
     ticket = _create_ticket(user_client)
 
-    bad = user_client.post(
+    text_upload = user_client.post(
         f"/api/v1/feedback/{ticket['id']}/attachments",
         files={"file": ("notes.txt", b"plain text", "text/plain")},
     )
-    assert bad.status_code == 422
+    assert text_upload.status_code == 201, text_upload.text
+    assert text_upload.json()["kind"] == "document"
+    text_download = user_client.get(
+        f"/api/v1/feedback/attachments/{text_upload.json()['id']}"
+    )
+    assert text_download.status_code == 200
+    assert text_download.content == b"plain text"
 
     spoofed = user_client.post(
         f"/api/v1/feedback/{ticket['id']}/attachments",

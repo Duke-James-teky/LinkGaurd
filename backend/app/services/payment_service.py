@@ -41,9 +41,13 @@ def _payment_payload(payment: Payment, plan_name: str | None = None) -> dict:
         "amount_naira": payment.amount_kobo // 100,
         "currency": payment.currency,
         "reference": payment.reference,
+        "provider": payment.provider or "opay_manual",
+        "provider_status": payment.provider_status,
+        "provider_transaction_id": payment.provider_transaction_id,
         "status": payment.status,
         "payer_name": payment.payer_name,
         "payer_bank": payment.payer_bank,
+        "transaction_details": payment.transaction_details,
         "paid_at": payment.paid_at,
         "submitted_at": payment.submitted_at,
         "verified_at": payment.verified_at,
@@ -90,6 +94,7 @@ def create_payment(
         amount_kobo=plan["amount_kobo"],
         currency="NGN",
         reference=reference,
+        provider="opay_manual",
         status="awaiting_verification",
         payer_name=payer_name.strip(),
         payer_bank=(payer_bank or "").strip() or None,
@@ -194,6 +199,11 @@ def approve_payment(db: Session, *, admin, payment_id: str, note: str | None, re
     payment = db.scalar(select(Payment).where(Payment.id == payment_id).with_for_update())
     if not payment:
         raise NotFoundError("That payment could not be found.")
+    if payment.provider == "paystack":
+        raise ConflictError(
+            "Paystack payments are verified directly with the payment provider and cannot be approved manually.",
+            code="provider_managed_payment",
+        )
     if payment.status in ("verified", "activated"):
         raise ConflictError("This payment has already been verified.", code="payment_already_verified")
     if payment.status == "rejected":
@@ -248,6 +258,11 @@ def reject_payment(db: Session, *, admin, payment_id: str, reason: str, request=
     payment = db.scalar(select(Payment).where(Payment.id == payment_id).with_for_update())
     if not payment:
         raise NotFoundError("That payment could not be found.")
+    if payment.provider == "paystack":
+        raise ConflictError(
+            "Paystack payments are settled only after provider verification and cannot be rejected manually.",
+            code="provider_managed_payment",
+        )
     if payment.status in ("verified", "activated"):
         raise ConflictError("Verified payments cannot be rejected.", code="payment_already_verified")
     payment.status = "rejected"
@@ -284,7 +299,9 @@ def reject_payment(db: Session, *, admin, payment_id: str, reason: str, request=
 
 def pending_count(db: Session) -> int:
     return db.scalar(
-        select(func.count(Payment.id)).where(Payment.status.in_(["awaiting_verification", "submitted"]))
+        select(func.count(Payment.id)).where(
+            Payment.status.in_(["initializing", "pending", "awaiting_verification", "submitted"])
+        )
     ) or 0
 
 

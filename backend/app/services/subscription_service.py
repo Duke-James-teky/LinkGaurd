@@ -10,7 +10,6 @@ from app.core.config import settings
 from app.db.base import utcnow
 from app.models.subscription import Payment, Subscription
 
-# Official approved pricing. Update here only.
 PLANS: list[dict] = [
     {
         "code": "monthly",
@@ -96,7 +95,9 @@ def is_premium(subscription: Subscription) -> bool:
 
 def state_payload(db: Session, user_id: str) -> dict:
     subscription = get_subscription(db, user_id)
-    end = subscription.current_period_end or (subscription.trial_ends_at if subscription.status == "trial" else None)
+    end = subscription.current_period_end or (
+        subscription.trial_ends_at if subscription.status == "trial" else None
+    )
     days_remaining = None
     if end and end > utcnow():
         days_remaining = (end - utcnow()).days
@@ -136,16 +137,26 @@ def maybe_start_trial(db: Session, user_id: str) -> Subscription:
     return subscription
 
 
-def activate(db: Session, user_id: str, plan_code: str, *, actor_id: str | None = None) -> Subscription:
+def activate(
+    db: Session,
+    user_id: str,
+    plan_code: str,
+    *,
+    actor_id: str | None = None,
+    commit: bool = True,
+) -> Subscription:
+    """Activate a plan; callers handling a payment can include this in their transaction."""
     plan = plan_by_code(plan_code)
     if not plan:
         raise ValueError("Unknown plan")
     subscription = get_subscription(db, user_id)
     now = utcnow()
-    base = subscription.current_period_end if subscription.current_period_end and subscription.current_period_end > now else now
-    months = plan["months"]
-    # Approximate calendar months consistently for all plans.
-    new_end = base + timedelta(days=30 * months)
+    base = (
+        subscription.current_period_end
+        if subscription.current_period_end and subscription.current_period_end > now
+        else now
+    )
+    new_end = base + timedelta(days=30 * plan["months"])
     subscription.plan = plan_code
     subscription.status = "active"
     subscription.current_period_start = now
@@ -153,15 +164,21 @@ def activate(db: Session, user_id: str, plan_code: str, *, actor_id: str | None 
     subscription.trial_used = True
     subscription.activated_by = actor_id
     subscription.cancelled_at = None
-    db.commit()
-    db.refresh(subscription)
+    if commit:
+        db.commit()
+        db.refresh(subscription)
+    else:
+        db.flush()
     return subscription
 
 
 def payment_summary(db: Session, user_id: str) -> dict:
     pending = db.scalar(
         select(Payment.id)
-        .where(Payment.user_id == user_id, Payment.status == "awaiting_verification")
+        .where(
+            Payment.user_id == user_id,
+            Payment.status.in_(["pending", "initializing", "awaiting_verification"]),
+        )
         .limit(1)
     )
     return {"has_pending_payment": pending is not None}

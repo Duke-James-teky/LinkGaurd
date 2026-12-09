@@ -57,8 +57,8 @@ from app.schemas.quiz import (
 )
 from app.schemas.subscription import (
     AdminPaymentOut,
+    PaymentApproveRequest,
     PaymentRejectRequest,
-    PaymentVerifyRequest,
 )
 from app.schemas.user import AdminUserOut
 from app.services import (
@@ -639,7 +639,7 @@ def payments(
 
 @router.post("/payments/{payment_id}/approve", response_model=AdminPaymentOut)
 def approve_payment(
-    payment_id: str, payload: PaymentVerifyRequest, request: Request, db: DbSession, admin: AdminUser
+    payment_id: str, payload: PaymentApproveRequest, request: Request, db: DbSession, admin: AdminUser
 ) -> dict:
     data = payment_service.approve_payment(
         db, admin=admin, payment_id=payment_id, note=payload.note, request=request

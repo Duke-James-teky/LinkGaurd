@@ -1,4 +1,4 @@
-"""Subscriptions, manual OPay payment records and the free-access window."""
+"""Subscriptions, Paystack payment records and the free-access window."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -44,7 +44,13 @@ class Payment(Base):
     amount_kobo: Mapped[int] = mapped_column(Integer, nullable=False)
     currency: Mapped[str] = mapped_column(String(3), default="NGN", nullable=False)
     reference: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
-    status: Mapped[str] = mapped_column(String(30), default="awaiting_verification", nullable=False)
+    provider: Mapped[str] = mapped_column(String(30), default="paystack", nullable=False)
+    status: Mapped[str] = mapped_column(String(30), default="pending", nullable=False)
+    authorization_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    access_code: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    provider_transaction_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    provider_status: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    gateway_response: Mapped[str | None] = mapped_column(Text, nullable=True)
     payer_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
     payer_bank: Mapped[str | None] = mapped_column(String(120), nullable=True)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -59,4 +65,16 @@ class Payment(Base):
     subscription_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("subscriptions.id", ondelete="SET NULL"), nullable=True
     )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class PaymentWebhookEvent(Base):
+    __tablename__ = "payment_webhook_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    provider: Mapped[str] = mapped_column(String(30), default="paystack", nullable=False)
+    external_event_id: Mapped[str] = mapped_column(String(160), unique=True, nullable=False)
+    event_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    reference: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)

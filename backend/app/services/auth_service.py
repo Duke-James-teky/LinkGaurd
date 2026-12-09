@@ -266,6 +266,10 @@ def delete_account(db: Session, user: User, password: str, request=None) -> None
     user.full_name = "Deleted user"
     user.password_hash = hash_password(generate_url_token()[0])
     user.token_version += 1
+    if user.profile:
+        user.profile.phone_number = None
+        user.profile.phone_verified_at = None
+        user.profile.sms_security_alerts = False
     db.commit()
 
 

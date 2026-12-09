@@ -14,6 +14,7 @@ from app.api.v1 import (
     subscriptions,
     threats,
     users,
+    webhooks,
 )
 
 api_router = APIRouter()
@@ -28,4 +29,5 @@ api_router.include_router(threats.router)
 api_router.include_router(feedback.router)
 api_router.include_router(notifications.router)
 api_router.include_router(subscriptions.router)
+api_router.include_router(webhooks.router)
 api_router.include_router(admin.router)

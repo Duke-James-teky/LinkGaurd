@@ -30,6 +30,9 @@ def profile_payload(user: User) -> dict:
             "bio": profile.bio if profile else None,
             "security_goal": profile.security_goal if profile else None,
             "timezone": profile.timezone if profile else None,
+            "phone_number": profile.phone_number if profile else None,
+            "phone_verified_at": profile.phone_verified_at if profile else None,
+            "sms_security_alerts": profile.sms_security_alerts if profile else False,
         },
     }
 
@@ -45,6 +48,15 @@ def update_profile(db: Session, user: User, payload: dict) -> dict:
     for field in ("country", "headline", "bio", "security_goal", "timezone"):
         if field in payload and payload[field] is not None:
             setattr(profile, field, payload[field].strip() if isinstance(payload[field], str) else payload[field])
+    if "sms_security_alerts" in payload and payload["sms_security_alerts"] is not None:
+        if payload["sms_security_alerts"] and not (profile.phone_number and profile.phone_verified_at):
+            from app.core.errors import ValidationAppError
+
+            raise ValidationAppError(
+                "Verify a phone number before enabling SMS security alerts.",
+                code="phone_not_verified",
+            )
+        profile.sms_security_alerts = payload["sms_security_alerts"]
     db.commit()
     db.refresh(user)
     return profile_payload(user)

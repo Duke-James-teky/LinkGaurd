@@ -12,7 +12,7 @@ from app.models.feedback import FeedbackAttachment, FeedbackMessage, FeedbackTic
 from app.models.scan import Scan
 from app.schemas.feedback import FEEDBACK_CATEGORIES
 from app.services.notification_service import notify, notify_admins
-from app.services.storage_service import delete_ticket_folder
+from app.services.storage_service import delete_attachment, delete_ticket_folder
 
 STATUSES = {"NEW", "IN_REVIEW", "WAITING_FOR_USER", "RESOLVED", "CLOSED"}
 
@@ -197,19 +197,44 @@ def add_attachment(
 ) -> FeedbackAttachment:
     if message_id:
         message = db.get(FeedbackMessage, message_id)
-        if not message or message.ticket_id != ticket.id:
+        if not message or message.ticket_id != ticket.id or message.author_id != user.id:
             raise NotFoundError("That message could not be found.")
+    else:
+        # The support UI uploads files separately from replies. Attach an upload
+        # to the owner's latest message so it appears in the conversation rather
+        # than being stored as an invisible orphan attachment.
+        message = db.scalar(
+            select(FeedbackMessage)
+            .where(
+                FeedbackMessage.ticket_id == ticket.id,
+                FeedbackMessage.author_id == user.id,
+                FeedbackMessage.is_staff.is_(False),
+            )
+            .order_by(FeedbackMessage.created_at.desc())
+            .limit(1)
+        )
+        if message is None:
+            raise ValidationAppError(
+                "Send a message before attaching a file.",
+                code="attachment_message_required",
+            )
+        message_id = message.id
+
     attachment = FeedbackAttachment(
         ticket_id=ticket.id,
         message_id=message_id,
         uploaded_by=user.id,
         original_name=stored["original_name"],
         stored_name=stored["stored_name"],
+        storage_provider=stored.get("storage_provider", "local"),
+        storage_resource_type=stored.get("storage_resource_type", "image"),
+        storage_format=stored.get("storage_format"),
         content_type=stored["content_type"],
         size_bytes=stored["size_bytes"],
         kind=stored["kind"],
     )
     db.add(attachment)
+    ticket.updated_at = utcnow()
     db.commit()
     db.refresh(attachment)
     return attachment
@@ -310,6 +335,9 @@ def ticket_payload(ticket: FeedbackTicket, *, include_messages: bool = False) ->
 
 
 def delete_ticket(db: Session, ticket: FeedbackTicket) -> None:
+    attachments = list(db.scalars(select(FeedbackAttachment).where(FeedbackAttachment.ticket_id == ticket.id)))
+    for attachment in attachments:
+        delete_attachment(attachment)
     delete_ticket_folder(ticket.id)
     db.delete(ticket)
     db.commit()

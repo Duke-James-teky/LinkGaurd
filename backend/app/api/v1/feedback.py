@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, File, Form, Query, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 from app.api.pagination import page_meta
+from app.core.config import settings
 from app.core.deps import CurrentUser, DbSession
 from app.core.errors import ValidationAppError
 from app.core.rate_limit import check_rate_limit
@@ -19,11 +20,9 @@ from app.schemas.feedback import (
     TicketOut,
 )
 from app.services import feedback_service
-from app.services.storage_service import attachment_path, save_attachment
+from app.services.storage_service import attachment_download_url, attachment_path, save_attachment
 
 router = APIRouter(prefix="/feedback", tags=["Feedback & Support"])
-
-MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
 
 
 @router.get("/categories")
@@ -31,9 +30,22 @@ def categories() -> list[dict]:
     return [{"value": key, "label": label} for key, label in FEEDBACK_CATEGORIES.items()]
 
 
-@router.get("/attachments/{attachment_id}")
-def download_attachment(attachment_id: str, db: DbSession, user: CurrentUser) -> FileResponse:
-    attachment = feedback_service.get_attachment_for_user(db, attachment_id, user)
+@router.get("/attachments/{attachment_id}", response_model=None)
+def download_attachment(
+    attachment_id: str, db: DbSession, user: CurrentUser
+) -> FileResponse | RedirectResponse:
+    attachment = feedback_service.get_attachment_for_user(db, attachment_id, user, admin=user.is_admin)
+    signed_url = attachment_download_url(attachment)
+    if signed_url:
+        return RedirectResponse(
+            signed_url,
+            status_code=302,
+            headers={
+                "Cache-Control": "no-store",
+                "Referrer-Policy": "no-referrer",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
     path = attachment_path(attachment.stored_name)
     return FileResponse(
         path,
@@ -101,16 +113,21 @@ async def upload_attachment(
     message_id: str | None = Form(default=None),
 ) -> dict:
     ticket = feedback_service.get_ticket(db, ticket_id, user)
-    data = await file.read(MAX_ATTACHMENT_BYTES + 1)
-    if len(data) > MAX_ATTACHMENT_BYTES:
-        raise ValidationAppError("Attachments must be 5 MB or smaller.", code="file_too_large")
+    check_rate_limit("feedback:attachment_upload", user.id, 20, 3600)
+    data = await file.read(settings.max_upload_bytes + 1)
+    await file.close()
+    if len(data) > settings.max_upload_bytes:
+        limit_mb = max(1, settings.max_upload_bytes // (1024 * 1024))
+        raise ValidationAppError(
+            f"Attachments must be {limit_mb} MB or smaller.",
+            code="file_too_large",
+        )
     stored = save_attachment(
         data=data,
         content_type=file.content_type or "",
         original_name=file.filename or "attachment",
         ticket_id=ticket.id,
     )
-    attachment = feedback_service.add_attachment(
+    return feedback_service.add_attachment(
         db, ticket=ticket, user=user, stored=stored, message_id=message_id
     )
-    return attachment

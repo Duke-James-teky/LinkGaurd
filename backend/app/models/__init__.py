@@ -26,12 +26,13 @@ from app.models.scan import (
     ScanFinding,
     ThreatIntelResult,
 )
-from app.models.subscription import Payment, Subscription
+from app.models.subscription import Payment, PaymentWebhookEvent, Subscription
 from app.models.user import (
     EmailVerificationToken,
     LearningProgress,
     OnboardingProgress,
     PasswordResetToken,
+    PhoneVerificationToken,
     Profile,
     User,
     UserArticleRead,
@@ -52,6 +53,8 @@ __all__ = [
     "OnboardingProgress",
     "PasswordResetToken",
     "Payment",
+    "PaymentWebhookEvent",
+    "PhoneVerificationToken",
     "Profile",
     "QrScan",
     "Question",
