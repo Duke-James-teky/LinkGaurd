@@ -33,7 +33,7 @@ describe('LinkGuard formatting utilities', () => {
 
   it('normalizes simple display helpers', () => {
     expect(percent(93.7)).toBe('94%')
-    expect(truncate('LinkGuard security', 10)).toBe('LinkGuar…')
+    expect(truncate('LinkGuard security', 10)).toBe('LinkGuard…')
     expect(classNames('base', false, 'active')).toBe('base active')
   })
 })
