@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
     """Central runtime configuration. Secrets are supplied by the host environment."""
 
