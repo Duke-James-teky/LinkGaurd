@@ -5,6 +5,7 @@ from fastapi import APIRouter, File, Form, Query, UploadFile, status
 from fastapi.responses import FileResponse, RedirectResponse
 
 from app.api.pagination import page_meta
+from app.core.config import settings
 from app.core.deps import CurrentUser, DbSession
 from app.core.errors import ValidationAppError
 from app.core.rate_limit import check_rate_limit
@@ -22,8 +23,6 @@ from app.services import feedback_service
 from app.services.storage_service import attachment_download_url, attachment_path, save_attachment
 
 router = APIRouter(prefix="/feedback", tags=["Feedback & Support"])
-
-MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
 
 
 @router.get("/categories")
@@ -114,9 +113,15 @@ async def upload_attachment(
     message_id: str | None = Form(default=None),
 ) -> dict:
     ticket = feedback_service.get_ticket(db, ticket_id, user)
-    data = await file.read(MAX_ATTACHMENT_BYTES + 1)
-    if len(data) > MAX_ATTACHMENT_BYTES:
-        raise ValidationAppError("Attachments must be 5 MB or smaller.", code="file_too_large")
+    check_rate_limit("feedback:attachment_upload", user.id, 20, 3600)
+    data = await file.read(settings.max_upload_bytes + 1)
+    await file.close()
+    if len(data) > settings.max_upload_bytes:
+        limit_mb = max(1, settings.max_upload_bytes // (1024 * 1024))
+        raise ValidationAppError(
+            f"Attachments must be {limit_mb} MB or smaller.",
+            code="file_too_large",
+        )
     stored = save_attachment(
         data=data,
         content_type=file.content_type or "",
