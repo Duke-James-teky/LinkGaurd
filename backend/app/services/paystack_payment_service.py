@@ -34,6 +34,8 @@ def _payload(payment: Payment) -> dict[str, Any]:
         "currency": payment.currency,
         "reference": payment.reference,
         "provider": payment.provider,
+        "provider_status": payment.provider_status,
+        "provider_transaction_id": payment.provider_transaction_id,
         "status": payment.status,
         "authorization_url": payment.authorization_url,
         "payer_name": payment.payer_name,
