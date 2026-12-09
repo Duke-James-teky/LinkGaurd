@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.core.config import settings
@@ -82,9 +83,7 @@ def private_download_url(*, public_id: str, resource_type: str, file_format: str
     _configure()
     import cloudinary.utils
 
-    from datetime import datetime, timezone
-
-    expires_at = int(datetime.now(timezone.utc).timestamp()) + max(
+    expires_at = int(datetime.now(UTC).timestamp()) + max(
         60, min(settings.media_url_ttl_seconds, 900)
     )
     try:
