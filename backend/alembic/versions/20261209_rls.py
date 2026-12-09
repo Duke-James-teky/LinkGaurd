@@ -14,6 +14,10 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # SQLite is used for local development and does not implement PostgreSQL RLS.
+    if op.get_bind().dialect.name != "postgresql":
+        return
+
     # LinkGuard accesses application data through the trusted FastAPI backend.
     # The browser does not use Supabase's Data API. Enabling RLS with no
     # anon/authenticated policies is therefore the safe default. The backend
@@ -39,6 +43,9 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    if op.get_bind().dialect.name != "postgresql":
+        return
+
     op.execute(
         """
         DO $$
