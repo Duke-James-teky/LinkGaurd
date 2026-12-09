@@ -79,7 +79,7 @@ def send_transactional_sms(recipient: str, content: str) -> bool:
         return False
     payload = {
         "sender": sender,
-        "recipient": phone,
+        "recipient": phone.lstrip("+"),
         "content": content[:600],
         "type": "transactional",
     }
