@@ -20,13 +20,23 @@ import {
 } from '../../components/ui'
 import { useToast } from '../../context/ToastContext'
 
-const STATUS_TONES = { PENDING: 'warning', VERIFIED: 'success', REJECTED: 'danger' }
+const STATUS_TONES = {
+  initializing: 'info',
+  pending: 'warning',
+  activated: 'success',
+  failed: 'danger',
+  verification_failed: 'danger',
+  awaiting_verification: 'warning',
+  submitted: 'warning',
+  verified: 'success',
+  rejected: 'danger',
+}
 
 export default function AdminPayments() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
-  const [status, setStatus] = useState('PENDING')
+  const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
   const [term, setTerm] = useState('')
   const [approveTarget, setApproveTarget] = useState(null)
@@ -75,13 +85,14 @@ export default function AdminPayments() {
     <div className="space-y-5">
       <SectionHeading
         eyebrow="Administration"
-        title="Manual payments"
-        description="Match each submitted reference to the transfer before approving. Approval activates Premium; rejection notifies the user."
+        title="Payment activity"
+        description="Paystack payments are verified automatically by the backend. Only historic manual OPay records can be approved or rejected here."
       />
 
-      <Alert tone="warning" title="Verify before approving">
-        Compare the reference, amount and payer name against the OPay statement. LinkGuard never approves payments
-        automatically, and approval is recorded in the audit log.
+      <Alert tone="info" title="Provider-controlled settlement">
+        Paystack transactions cannot be manually approved or rejected. LinkGuard verifies the transaction with Paystack
+        and reconciles the reference, amount, currency and customer before activating a subscription. Historic manual
+        OPay submissions remain available for controlled review.
       </Alert>
 
       <form
@@ -105,9 +116,14 @@ export default function AdminPayments() {
           className="sm:w-44"
         >
           <option value="">All statuses</option>
-          <option value="PENDING">Pending</option>
-          <option value="VERIFIED">Verified</option>
-          <option value="REJECTED">Rejected</option>
+          <option value="initializing">Initializing</option>
+          <option value="pending">Pending Paystack confirmation</option>
+          <option value="activated">Activated</option>
+          <option value="failed">Failed</option>
+          <option value="verification_failed">Verification mismatch</option>
+          <option value="awaiting_verification">Legacy: awaiting review</option>
+          <option value="verified">Legacy: verified</option>
+          <option value="rejected">Legacy: rejected</option>
         </Select>
         <Button type="submit" variant="secondary">Search</Button>
       </form>
@@ -118,7 +134,7 @@ export default function AdminPayments() {
         <EmptyState
           icon={CreditCard}
           title="No payments match"
-          description="Pending submissions appear here as soon as users send a reference."
+          description="Paystack checkouts and historic manual payment records will appear here."
         />
       ) : null}
 
@@ -126,11 +142,12 @@ export default function AdminPayments() {
         <>
           <div className="space-y-2">
             {data.items.map((payment) => (
-              <Card key={payment.id} className={payment.status === 'PENDING' ? 'border-amber-200' : ''}>
+              <Card key={payment.id} className={['pending', 'awaiting_verification'].includes(payment.status) ? 'border-amber-200' : ''}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone={STATUS_TONES[payment.status] || 'neutral'}>{payment.status}</Badge>
+                      <Badge tone={STATUS_TONES[payment.status] || 'neutral'}>{payment.status.replaceAll('_', ' ')}</Badge>
+                      <Badge tone="neutral">{payment.provider || 'legacy'}</Badge>
                       <span className="font-mono text-xs text-slate-500">{payment.reference}</span>
                     </div>
                     <p className="mt-1.5 text-sm font-medium text-slate-800">
@@ -153,7 +170,7 @@ export default function AdminPayments() {
                       <p className="mt-1 text-xs text-slate-600">Note: {payment.admin_note}</p>
                     ) : null}
                   </div>
-                  {payment.status === 'PENDING' ? (
+                  {payment.provider === 'opay_manual' && ['awaiting_verification', 'submitted', 'awaiting_payment'].includes(payment.status) ? (
                     <div className="flex shrink-0 gap-2">
                       <Button size="sm" onClick={() => { setApproveTarget(payment); setNote('') }}>
                         <ShieldCheck className="h-4 w-4" aria-hidden="true" />
