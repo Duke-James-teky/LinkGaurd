@@ -29,7 +29,6 @@ from app.schemas.auth import (
     VerifyEmailRequest,
 )
 from app.schemas.common import MessageResponse
-from app.services.brevo_service import send_transactional_sms
 from app.services.auth_service import (
     authenticate,
     change_password,
@@ -39,6 +38,7 @@ from app.services.auth_service import (
     send_verification,
     verify_email,
 )
+from app.services.brevo_service import send_transactional_sms
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
