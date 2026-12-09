@@ -300,7 +300,7 @@ This project is configured to deploy on **free tiers only**. Do not move any ser
 - **Database:** Supabase free tier (already provisioned). Note: free projects pause after 7 days of inactivity; resume in the Supabase dashboard before demos.
 - **Cache / rate limiting:** leave `REDIS_URL` empty → in-memory. **Celery worker/beat are not run on the free tier** (no second process / hours budget); expired-scan cleanup and one-time-token sweeping are skipped. Token expiry is still enforced at use time.
 - **Media / uploads:** local disk on Render free is ephemeral and is wiped on restart/redeploy. Feedback attachments and generated PDFs will not persist. Migrating these to Supabase Storage is a follow-up if persistence is required.
-- **Free domain:** each host provides a free subdomain — frontend `*.pages.dev`, backend `*.onrender.com`. A custom apex domain (e.g. `linkguard.app`) is a registrar cost (~US$10–15/yr) and is not required to run the app.
+- **Free domains:** both the static frontend and API have Render-provided `onrender.com` hostnames. A custom domain is optional.
 
 If an always-on backend (no sleep) is needed without paying, the alternatives are Northflank Sandbox (2 services, always on, no card, card verification only) or an Oracle Cloud Always Free VM (card verification required, capacity varies by region). Both require more setup than Render.
 
