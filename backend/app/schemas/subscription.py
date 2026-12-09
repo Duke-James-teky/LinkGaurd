@@ -97,3 +97,30 @@ class CheckoutConfigOut(BaseModel):
     support_message_template: str
     instructions: list[str]
     plans: list[PlanOut]
+
+
+class CheckoutInitializeRequest(BaseModel):
+    plan: PlanCode
+
+
+class CheckoutInitializeOut(BaseModel):
+    payment_id: str
+    reference: str
+    authorization_url: str
+    access_code: str
+    amount_kobo: int
+    amount_naira: int
+    currency: str = "NGN"
+    status: str
+
+
+class PaymentVerifyRequest(BaseModel):
+    reference: str = Field(min_length=4, max_length=120)
+
+    @field_validator("reference")
+    @classmethod
+    def _verify_reference(cls, value: str) -> str:
+        cleaned = "".join(value.split())
+        if not cleaned:
+            raise ValueError("A payment reference is required.")
+        return cleaned
