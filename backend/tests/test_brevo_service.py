@@ -59,3 +59,47 @@ def test_brevo_email_requires_api_key_and_verified_sender(monkeypatch):
     monkeypatch.setattr(settings, "brevo_api_key", "test-api-key")
     monkeypatch.setattr(settings, "brevo_sender_email", "")
     assert brevo_service.send_transactional_email("member@example.com", "Subject", "Body") is False
+
+def test_brevo_sms_uses_transactional_endpoint_and_e164_digits(monkeypatch):
+    captured = []
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return False
+
+        def post(self, url, *, headers, json):
+            captured.append({"url": url, "headers": headers, "json": json})
+            return FakeResponse()
+
+    monkeypatch.setattr(settings, "brevo_api_key", "test-api-key")
+    monkeypatch.setattr(settings, "brevo_sms_sender", "LinkGuard")
+    monkeypatch.setattr(brevo_service.httpx, "Client", FakeClient)
+
+    sent = brevo_service.send_transactional_sms(
+        "+2348012345678", "Your LinkGuard verification code is 123456."
+    )
+
+    assert sent is True
+    request = captured[0]
+    assert request["url"] == "https://api.brevo.com/v3/transactionalSMS/send"
+    assert request["headers"]["api-key"] == "test-api-key"
+    assert request["json"]["recipient"] == "2348012345678"
+    assert request["json"]["sender"] == "LinkGuard"
+    assert request["json"]["type"] == "transactional"
+
+
+def test_brevo_sms_rejects_invalid_phone_and_long_sender(monkeypatch):
+    monkeypatch.setattr(settings, "brevo_api_key", "test-api-key")
+    monkeypatch.setattr(settings, "brevo_sms_sender", "LinkGuardSecurity")
+    assert brevo_service.send_transactional_sms("08012345678", "Test") is False
+    assert brevo_service.send_transactional_sms("+2348012345678", "Test") is False
