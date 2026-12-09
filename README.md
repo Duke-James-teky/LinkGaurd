@@ -129,7 +129,7 @@ The intended Render layout is:
 
 **FastAPI API — Render Web Service**
 - Repository: `Duke-James-teky/LinkGaurd`
-- Branch: the reviewed backend integration branch, then `main) only after approval
+- Branch: the reviewed backend integration branch, then `main` only after approval
 - Root directory: repository root
 - Runtime: Python
 - Build command: `pip install -r backend/requirements.txt`
