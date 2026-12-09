@@ -131,12 +131,21 @@ def maybe_start_trial(db: Session, user_id: str) -> Subscription:
     subscription.status = "trial"
     subscription.plan = "trial"
     subscription.activated_by = None
-    db.commit()
-    db.refresh(subscription)
+    db.flush()
+    if commit:
+        db.commit()
+        db.refresh(subscription)
     return subscription
 
 
-def activate(db: Session, user_id: str, plan_code: str, *, actor_id: str | None = None) -> Subscription:
+def activate(
+    db: Session,
+    user_id: str,
+    plan_code: str,
+    *,
+    actor_id: str | None = None,
+    commit: bool = True,
+) -> Subscription:
     plan = plan_by_code(plan_code)
     if not plan:
         raise ValueError("Unknown plan")
