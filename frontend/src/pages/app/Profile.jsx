@@ -422,7 +422,7 @@ function PhoneSecurityCard({ profile }) {
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 placeholder="+2348012345678"
-                pattern="\\+[1-9][0-9]{7,14}"
+                pattern="\+[1-9][0-9]{7,14}"
                 maxLength={16}
                 required
               />
