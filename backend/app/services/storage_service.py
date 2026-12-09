@@ -121,8 +121,10 @@ def save_attachment(
 def attachment_path(stored_name: str) -> Path:
     root = media_root()
     candidate = (root / stored_name).resolve()
-    if not str(candidate).startswith(str(root)):
-        raise ValidationAppError("Invalid attachment path.", code="invalid_path")
+    try:
+        candidate.relative_to(root)
+    except ValueError:
+        raise ValidationAppError("Invalid attachment path.", code="invalid_path") from None
     if not candidate.exists():
         raise ValidationAppError("That attachment is no longer available.", code="attachment_missing")
     return candidate
