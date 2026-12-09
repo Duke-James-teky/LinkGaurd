@@ -47,6 +47,7 @@ def _payment_payload(payment: Payment, plan_name: str | None = None) -> dict:
         "status": payment.status,
         "payer_name": payment.payer_name,
         "payer_bank": payment.payer_bank,
+        "transaction_details": payment.transaction_details,
         "paid_at": payment.paid_at,
         "submitted_at": payment.submitted_at,
         "verified_at": payment.verified_at,
