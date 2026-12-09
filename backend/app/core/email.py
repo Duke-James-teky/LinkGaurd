@@ -1,55 +1,59 @@
-"""Transactional email delivery.
-
-Email is optional. When SMTP is not configured, tokens are surfaced only in
-non-production environments for local development; production responses never
-contain secrets.
-"""
+"""Transactional email delivery through the Brevo HTTP API."""
 from __future__ import annotations
 
-import asyncio
-import smtplib
-from email.message import EmailMessage
+import httpx
 
 from app.core.config import settings
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
+BREVO_EMAIL_ENDPOINT = "https://api.brevo.com/v3/smtp/email"
 
 
 def email_configured() -> bool:
-    return bool(settings.smtp_host and settings.smtp_from)
-
-
-def _send_sync(to: str, subject: str, body: str) -> bool:
-    message = EmailMessage()
-    message["From"] = (
-        f"{settings.smtp_from_name} <{settings.smtp_from}>"
-        if settings.smtp_from_name
-        else settings.smtp_from
-    )
-    message["To"] = to
-    message["Subject"] = subject
-    message.set_content(body)
-    try:
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=settings.smtp_timeout) as smtp:
-            smtp.ehlo()
-            if settings.smtp_use_tls:
-                smtp.starttls()
-                smtp.ehlo()
-            if settings.smtp_username:
-                smtp.login(settings.smtp_username, settings.smtp_password)
-            smtp.send_message(message)
-        return True
-    except Exception as exc:  # pragma: no cover - environment dependent
-        logger.warning("Email delivery failed to %s: %s", to, exc)
-        return False
+    return bool(settings.brevo_api_key and settings.brevo_sender_email)
 
 
 async def send_email(to: str, subject: str, body: str) -> bool:
+    """Send a plain-text transactional email through Brevo."""
     if not email_configured():
-        logger.info("Email not configured; skipping '%s' for %s", subject, to)
+        logger.warning("Brevo email is not configured; transactional message was not sent.")
         return False
-    return await asyncio.to_thread(_send_sync, to, subject, body)
+
+    payload: dict = {
+        "sender": {
+            "name": settings.brevo_sender_name,
+            "email": settings.brevo_sender_email,
+        },
+        "to": [{"email": to}],
+        "subject": subject,
+        "textContent": body,
+    }
+    if settings.brevo_reply_to_email:
+        payload["replyTo"] = {
+            "email": settings.brevo_reply_to_email,
+            "name": settings.brevo_sender_name,
+        }
+
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(20.0)) as client:
+            response = await client.post(
+                BREVO_EMAIL_ENDPOINT,
+                headers={
+                    "api-key": settings.brevo_api_key,
+                    "accept": "application/json",
+                    "content-type": "application/json",
+                },
+                json=payload,
+            )
+            response.raise_for_status()
+        return True
+    except httpx.HTTPStatusError as exc:
+        logger.error("Brevo rejected a transactional email (HTTP %s).", exc.response.status_code)
+        return False
+    except httpx.HTTPError:
+        logger.exception("Brevo transactional email request failed.")
+        return False
 
 
 def verification_email(name: str, token: str) -> str:
