@@ -52,7 +52,7 @@ LinkGuard is a full-stack link and QR inspection workspace with a practical secu
 | Frontend | React 18, Vite 6, Tailwind CSS 3, React Router 6, TanStack Query 5, Recharts, Lucide |
 | Backend | Python 3.13, FastAPI, Pydantic 2, SQLAlchemy 2 (sync), Alembic |
 | Auth | Argon2id password hashing, JWT access/refresh tokens in httpOnly cookies, CSRF double submit |
-| Data | SQLite for local development, PostgreSQL for Docker/production; Redis for cache and rate limiting |
+| Data | SQLite for simple local development; PostgreSQL and Redis are optional in the Docker Compose backend stack and production |
 | Background | Celery worker and beat (expired scans and one-time tokens) |
 | Observability | Prometheus metrics at `/metrics`, Sentry (optional), structured logs |
 | Tests / quality | pytest, Ruff, ESLint, Vite production build, GitHub Actions |
@@ -78,15 +78,15 @@ backend/
     main.py         application factory, middleware, health, startup seed
   alembic/          migrations
   tests/            pytest suite
-  Dockerfile
+  Dockerfile          API image used by the current Render web service
 frontend/
   src/
     components/     UI primitives, layouts, scan report, tour, notification bell
     context/        auth, public config, toasts
     pages/          public, signed-in workspace and admin pages
     lib/            API client with CSRF, formatting, query client, constants
-  Dockerfile
-docker-compose.yml  PostgreSQL, Redis, API, Celery worker/beat, nginx frontend
+  vite.config.js     local Vite server and /api development proxy
+docker-compose.yml  optional local PostgreSQL, Redis, API, Celery worker/beat
 .github/workflows/ci.yml
 ```
 
@@ -254,42 +254,49 @@ The backend suite covers authentication, CSRF, scanning/validation, risk scoring
 
 ---
 
-## Docker Compose
+## Optional Docker Compose backend stack
+
+Docker is **not required to develop or serve the React frontend**. The frontend runs with Vite on your computer. Compose is only an optional way to run the backend with local PostgreSQL, Redis and Celery services.
 
 ```bash
 cp backend/.env.example backend/.env
-# edit backend/.env: SECRET_KEY, SEED_ADMIN_EMAIL/PASSWORD, optional feeds
+# Edit backend/.env and set a unique SECRET_KEY.
 docker compose up --build
 ```
 
-Services:
+Compose starts:
 
 - `db` — PostgreSQL 16 with a persistent volume
 - `redis` — cache, rate limiting and Celery broker
 - `backend` — migrations on entrypoint, then Uvicorn on port 8000
-- `celery-worker` / `celery-beat` — maintenance tasks
-- `frontend` — nginx serving the built SPA and proxying `/api` to the backend on port 8080
+- `celery-worker` / `celery-beat` — optional maintenance tasks
 
-Open <http://localhost:8080>. The API is also exposed at <http://localhost:8000/docs>.
+In a second terminal, run the frontend normally:
 
-For a real deployment, set `ENVIRONMENT=production`, `COOKIE_SECURE=true`, a strong `SECRET_KEY`, exact `CORS_ORIGINS`, and terminate TLS at your proxy. The Compose defaults are development-oriented.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-> Docker was not available in the environment where this project was assembled, so the Compose stack was not executed here. The Dockerfiles and nginx configuration are provided for deployment and should be smoke-tested on the target host.
+Open <http://127.0.0.1:5173>. The API is exposed at <http://localhost:8000/docs>. The Compose backend allows the local Vite origin by default. Stop the containers with `docker compose down`; add `-v` only when you intentionally want to delete the local database/cache volumes.
+
+The Compose defaults are for development only. Do not use its sample passwords or development settings for a public deployment.
 
 ---
 
 ## Deploying for real users
 
-The product is one React SPA plus one FastAPI service, both already containerised. Host them on one origin behind nginx (simplest, and cookies work unchanged) or split them between a static host and an API host.
+The product is one React SPA plus one FastAPI API. The current Render setup separates them: the API is built from `backend/Dockerfile`, while the frontend is built by Render as a **static site** from `frontend/`. The frontend is not served by Docker or Nginx in this deployment.
 
-The repository includes a `render.yaml` Blueprint that creates both services on Render: a Docker web service for the API and a static site for the SPA, with the SPA fallback route already configured. Values marked `sync: false` are filled in from the Render dashboard so no secret is committed.
+The repository includes a `render.yaml` Blueprint for both Render services. The API uses the Docker runtime because its image installs the backend's system libraries and runs the migration entrypoint. The frontend uses Render's static runtime with `npm ci && npm run build` and publishes `dist/`. Values marked `sync: false` are supplied in the Render dashboard; do not put secrets in the Blueprint.
 
 ### Free-tier (zero-cost) deployment
 
 This project is configured to deploy on **free tiers only**. Do not move any service to a paid plan without the owner's explicit approval.
 
 - **Backend (FastAPI):** Render free web service (`plan: free` in `render.yaml`). 512 MB RAM, 0.1 vCPU, 750 instance-hours/month (enough for one service 24/7). Spins down after 15 minutes idle; wake takes ~1 minute. Keep it warm with a free uptime monitor (UptimeRobot, 5-minute checks) pinging `GET /health`.
-- **Frontend (React/Vite):** Cloudflare Pages free tier (unlimited bandwidth, 500 builds/month, 100 custom domains, automatic HTTPS, no card). SPA fallback is provided by `frontend/public/_redirects`. Build command `npm run build`, output directory `dist`, env var `VITE_API_BASE_URL`.
+- **Frontend (React/Vite):** Render Static Site (`linkguard-web`), built from `frontend/` with `npm ci && npm run build` and published from `dist/`. Set `VITE_API_BASE_URL` to the full API URL ending in `/api/v1`; it is embedded into the bundle at build time. The SPA fallback rewrite is configured in `render.yaml`. Cloudflare Pages remains a possible alternative host, not the current Render service.
 - **Database:** Supabase free tier (already provisioned). Note: free projects pause after 7 days of inactivity; resume in the Supabase dashboard before demos.
 - **Cache / rate limiting:** leave `REDIS_URL` empty → in-memory. **Celery worker/beat are not run on the free tier** (no second process / hours budget); expired-scan cleanup and one-time-token sweeping are skipped. Token expiry is still enforced at use time.
 - **Media / uploads:** local disk on Render free is ephemeral and is wiped on restart/redeploy. Feedback attachments and generated PDFs will not persist. Migrating these to Supabase Storage is a follow-up if persistence is required.
@@ -345,13 +352,17 @@ The image honours the platform `PORT` and falls back to `8000`. `GET /health` is
 
 ### 4. Frontend
 
+For local development, keep using Vite directly:
+
 ```bash
 cd frontend
 npm ci
-VITE_API_BASE_URL=/api/v1 npm run build
+npm run dev
 ```
 
-Serve `dist/` with `nginx.conf` so `/api` is proxied to the API container (that keeps one origin, so no CORS or cross-site cookie handling is needed). For a split deploy, build with `VITE_API_BASE_URL=https://api.example.com/api/v1`, add that origin to `CORS_ORIGINS`, and set `COOKIE_SAMESITE=none`.
+Vite serves the app at `http://127.0.0.1:5173` and proxies `/api` to the backend at `http://127.0.0.1:8000`. To create a production build, run `npm run build`; the generated static files are in `dist/`.
+
+For the Render Static Site, set `VITE_API_BASE_URL` to the full backend URL plus `/api/v1` (for example, `https://your-linkguard-api.onrender.com/api/v1`). This is a public API base URL, not a secret. Because Vite embeds it at build time, redeploy the static site after changing it. Add the exact frontend origin to the API's `CORS_ORIGINS`.
 
 ### 5. After the first deploy
 
