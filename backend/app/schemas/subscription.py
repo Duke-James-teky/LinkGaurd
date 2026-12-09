@@ -62,6 +62,9 @@ class PaymentOut(BaseModel):
     currency: str
     reference: str
     status: str
+    provider: str = "opay_manual"
+    provider_status: str | None = None
+    provider_transaction_id: str | None = None
     payer_name: str | None = None
     payer_bank: str | None = None
     paid_at: datetime | None = None
