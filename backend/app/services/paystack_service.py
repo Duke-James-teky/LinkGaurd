@@ -45,9 +45,9 @@ def _validate_configuration() -> None:
         if not secret.startswith("sk_live_") or not public.startswith("pk_live_"):
             raise PaystackConfigurationError("Live Paystack keys are required in production.")
     else:
-        if not (secret.startswith("sk_test_") or secret.startswith("sk_live_")):
+        if not secret.startswith(("sk_test_", "sk_live_")):
             raise PaystackConfigurationError("A valid Paystack secret key is required.")
-        if not (public.startswith("pk_test_") or public.startswith("pk_live_")):
+        if not public.startswith(("pk_test_", "pk_live_")):
             raise PaystackConfigurationError("A valid Paystack public key is required.")
         if secret.startswith("sk_test_") != public.startswith("pk_test_"):
             raise PaystackConfigurationError("Paystack public and secret keys must use the same mode.")
