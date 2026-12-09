@@ -144,14 +144,14 @@ export default function Premium() {
             How secure payment works
           </h2>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-slate-600">
-            <li>Choose a plan and note the exact amount.</li>
-            <li>Transfer the exact amount to the OPay account shown in checkout.</li>
-            <li>Copy the transaction reference from your receipt.</li>
-            <li>Submit the reference here for administrator verification.</li>
-            <li>Premium activates only after an administrator confirms the transfer.</li>
+            <li>Choose a Premium plan and review the amount in NGN.</li>
+            <li>LinkGuard initializes a unique transaction from the backend.</li>
+            <li>Complete payment on Paystack's hosted checkout page.</li>
+            <li>LinkGuard verifies the reference, exact amount, currency and customer email with Paystack.</li>
+            <li>Premium activates only after the backend confirms a successful transaction.</li>
           </ol>
           <p className="mt-3 text-xs leading-5 text-slate-500">
-            Account details are shown only inside checkout and are never sent in notifications or public pages.
+            LinkGuard does not collect or store card details, PINs, passwords or one-time codes.
           </p>
         </Card>
 
