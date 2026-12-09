@@ -154,7 +154,7 @@ class Settings(BaseSettings):
             if "*" in self.cors_origin_list or not self.cors_origin_list:
                 raise ValueError("CORS_ORIGINS must contain explicit production origins.")
             if not self.database_url.startswith("postgresql+psycopg://"):
-                raise ValueError("DATABASE_URL must use the Supabase PostgreSQL psycopg connection in production.")
+                raise ValueError("DATABASE_URL must use a PostgreSQL psycopg connection in production.")
             if not self.frontend_url.startswith("https://"):
                 raise ValueError("FRONTEND_URL must use HTTPS in production.")
             if self.auto_create_tables:
