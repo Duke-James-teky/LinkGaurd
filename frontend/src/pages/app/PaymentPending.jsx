@@ -188,6 +188,11 @@ export default function PaymentPending() {
               A browser redirect is not proof of payment. Use the verification button to ask LinkGuard's backend to check this reference with Paystack.
             </Alert>
           ) : null}
+          {verify.isError ? (
+            <Alert tone="danger" title="Verification could not be completed">
+              {verify.error?.message || 'Paystack verification could not be completed. Please try again.'}
+            </Alert>
+          ) : null}
 
           <div className="flex flex-wrap gap-2">
             {isPaystackPending ? (
