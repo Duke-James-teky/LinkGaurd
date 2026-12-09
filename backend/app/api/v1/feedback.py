@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, File, Form, Query, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 from app.api.pagination import page_meta
 from app.core.deps import CurrentUser, DbSession
@@ -19,7 +19,7 @@ from app.schemas.feedback import (
     TicketOut,
 )
 from app.services import feedback_service
-from app.services.storage_service import attachment_path, save_attachment
+from app.services.storage_service import attachment_download_url, attachment_path, save_attachment
 
 router = APIRouter(prefix="/feedback", tags=["Feedback & Support"])
 
@@ -32,8 +32,21 @@ def categories() -> list[dict]:
 
 
 @router.get("/attachments/{attachment_id}")
-def download_attachment(attachment_id: str, db: DbSession, user: CurrentUser) -> FileResponse:
+def download_attachment(
+    attachment_id: str, db: DbSession, user: CurrentUser
+) -> FileResponse | RedirectResponse:
     attachment = feedback_service.get_attachment_for_user(db, attachment_id, user)
+    signed_url = attachment_download_url(attachment)
+    if signed_url:
+        return RedirectResponse(
+            signed_url,
+            status_code=302,
+            headers={
+                "Cache-Control": "no-store",
+                "Referrer-Policy": "no-referrer",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
     path = attachment_path(attachment.stored_name)
     return FileResponse(
         path,
@@ -110,7 +123,6 @@ async def upload_attachment(
         original_name=file.filename or "attachment",
         ticket_id=ticket.id,
     )
-    attachment = feedback_service.add_attachment(
+    return feedback_service.add_attachment(
         db, ticket=ticket, user=user, stored=stored, message_id=message_id
     )
-    return attachment
