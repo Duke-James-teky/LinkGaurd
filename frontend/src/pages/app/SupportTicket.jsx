@@ -16,6 +16,15 @@ import {
 import { formatDateTime } from '../../lib/format'
 import { useToast } from '../../context/ToastContext'
 
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
+const SUPPORTED_ATTACHMENT_TYPES = [
+  'image/png', 'image/jpeg', 'image/webp', 'image/gif',
+  'video/mp4', 'video/webm', 'video/quicktime',
+  'audio/webm', 'audio/mpeg', 'audio/mp3', 'audio/ogg',
+  'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/x-m4a',
+  'application/pdf', 'text/plain',
+].join(',')
+
 const STATUS_TONES = {
   NEW: 'info',
   IN_REVIEW: 'warning',
@@ -180,13 +189,19 @@ export default function SupportTicket() {
                 <input
                   type="file"
                   className="sr-only"
-                  accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain"
+                  accept={SUPPORTED_ATTACHMENT_TYPES}
+                  disabled={upload.isPending}
                   onChange={(event) => {
                     const selected = event.target.files?.[0]
-                    if (selected) {
-                      setFile(selected)
-                      upload.mutate(selected)
+                    if (!selected) return
+                    if (selected.size > MAX_ATTACHMENT_BYTES) {
+                      toast.error('Attachments must be 5 MB or smaller.')
+                      event.target.value = ''
+                      return
                     }
+                    setFile(selected)
+                    upload.mutate(selected)
+                    event.target.value = ''
                   }}
                 />
               </label>
@@ -196,7 +211,7 @@ export default function SupportTicket() {
               ) : null}
             </div>
             <p className="mt-2 text-xs text-slate-500">
-              Attachments are private to you and support staff. Maximum size 5 MB.
+              Images, videos, audio, PDFs and plain text are private to you and support staff. Maximum size 5 MB.
             </p>
           </form>
         </Card>
