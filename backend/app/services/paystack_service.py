@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import time
 from typing import Any
 from urllib.parse import urlparse
@@ -154,16 +155,16 @@ def initialize_transaction(
 
 
 def verify_transaction(reference: str) -> dict[str, Any]:
-    if not reference or len(reference) > 120 or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- .=" for ch in reference):
+    if not re.fullmatch(r"[A-Za-z0-9.=\-]{4,120}", reference or ""):
         raise ValidationAppError("The payment reference is invalid.", code="invalid_reference")
     return _request("GET", f"/transaction/verify/{reference}")
 
 
 def verify_webhook_signature(raw_body: bytes, signature: str | None) -> bool:
-    """Verify current Paystack-Signature and legacy X-Paystack-Signature headers.
+    """Verify Paystack timestamped signatures and the deprecated legacy header.
 
-    Current signatures are timestamped: HMAC-SHA512(timestamp + '.' + body)
-    and carry one or more v1 values. The legacy header signs the raw body.
+    The current header contains a Unix timestamp and one or more versioned
+    HMAC-SHA512 signatures over the timestamp, a period, and the exact body.
     """
     if not signature:
         return False
@@ -172,32 +173,45 @@ def verify_webhook_signature(raw_body: bytes, signature: str | None) -> bool:
     if signature.startswith("t="):
         if not secret:
             return False
+
         fields: dict[str, list[str]] = {}
         for part in signature.split(","):
             key, separator, value = part.strip().partition("=")
             if separator:
                 fields.setdefault(key, []).append(value)
-        try:
-            timestamp = int(fields.get("t", [""])[0])
-        except (ValueError, IndexError):
+
+        timestamps = fields.get("t", [])
+        signatures = fields.get("v1", [])
+        if len(timestamps) != 1 or not signatures:
             return False
+
+        try:
+            timestamp = int(timestamps[0])
+        except (TypeError, ValueError):
+            return False
+
         if abs(int(time.time()) - timestamp) > 300:
             return False
+
         signed = str(timestamp).encode("ascii") + b"." + raw_body
         expected = hmac.new(secret.encode("utf-8"), signed, hashlib.sha512).hexdigest()
-        for item in fields.get("v1", []):
-            _key_id, separator, digest = item.partition(":")
-            if separator and hmac.compare_digest(expected, digest.lower()):
+        for item in signatures:
+            key_id, separator, digest = item.partition(":")
+            if (
+                separator
+                and re.fullmatch(r"whk_[A-Za-z0-9_-]{1,64}", key_id)
+                and re.fullmatch(r"[0-9a-fA-F]{128}", digest)
+                and hmac.compare_digest(expected, digest.lower())
+            ):
                 return True
         return False
 
-    # Compatibility for Paystack's deprecated X-Paystack-Signature header.
+    # Compatibility for Paystack deprecated X-Paystack-Signature headers.
     legacy_secret = settings.paystack_secret_key.strip()
     if not legacy_secret:
         return False
     expected = hmac.new(legacy_secret.encode("utf-8"), raw_body, hashlib.sha512).hexdigest()
     return hmac.compare_digest(expected, signature.strip().lower())
-
 
 def parse_webhook(raw_body: bytes) -> dict[str, Any]:
     try:
