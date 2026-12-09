@@ -26,7 +26,7 @@ from app.models.scan import (
     ScanFinding,
     ThreatIntelResult,
 )
-from app.models.subscription import Payment, Subscription
+from app.models.subscription import Payment, PaymentWebhookEvent, Subscription
 from app.models.user import (
     EmailVerificationToken,
     LearningProgress,
@@ -51,7 +51,7 @@ __all__ = [
     "NotificationPreference",
     "OnboardingProgress",
     "PasswordResetToken",
-    "Payment",
+    "Payment",\n    "PaymentWebhookEvent",
     "Profile",
     "QrScan",
     "Question",
