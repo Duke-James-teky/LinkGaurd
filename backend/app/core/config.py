@@ -64,7 +64,9 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 5 * 1024 * 1024
     allowed_upload_types: str = (
         "image/jpeg,image/png,image/webp,image/gif,"
-        "audio/webm,audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/x-m4a"
+        "video/mp4,video/webm,video/quicktime,"
+        "audio/webm,audio/mpeg,audio/mp3,audio/ogg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,"
+        "application/pdf,text/plain"
     )
 
     # Cloudinary media storage (authenticated delivery for private support attachments).
@@ -191,6 +193,11 @@ class Settings(BaseSettings):
                 raise ValueError("Production payment provider must be Paystack.")
             if not self.brevo_email_configured:
                 raise ValueError("BREVO_API_KEY and BREVO_SENDER_EMAIL are required in production so account verification and password recovery emails can be delivered.")
+            if not self.cloudinary_configured:
+                raise ValueError(
+                    "CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET "
+                    "are required in production for private support media storage."
+                )
             if self.brevo_api_url.rstrip("/") != "https://api.brevo.com/v3/smtp/email":
                 raise ValueError("BREVO_API_URL must use the official Brevo transactional email endpoint.")
             if self.brevo_sms_sender and len(self.brevo_sms_sender) > 11:
