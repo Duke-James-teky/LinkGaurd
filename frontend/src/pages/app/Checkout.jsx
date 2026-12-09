@@ -5,6 +5,7 @@ import { Alert, Button, Card, LoadingBlock, SectionHeading } from '../../compone
 import { useConfig, whatsappLink } from '../../context/ConfigContext'
 import { api } from '../../lib/api'
 import { formatNaira } from '../../lib/format'
+import { isTrustedPaystackCheckoutUrl } from '../../lib/payment'
 import { useToast } from '../../context/ToastContext'
 
 export default function Checkout() {
@@ -23,13 +24,7 @@ export default function Checkout() {
   const initialize = useMutation({
     mutationFn: async (selectedPlan) => {
       const result = await api.post('/subscriptions/checkout/initialize', { plan: selectedPlan })
-      let destination
-      try {
-        destination = new URL(result.authorization_url)
-      } catch {
-        throw new Error('Paystack returned an invalid checkout address.')
-      }
-      if (destination.protocol !== 'https:' || destination.hostname !== 'checkout.paystack.com') {
+      if (!isTrustedPaystackCheckoutUrl(result.authorization_url)) {
         throw new Error('Paystack returned an untrusted checkout address. No payment was started.')
       }
       return result
