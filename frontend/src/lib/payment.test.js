@@ -20,6 +20,11 @@ describe('isTrustedPaystackCheckoutUrl', () => {
     expect(isTrustedPaystackCheckoutUrl('https://checkout.paystack.com:8443/')).toBe(false)
   })
 
+  it('allows the standard HTTPS port but rejects URL fragments', () => {
+    expect(isTrustedPaystackCheckoutUrl('https://checkout.paystack.com:443/abc123')).toBe(true)
+    expect(isTrustedPaystackCheckoutUrl('https://checkout.paystack.com/abc123#other-site')).toBe(false)
+  })
+
   it('rejects invalid or empty values', () => {
     expect(isTrustedPaystackCheckoutUrl('')).toBe(false)
     expect(isTrustedPaystackCheckoutUrl('not a URL')).toBe(false)
