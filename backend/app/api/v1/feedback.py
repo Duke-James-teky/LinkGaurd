@@ -31,7 +31,7 @@ def categories() -> list[dict]:
     return [{"value": key, "label": label} for key, label in FEEDBACK_CATEGORIES.items()]
 
 
-@router.get("/attachments/{attachment_id}")
+@router.get("/attachments/{attachment_id}", response_model=None)
 def download_attachment(
     attachment_id: str, db: DbSession, user: CurrentUser
 ) -> FileResponse | RedirectResponse:
