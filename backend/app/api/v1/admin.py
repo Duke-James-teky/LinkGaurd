@@ -55,11 +55,7 @@ from app.schemas.quiz import (
     QuestionReviewRequest,
     QuestionUpdateRequest,
 )
-from app.schemas.subscription import (
-    AdminPaymentOut,
-    PaymentRejectRequest,
-    PaymentVerifyRequest,
-)
+from app.schemas.subscription import AdminPaymentOut
 from app.schemas.user import AdminUserOut
 from app.services import (
     admin_service,
@@ -618,7 +614,24 @@ def feedback_reply(
 
 
 # --------------------------------------------------------------------------
-# Manual payment verification
+# Payment ledger (Paystack verifies automatically)
+# --------------------------------------------------------------------------
+
+
+@router.get("/payments", response_model=Page[AdminPaymentOut])
+def payments(
+    db: DbSession,
+    admin: AdminUser,
+    page: int = Query(1, ge=1, le=1000),
+    page_size: int = Query(20, ge=1, le=100),
+    status_filter: str | None = Query(default=None, alias="status"),
+    search: str | None = Query(default=None, max_length=160),
+) -> dict:
+    items, total = payment_service.admin_list_payments(
+        db, page=page, page_size=page_size, status=status_filter, search=search
+    )
+    return {"items": items, "pagination": page_meta(total, page, page_size)}
+
 # --------------------------------------------------------------------------
 
 
