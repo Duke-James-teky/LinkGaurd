@@ -65,3 +65,78 @@ def test_legacy_manual_payment_request_is_disabled_for_paystack_provider(user_cl
     )
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "manual_payments_disabled"
+
+def test_paystack_timestamped_webhook_signature_is_verified(monkeypatch):
+    import hashlib
+    import hmac
+
+    from app.core.config import settings
+    from app.services import paystack_service
+
+    timestamp = 1_800_000_000
+    body = b'{"event":"charge.success","data":{"reference":"lg-reference-1234"}}'
+    secret = "whsec_test_secret"
+    digest = hmac.new(
+        secret.encode("utf-8"),
+        str(timestamp).encode("ascii") + b"." + body,
+        hashlib.sha512,
+    ).hexdigest()
+    signature = f"t={timestamp},v1=whk_test-key:{digest}"
+
+    monkeypatch.setattr(settings, "paystack_webhook_secret", secret)
+    monkeypatch.setattr(paystack_service.time, "time", lambda: timestamp)
+
+    assert paystack_service.verify_webhook_signature(body, signature) is True
+    assert paystack_service.verify_webhook_signature(body + b" ", signature) is False
+
+
+def test_paystack_timestamped_webhook_rejects_stale_signature(monkeypatch):
+    import hashlib
+    import hmac
+
+    from app.core.config import settings
+    from app.services import paystack_service
+
+    timestamp = 1_800_000_000
+    body = b'{"event":"charge.success","data":{}}'
+    secret = "whsec_test_secret"
+    digest = hmac.new(
+        secret.encode("utf-8"),
+        str(timestamp).encode("ascii") + b"." + body,
+        hashlib.sha512,
+    ).hexdigest()
+    signature = f"t={timestamp},v1=whk_test-key:{digest}"
+
+    monkeypatch.setattr(settings, "paystack_webhook_secret", secret)
+    monkeypatch.setattr(paystack_service.time, "time", lambda: timestamp + 301)
+
+    assert paystack_service.verify_webhook_signature(body, signature) is False
+
+
+def test_paystack_legacy_webhook_signature_is_supported(monkeypatch):
+    import hashlib
+    import hmac
+
+    from app.core.config import settings
+    from app.services import paystack_service
+
+    body = b'{"event":"charge.success","data":{}}'
+    secret = "sk_test_linkguard_secret"
+    digest = hmac.new(secret.encode("utf-8"), body, hashlib.sha512).hexdigest()
+
+    monkeypatch.setattr(settings, "paystack_webhook_secret", "")
+    monkeypatch.setattr(settings, "paystack_secret_key", secret)
+
+    assert paystack_service.verify_webhook_signature(body, digest) is True
+    assert paystack_service.verify_webhook_signature(body, digest + "00") is False
+
+
+def test_paystack_verification_reference_rejects_path_characters():
+    import pytest
+    from pydantic import ValidationError
+
+    from app.schemas.subscription import PaymentVerifyRequest
+
+    assert PaymentVerifyRequest.model_validate({"reference": "lg-good-1234"}).reference == "lg-good-1234"
+    with pytest.raises(ValidationError):
+        PaymentVerifyRequest.model_validate({"reference": "../bad-reference"})
