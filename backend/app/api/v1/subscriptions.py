@@ -7,6 +7,7 @@ from app.api.pagination import page_meta
 from app.core.config import settings
 from app.core.deps import CurrentUser, DbSession
 from app.core.errors import ServiceUnavailableError
+from app.core.rate_limit import check_rate_limit
 from app.schemas.common import Page
 from app.schemas.subscription import (
     CheckoutConfigOut,
@@ -68,6 +69,7 @@ def checkout(user: CurrentUser) -> dict:
 def initialize_checkout(
     payload: CheckoutInitializeRequest, request: Request, db: DbSession, user: CurrentUser
 ) -> dict:
+    check_rate_limit("payment:initialize", user.id, 5, 3600)
     payment = paystack_payment_service.initialize_checkout(
         db, user=user, plan_code=payload.plan, request=request
     )
@@ -87,6 +89,7 @@ def initialize_checkout(
 def verify_checkout_payment(
     payload: PaymentVerifyRequest, request: Request, db: DbSession, user: CurrentUser
 ) -> dict:
+    check_rate_limit("payment:verify", user.id, 20, 900)
     return paystack_payment_service.verify_user_payment(
         db, user=user, reference=payload.reference, request=request
     )
