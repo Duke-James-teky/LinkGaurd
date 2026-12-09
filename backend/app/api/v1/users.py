@@ -7,7 +7,7 @@ import secrets
 from datetime import timedelta
 
 from fastapi import APIRouter, Response
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from app.core.errors import RateLimitError, ServiceUnavailableError, ValidationAppError
 from app.core.rate_limit import check_rate_limit
@@ -55,6 +55,12 @@ async def request_phone_verification(
 ) -> dict:
     """Send a short-lived OTP to the account owner's E.164 phone number."""
     now = utcnow()
+    # Remove expired verification records older than the retention window.
+    db.execute(
+        delete(PhoneVerificationToken).where(
+            PhoneVerificationToken.created_at < now - timedelta(days=30)
+        )
+    )
     sent_last_hour = db.scalar(
         select(func.count(PhoneVerificationToken.id)).where(
             PhoneVerificationToken.user_id == user.id,
