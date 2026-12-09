@@ -9,14 +9,12 @@ from datetime import timedelta
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import delete, func, select
 
+from app.core.deps import CurrentUser, DbSession
 from app.core.errors import RateLimitError, ServiceUnavailableError, ValidationAppError
 from app.core.rate_limit import check_rate_limit, client_ip
 from app.core.security import hash_short_code
 from app.db.base import new_uuid, utcnow
 from app.models.user import PhoneVerificationToken, Profile
-from app.services.brevo_service import send_transactional_sms
-
-from app.core.deps import CurrentUser, DbSession
 from app.schemas.auth import UserSummary
 from app.schemas.common import MessageResponse
 from app.schemas.quiz import QuizHistoryItem
@@ -34,6 +32,7 @@ from app.schemas.user import (
 )
 from app.services import education_service, quiz_service, user_service
 from app.services.auth_service import delete_account
+from app.services.brevo_service import send_transactional_sms
 from app.services.notification_service import unread_count
 
 router = APIRouter(prefix="/users", tags=["Users"])
