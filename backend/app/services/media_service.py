@@ -1,8 +1,8 @@
-"""Private media persistence through Cloudinary.
+"""Private image, video, audio and document storage through Cloudinary.
 
-Support attachments are uploaded as authenticated assets. The API first checks
-ticket ownership, then returns a short-lived signed download URL. Private
-attachments are never exposed as public Cloudinary URLs.
+Support uploads are always created as authenticated assets. The API verifies
+ticket ownership before issuing a short-lived signed download URL; public
+Cloudinary delivery URLs are never returned.
 """
 from __future__ import annotations
 
@@ -48,10 +48,21 @@ def upload_private_attachment(
     _configure()
     import cloudinary.uploader
 
-    extension = Path(original_name).suffix.lower().lstrip(".") or "bin"
-    resource_type = "video" if content_type.startswith("audio/") else "image"
+    extension = Path(original_name).suffix.lower().lstrip(".")
+    if content_type.startswith(("audio/", "video/")):
+        resource_type = "video"
+    elif content_type in {"application/pdf", "text/plain"}:
+        resource_type = "raw"
+    else:
+        resource_type = "image"
+
+    # Cloudinary raw assets must include their extension in the public ID.
+    # Image/video public IDs must not include the extension.
+    public_id = uuid.uuid4().hex
+    if resource_type == "raw" and extension:
+        public_id = f"{public_id}.{extension}"
     folder = f"{settings.cloudinary_folder.strip('/')}/support/{ticket_id}"
-    public_id = f"{uuid.uuid4().hex}"
+
     try:
         result = cloudinary.uploader.upload(
             data,
@@ -93,6 +104,7 @@ def private_download_url(*, public_id: str, resource_type: str, file_format: str
             resource_type=resource_type,
             type="authenticated",
             expires_at=expires_at,
+            attachment=resource_type == "raw",
         )
     except Exception:
         logger.exception("Could not sign a private Cloudinary download URL.")
