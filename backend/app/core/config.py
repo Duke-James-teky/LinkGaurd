@@ -188,6 +188,10 @@ class Settings(BaseSettings):
                 raise ValueError("Production DATABASE_URL must use PostgreSQL.")
             if self.payment_provider != "paystack":
                 raise ValueError("Production payment provider must be Paystack.")
+            if self.brevo_api_key and self.brevo_api_url != "https://api.brevo.com/v3/smtp/email":
+                raise ValueError("BREVO_API_URL must use the official Brevo transactional email endpoint.")
+            if self.brevo_sms_sender and len(self.brevo_sms_sender) > 11:
+                raise ValueError("BREVO_SMS_SENDER must be 11 characters or fewer.")
             if self.premium_enabled:
                 if not self.paystack_secret_key.startswith("sk_live_"):
                     raise ValueError("Live Paystack secret key is required when Premium is enabled.")
