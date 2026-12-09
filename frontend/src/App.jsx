@@ -35,6 +35,7 @@ import SupportTicket from './pages/app/SupportTicket'
 import Premium from './pages/app/Premium'
 import Checkout from './pages/app/Checkout'
 import PaymentPending from './pages/app/PaymentPending'
+import PaymentCallback from './pages/app/PaymentCallback'
 
 const AdminOverview = lazy(() => import('./pages/admin/Overview'))
 const AdminUsers = lazy(() => import('./pages/admin/Users'))
@@ -102,6 +103,7 @@ export default function App() {
           <Route path="premium" element={<Premium />} />
           <Route path="premium/checkout" element={<Checkout />} />
           <Route path="premium/pending" element={<PaymentPending />} />
+          <Route path="premium/callback" element={<PaymentCallback />} />
         </Route>
 
         <Route
