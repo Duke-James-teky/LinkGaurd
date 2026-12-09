@@ -7,14 +7,8 @@ from typing import Literal
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 class Settings(BaseSettings):
-    """Central runtime configuration.
-
-    Every secret or environment-specific value is read from the environment so
-    that no credential is embedded in source control. Development defaults exist
-    only for local use and are rejected in production.
-    """
+    """Central runtime configuration. Secrets are supplied by the host environment."""
 
     model_config = SettingsConfigDict(
         env_file=(".env",),
@@ -29,7 +23,7 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     version: str = "1.0.0"
 
-    # --- Authentication -----------------------------------------------------
+    # Authentication
     secret_key: str = "dev-only-insecure-key-please-change-this-value"
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 30
@@ -39,33 +33,46 @@ class Settings(BaseSettings):
     cookie_domain: str = ""
     password_min_length: int = 10
 
-    # --- URLs / CORS --------------------------------------------------------
+    # Public frontend and reverse proxy
     frontend_url: str = "http://localhost:5173"
     cors_origins: str = "http://localhost:5173"
-    trust_proxy_headers: bool = True
+    trust_proxy_headers: bool = False
 
-    # --- Email (optional; required for verification/reset in production) ---
+    # Transactional email: Brevo is preferred; SMTP remains a local fallback.
+    brevo_api_key: str = ""
+    brevo_api_url: str = "https://api.brevo.com/v3/smtp/email"
+    brevo_sender_email: str = ""
+    brevo_sender_name: str = "LinkGuard"
+    brevo_reply_to_email: str = ""
+    brevo_sms_sender: str = "LinkGuard"
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
-    smtp_from_name: str = ""
+    smtp_from_name: str = "LinkGuard"
     smtp_timeout: float = 10.0
     smtp_use_tls: bool = True
 
-    # --- Storage ------------------------------------------------------------
+    # Database, cache and file storage
     database_url: str = "sqlite:///./linkguard.db"
     db_echo: bool = False
     redis_url: str = ""
     media_root: str = "./media"
+    media_url_ttl_seconds: int = 300
     max_upload_bytes: int = 5 * 1024 * 1024
     allowed_upload_types: str = (
-        "image/jpeg,image/png,image/webp,"
-        "audio/webm,audio/mpeg,audio/ogg,audio/wav,audio/mp4"
+        "image/jpeg,image/png,image/webp,image/gif,"
+        "audio/webm,audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/x-m4a"
     )
 
-    # --- Rate limiting ------------------------------------------------------
+    # Cloudinary media storage (authenticated delivery for private support attachments).
+    cloudinary_cloud_name: str = ""
+    cloudinary_api_key: str = ""
+    cloudinary_api_secret: str = ""
+    cloudinary_folder: str = "linkguard"
+
+    # Rate limiting
     rate_limit_enabled: bool = True
     login_rate_limit: int = 10
     login_rate_window_seconds: int = 300
@@ -77,7 +84,7 @@ class Settings(BaseSettings):
     ai_rate_limit: int = 8
     ai_rate_window_seconds: int = 3600
 
-    # --- Scanning engine ----------------------------------------------------
+    # Scanning engine
     scan_timeout_seconds: float = 8.0
     scan_max_response_bytes: int = 512_000
     scan_max_redirects: int = 5
@@ -88,34 +95,39 @@ class Settings(BaseSettings):
     rdap_timeout_seconds: float = 5.0
     rdap_base_url: str = "https://rdap.org/domain/"
 
-    # --- Threat intelligence ------------------------------------------------
+    # Threat intelligence
     google_safe_browsing_api_key: str = ""
     virustotal_api_key: str = ""
     threat_intel_timeout_seconds: float = 5.0
     threat_intel_cache_ttl_seconds: int = 21_600
 
-    # --- AI question generation --------------------------------------------
+    # Optional AI support
     ai_question_generation_enabled: bool = True
     openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
 
-    # --- Premium / payments -------------------------------------------------
+    # Paystack subscriptions. Only the backend receives the secret and webhook keys.
     premium_enabled: bool = False
     trial_days: int = 4
-    payment_provider: str = "opay_manual"
-    # Never commit real payment account details. Supply these through the
-    # deployment environment (or an untracked .env file) before enabling Premium.
+    payment_provider: str = "paystack"
+    paystack_secret_key: str = ""
+    paystack_public_key: str = ""
+    paystack_webhook_secret: str = ""
+    paystack_base_url: str = "https://api.paystack.co"
+    paystack_timeout: float = 20.0
+    paystack_callback_url: str = ""
+    # Legacy OPay settings are retained only to read historic records; new checkout never uses them.
     opay_account_number: str = ""
     opay_account_name: str = ""
     whatsapp_support_number: str = "+2349112305039"
 
-    # --- Observability ------------------------------------------------------
+    # Observability
     sentry_dsn: str = ""
     sentry_traces_sample_rate: float = 0.0
     metrics_enabled: bool = True
 
-    # --- Seed / bootstrap ---------------------------------------------------
+    # Schema and seed control
     auto_create_tables: bool = True
     seed_on_startup: bool = True
     seed_admin_email: str = ""
@@ -151,6 +163,18 @@ class Settings(BaseSettings):
         digits = "".join(ch for ch in self.whatsapp_support_number if ch.isdigit())
         return f"https://wa.me/{digits}"
 
+    @property
+    def brevo_email_configured(self) -> bool:
+        return bool(self.brevo_api_key.strip() and self.brevo_sender_email.strip())
+
+    @property
+    def cloudinary_configured(self) -> bool:
+        return bool(
+            self.cloudinary_cloud_name.strip()
+            and self.cloudinary_api_key.strip()
+            and self.cloudinary_api_secret.strip()
+        )
+
     @model_validator(mode="after")
     def _guard_production_defaults(self) -> Settings:
         if self.environment == "production":
@@ -158,8 +182,21 @@ class Settings(BaseSettings):
                 raise ValueError("SECRET_KEY must be a unique value of at least 32 characters in production.")
             if not self.cookie_secure:
                 raise ValueError("COOKIE_SECURE must be true in production.")
-            if "*" in self.cors_origin_list:
-                raise ValueError("Wildcard CORS origins are not allowed in production.")
+            if not self.cors_origin_list or "*" in self.cors_origin_list:
+                raise ValueError("CORS_ORIGINS must contain exact frontend origins, never a wildcard.")
+            if not self.database_url.startswith(("postgresql+psycopg://", "postgresql://")):
+                raise ValueError("Production DATABASE_URL must use PostgreSQL.")
+            if self.payment_provider != "paystack":
+                raise ValueError("Production payment provider must be Paystack.")
+            if self.premium_enabled:
+                if not self.paystack_secret_key.startswith("sk_live_"):
+                    raise ValueError("Live Paystack secret key is required when Premium is enabled.")
+                if not self.paystack_public_key.startswith("pk_live_"):
+                    raise ValueError("Live Paystack public key is required when Premium is enabled.")
+                if not self.paystack_webhook_secret:
+                    raise ValueError("PAYSTACK_WEBHOOK_SECRET is required when Premium is enabled.")
+                if self.paystack_base_url.rstrip("/") != "https://api.paystack.co":
+                    raise ValueError("PAYSTACK_BASE_URL must be the official HTTPS Paystack endpoint.")
         return self
 
 
