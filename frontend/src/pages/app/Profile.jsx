@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, Mail, RotateCcw, ShieldCheck, User } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Mail, MessageSquare, Phone, RotateCcw, ShieldCheck, User } from 'lucide-react'
 import { api } from '../../lib/api'
 import { formatDate } from '../../lib/format'
 import {
@@ -245,6 +245,8 @@ export default function Profile() {
               ) : null}
             </Card>
 
+            <PhoneSecurityCard profile={profile} />
+
             <Card>
               <h2 className="text-sm font-semibold text-slate-800">Guided tour</h2>
               <p className="mt-1 text-xs leading-5 text-slate-600">
@@ -316,6 +318,197 @@ export default function Profile() {
         onSubmit={(payload) => deleteAccount.mutate(payload)}
       />
     </div>
+  )
+}
+
+function PhoneSecurityCard({ profile }) {
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const phoneProfile = profile?.profile || {}
+  const verified = Boolean(phoneProfile.phone_number && phoneProfile.phone_verified_at)
+  const [phone, setPhone] = useState('')
+  const [code, setCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
+  const [changing, setChanging] = useState(false)
+  const [smsAlerts, setSmsAlerts] = useState(Boolean(phoneProfile.sms_security_alerts))
+
+  useEffect(() => {
+    setSmsAlerts(Boolean(phoneProfile.sms_security_alerts))
+  }, [phoneProfile.sms_security_alerts])
+
+  const requestCode = useMutation({
+    mutationFn: () => api.post('/users/me/phone-verification', { phone_number: phone.trim() }),
+    onSuccess: (result) => {
+      setCodeSent(true)
+      setCode('')
+      toast.success(result.message || 'Verification code sent.')
+    },
+    onError: (err) => toast.error(err.message || 'The verification SMS could not be sent.'),
+  })
+
+  const confirmCode = useMutation({
+    mutationFn: () => api.post('/users/me/phone-verification/confirm', { code: code.trim() }),
+    onSuccess: async (result) => {
+      setCodeSent(false)
+      setChanging(false)
+      setPhone('')
+      setCode('')
+      setSmsAlerts(false)
+      await queryClient.invalidateQueries({ queryKey: ['users', 'me', 'profile'] })
+      toast.success(result.message || 'Phone number verified.')
+    },
+    onError: (err) => toast.error(err.message || 'The verification code could not be confirmed.'),
+  })
+
+  const saveAlerts = useMutation({
+    mutationFn: (enabled) => api.patch('/users/me', { sms_security_alerts: enabled }),
+    onSuccess: async (updated) => {
+      setSmsAlerts(Boolean(updated.profile?.sms_security_alerts))
+      await queryClient.invalidateQueries({ queryKey: ['users', 'me', 'profile'] })
+      toast.success('SMS security-alert preference saved.')
+    },
+    onError: (err) => toast.error(err.message || 'SMS preference could not be saved.'),
+  })
+
+  const canShowVerifiedNumber = verified && !changing
+
+  return (
+    <Card>
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+        <Phone className="h-4 w-4 text-accent-700" aria-hidden="true" />
+        Phone and SMS security
+      </h2>
+      <p className="mt-1 text-xs leading-5 text-slate-500">
+        Verify your number to receive optional account-security alerts by SMS. LinkGuard uses Brevo for transactional SMS.
+      </p>
+
+      {canShowVerifiedNumber ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-medium text-slate-800">{phoneProfile.phone_number}</p>
+            <Badge tone="success" icon={CheckCircle2}>Phone verified</Badge>
+          </div>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setChanging(true)
+              setCodeSent(false)
+              setCode('')
+            }}
+          >
+            Change number
+          </Button>
+        </div>
+      ) : (
+        <div className="mt-3 space-y-3">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              requestCode.mutate()
+            }}
+            className="space-y-2"
+          >
+            <Field
+              label="Phone number"
+              htmlFor="profile-phone-number"
+              hint="Enter the full international number, including + and country code. Example: +2348012345678."
+            >
+              <Input
+                id="profile-phone-number"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                placeholder="+2348012345678"
+                pattern="\\+[1-9][0-9]{7,14}"
+                maxLength={16}
+                required
+              />
+            </Field>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" size="sm" loading={requestCode.isPending} disabled={phone.trim().length < 9}>
+                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                Send verification code
+              </Button>
+              {changing ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setChanging(false)
+                    setPhone('')
+                    setCodeSent(false)
+                  }}
+                >
+                  Cancel
+                </Button>
+              ) : null}
+            </div>
+          </form>
+
+          {codeSent ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                confirmCode.mutate()
+              }}
+              className="rounded-lg border border-line p-3"
+            >
+              <Field label="Six-digit verification code" htmlFor="profile-phone-code" hint="The code expires in 10 minutes.">
+                <Input
+                  id="profile-phone-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                  maxLength={6}
+                  pattern="[0-9]{6}"
+                  placeholder="000000"
+                  required
+                />
+              </Field>
+              <Button type="submit" size="sm" loading={confirmCode.isPending} disabled={code.length !== 6}>
+                Confirm phone number
+              </Button>
+            </form>
+          ) : null}
+        </div>
+      )}
+
+      {verified && !changing ? (
+        <div className="mt-4 border-t border-line pt-3">
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={smsAlerts}
+              onChange={(event) => setSmsAlerts(event.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-accent-600 focus:ring-accent-500"
+            />
+            <span>
+              <span className="flex items-center gap-2 font-medium text-slate-800">
+                Receive SMS security alerts
+              </span>
+              <span className="mt-0.5 block text-xs leading-5 text-slate-500">
+                Allow transactional SMS when your password is changed or reset. This is optional and can be switched off at any time.
+              </span>
+            </span>
+          </label>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="mt-3"
+            loading={saveAlerts.isPending}
+            disabled={smsAlerts === Boolean(phoneProfile.sms_security_alerts)}
+            onClick={() => saveAlerts.mutate(smsAlerts)}
+          >
+            Save SMS preference
+          </Button>
+        </div>
+      ) : null}
+    </Card>
   )
 }
 
