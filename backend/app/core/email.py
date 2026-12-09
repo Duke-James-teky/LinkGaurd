@@ -1,9 +1,4 @@
-"""Transactional email delivery.
-
-Email is optional. When SMTP is not configured, tokens are surfaced only in
-non-production environments for local development; production responses never
-contain secrets.
-"""
+"""Transactional email delivery through Brevo, with a development-only SMTP fallback."""
 from __future__ import annotations
 
 import asyncio
@@ -12,15 +7,22 @@ from email.message import EmailMessage
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.services.brevo_service import send_transactional_email
 
 logger = get_logger(__name__)
 
 
+def _smtp_configured() -> bool:
+    return bool(settings.smtp_host.strip() and settings.smtp_from.strip())
+
+
 def email_configured() -> bool:
-    return bool(settings.smtp_host and settings.smtp_from)
+    if settings.brevo_email_configured:
+        return True
+    return settings.environment != "production" and _smtp_configured()
 
 
-def _send_sync(to: str, subject: str, body: str) -> bool:
+def _send_smtp_sync(to: str, subject: str, body: str) -> bool:
     message = EmailMessage()
     message["From"] = (
         f"{settings.smtp_from_name} <{settings.smtp_from}>"
@@ -31,7 +33,11 @@ def _send_sync(to: str, subject: str, body: str) -> bool:
     message["Subject"] = subject
     message.set_content(body)
     try:
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=settings.smtp_timeout) as smtp:
+        with smtplib.SMTP(
+            settings.smtp_host,
+            settings.smtp_port,
+            timeout=settings.smtp_timeout,
+        ) as smtp:
             smtp.ehlo()
             if settings.smtp_use_tls:
                 smtp.starttls()
@@ -40,16 +46,22 @@ def _send_sync(to: str, subject: str, body: str) -> bool:
                 smtp.login(settings.smtp_username, settings.smtp_password)
             smtp.send_message(message)
         return True
-    except Exception as exc:  # pragma: no cover - environment dependent
-        logger.warning("Email delivery failed to %s: %s", to, exc)
+    except (OSError, smtplib.SMTPException):
+        logger.exception("Development SMTP email delivery failed.")
         return False
 
 
 async def send_email(to: str, subject: str, body: str) -> bool:
-    if not email_configured():
-        logger.info("Email not configured; skipping '%s' for %s", subject, to)
-        return False
-    return await asyncio.to_thread(_send_sync, to, subject, body)
+    if settings.brevo_email_configured:
+        return await asyncio.to_thread(send_transactional_email, to, subject, body)
+
+    # SMTP is intentionally restricted to local development. Production email
+    # must use the configured transactional provider and verified sender.
+    if settings.environment != "production" and _smtp_configured():
+        return await asyncio.to_thread(_send_smtp_sync, to, subject, body)
+
+    logger.warning("Email is not configured; the message '%s' was not delivered.", subject)
+    return False
 
 
 def verification_email(name: str, token: str) -> str:
