@@ -131,10 +131,8 @@ def maybe_start_trial(db: Session, user_id: str) -> Subscription:
     subscription.status = "trial"
     subscription.plan = "trial"
     subscription.activated_by = None
-    db.flush()
-    if commit:
-        db.commit()
-        db.refresh(subscription)
+    db.commit()
+    db.refresh(subscription)
     return subscription
 
 
@@ -162,8 +160,10 @@ def activate(
     subscription.trial_used = True
     subscription.activated_by = actor_id
     subscription.cancelled_at = None
-    db.commit()
-    db.refresh(subscription)
+    db.flush()
+    if commit:
+        db.commit()
+        db.refresh(subscription)
     return subscription
 
 
