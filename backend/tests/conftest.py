@@ -20,7 +20,6 @@ os.environ.update(
         "PREMIUM_ENABLED": "false",
         "COOKIE_SECURE": "false",
         "TRUST_PROXY_HEADERS": "false",
-        "REDIS_URL": "",
         "CORS_ORIGINS": "http://localhost:5173",
         "FRONTEND_URL": "http://localhost:5173",
     }
