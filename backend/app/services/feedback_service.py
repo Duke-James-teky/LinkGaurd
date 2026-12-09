@@ -12,7 +12,7 @@ from app.models.feedback import FeedbackAttachment, FeedbackMessage, FeedbackTic
 from app.models.scan import Scan
 from app.schemas.feedback import FEEDBACK_CATEGORIES
 from app.services.notification_service import notify, notify_admins
-from app.services.storage_service import delete_ticket_folder
+from app.services.storage_service import delete_attachment, delete_ticket_folder
 
 STATUSES = {"NEW", "IN_REVIEW", "WAITING_FOR_USER", "RESOLVED", "CLOSED"}
 
@@ -205,6 +205,9 @@ def add_attachment(
         uploaded_by=user.id,
         original_name=stored["original_name"],
         stored_name=stored["stored_name"],
+        storage_provider=stored.get("storage_provider", "local"),
+        storage_resource_type=stored.get("storage_resource_type", "image"),
+        storage_format=stored.get("storage_format"),
         content_type=stored["content_type"],
         size_bytes=stored["size_bytes"],
         kind=stored["kind"],
@@ -310,6 +313,9 @@ def ticket_payload(ticket: FeedbackTicket, *, include_messages: bool = False) ->
 
 
 def delete_ticket(db: Session, ticket: FeedbackTicket) -> None:
+    attachments = list(db.scalars(select(FeedbackAttachment).where(FeedbackAttachment.ticket_id == ticket.id)))
+    for attachment in attachments:
+        delete_attachment(attachment)
     delete_ticket_folder(ticket.id)
     db.delete(ticket)
     db.commit()
