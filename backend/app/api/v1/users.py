@@ -6,12 +6,12 @@ import hmac
 import secrets
 from datetime import timedelta
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 from sqlalchemy import delete, func, select
 
 from app.core.errors import RateLimitError, ServiceUnavailableError, ValidationAppError
-from app.core.rate_limit import check_rate_limit
-from app.core.security import hash_token
+from app.core.rate_limit import check_rate_limit, client_ip
+from app.core.security import hash_short_code
 from app.db.base import new_uuid, utcnow
 from app.models.user import PhoneVerificationToken, Profile
 from app.services.brevo_service import send_transactional_sms
@@ -51,7 +51,7 @@ def update_me(payload: UserUpdateRequest, user: CurrentUser, db: DbSession) -> d
 
 @router.post("/me/phone-verification")
 async def request_phone_verification(
-    payload: PhoneVerificationRequest, user: CurrentUser, db: DbSession
+    payload: PhoneVerificationRequest, request: Request, user: CurrentUser, db: DbSession
 ) -> dict:
     """Send a short-lived OTP to the account owner's E.164 phone number."""
     now = utcnow()
@@ -67,9 +67,16 @@ async def request_phone_verification(
             PhoneVerificationToken.created_at >= now - timedelta(hours=1),
         )
     ) or 0
-    if sent_last_hour >= 3:
-        raise RateLimitError("You can request up to three phone verification SMS messages per hour.", retry_after=3600)
-    check_rate_limit("sms:phone-verification:send", user.id, 3, 3600)
+    sent_to_number_last_hour = db.scalar(
+        select(func.count(PhoneVerificationToken.id)).where(
+            PhoneVerificationToken.phone_number == payload.phone_number,
+            PhoneVerificationToken.created_at >= now - timedelta(hours=1),
+        )
+    ) or 0
+    if sent_last_hour >= 3 or sent_to_number_last_hour >= 3:
+        raise RateLimitError("This account or phone number has reached the hourly verification SMS limit.", retry_after=3600)
+    check_rate_limit("sms:phone-verification:send:user", user.id, 3, 3600)
+    check_rate_limit("sms:phone-verification:send:ip", client_ip(request), 5, 3600)
 
     # Invalidate all previously issued, unused codes for this account.
     previous = list(
@@ -88,7 +95,7 @@ async def request_phone_verification(
         id=new_uuid(),
         user_id=user.id,
         phone_number=payload.phone_number,
-        token_hash=hash_token(code),
+        token_hash=hash_short_code(code),
         attempts=0,
         expires_at=now + timedelta(minutes=10),
     )
@@ -141,7 +148,7 @@ def confirm_phone_verification(
             code="phone_code_expired",
         )
 
-    if not hmac.compare_digest(token.token_hash, hash_token(payload.code)):
+    if not hmac.compare_digest(token.token_hash, hash_short_code(payload.code)):
         token.attempts += 1
         if token.attempts >= 5:
             token.used_at = now
