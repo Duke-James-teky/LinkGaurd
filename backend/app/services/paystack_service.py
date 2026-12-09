@@ -104,6 +104,21 @@ def initialize_transaction(
 ) -> dict[str, Any]:
     if not email or amount_kobo <= 0 or not reference:
         raise ValidationAppError("The checkout details are incomplete.", code="invalid_checkout")
+    callback = urlparse(callback_url)
+    frontend = urlparse(settings.frontend_url)
+    expected_scheme = "https" if settings.environment == "production" else frontend.scheme
+    if (
+        callback.scheme != expected_scheme
+        or callback.netloc.lower() != frontend.netloc.lower()
+        or callback.path != "/app/premium/callback"
+        or callback.query
+        or callback.fragment
+        or frontend.path not in ("", "/")
+    ):
+        raise ValidationAppError(
+            "The Paystack callback must be the LinkGuard Premium callback on the configured frontend origin.",
+            code="invalid_callback_url",
+        )
     if settings.environment == "production" and not settings.paystack_webhook_secret:
         raise PaystackConfigurationError(
             "PAYSTACK_WEBHOOK_SECRET must be configured before live payments can open."
@@ -127,6 +142,14 @@ def initialize_transaction(
         raise PaystackProviderError("Paystack did not return a complete checkout session.")
     if data["reference"] != reference:
         raise PaystackProviderError("Paystack returned an unexpected payment reference.")
+    authorization = urlparse(str(data["authorization_url"]))
+    if (
+        authorization.scheme != "https"
+        or authorization.hostname != "checkout.paystack.com"
+        or authorization.username
+        or authorization.password
+    ):
+        raise PaystackProviderError("Paystack returned an untrusted checkout URL.")
     return data
 
 
