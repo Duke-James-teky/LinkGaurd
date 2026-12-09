@@ -46,6 +46,12 @@ export async function onRequest({ request }) {
   }
 
   const responseHeaders = new Headers(upstream.headers)
+  // Keep each session cookie separate. Combining Set-Cookie headers can corrupt Expires attributes.
+  const setCookies = upstream.headers.getSetCookie?.() || []
+  if (setCookies.length) {
+    responseHeaders.delete('set-cookie')
+    for (const cookie of setCookies) responseHeaders.append('set-cookie', cookie)
+  }
   responseHeaders.set('Cache-Control', 'no-store')
   responseHeaders.set('X-Content-Type-Options', 'nosniff')
   responseHeaders.set('Referrer-Policy', 'no-referrer')
