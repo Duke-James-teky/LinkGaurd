@@ -64,10 +64,10 @@ async def create_payment(
 
 @router.get("/payments/verify", response_model=PaymentOut)
 async def verify_payment(
+    request: Request,
+    db: DbSession,
+    user: CurrentUser,
     reference: str = Query(..., min_length=4, max_length=120),
-    request: Request = None,
-    db: DbSession = None,
-    user: CurrentUser = None,
 ) -> dict:
     payment = await payment_service.verify_user_payment(db, user.id, reference, request=request)
     return payment_service.payment_payload(payment)
