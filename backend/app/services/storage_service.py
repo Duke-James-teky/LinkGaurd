@@ -154,9 +154,14 @@ def delete_attachment(attachment) -> None:
 
 
 def delete_ticket_folder(ticket_id: str) -> None:
-    folder = media_root() / "tickets" / ticket_id
-    if folder.exists() and str(folder.resolve()).startswith(str(media_root())):
-        for file in folder.glob("*"):
+    root = media_root()
+    folder = (root / "tickets" / ticket_id).resolve()
+    try:
+        folder.relative_to(root)
+    except ValueError:
+        raise ValidationAppError("Invalid attachment folder path.", code="invalid_path") from None
+    if folder.exists() and folder.is_dir():
+        for file in folder.iterdir():
             if file.is_file():
                 file.unlink(missing_ok=True)
         folder.rmdir()
