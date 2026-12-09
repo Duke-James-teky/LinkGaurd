@@ -68,6 +68,7 @@ class PaymentOut(BaseModel):
     gateway_response: str | None = None
     payer_name: str | None = None
     payer_bank: str | None = None
+    transaction_details: str | None = None
     paid_at: datetime | None = None
     submitted_at: datetime
     verified_at: datetime | None = None
