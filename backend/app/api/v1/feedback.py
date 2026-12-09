@@ -34,7 +34,7 @@ def categories() -> list[dict]:
 def download_attachment(
     attachment_id: str, db: DbSession, user: CurrentUser
 ) -> FileResponse | RedirectResponse:
-    attachment = feedback_service.get_attachment_for_user(db, attachment_id, user)
+    attachment = feedback_service.get_attachment_for_user(db, attachment_id, user, admin=user.is_admin)
     signed_url = attachment_download_url(attachment)
     if signed_url:
         return RedirectResponse(
