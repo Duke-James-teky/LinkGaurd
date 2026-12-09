@@ -95,15 +95,15 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
 
-    # --- Premium / payments -------------------------------------------------
+    # --- Premium / Paystack payments ---------------------------------------
     premium_enabled: bool = False
     trial_days: int = 4
-    payment_provider: str = "opay_manual"
-    # Never commit real payment account details. Supply these through the
-    # deployment environment (or an untracked .env file) before enabling Premium.
-    opay_account_number: str = ""
-    opay_account_name: str = ""
-    whatsapp_support_number: str = "+2349112305039"
+    payment_provider: str = "paystack"
+    payment_mode: Literal["test", "live"] = "test"
+    paystack_secret_key: str = ""
+    paystack_base_url: str = "https://api.paystack.co"
+    paystack_callback_url: str = ""
+    whatsapp_support_number: str = ""
 
     # --- Observability ------------------------------------------------------
     metrics_enabled: bool = True
@@ -163,6 +163,13 @@ class Settings(BaseSettings):
                 raise ValueError("SEED_ON_STARTUP must be false in production after the initial seed.")
             if not self.brevo_api_key or not self.brevo_sender_email:
                 raise ValueError("BREVO_API_KEY and BREVO_SENDER_EMAIL are required in production.")
+            if self.premium_enabled:
+                if not self.paystack_secret_key or not self.paystack_callback_url:
+                    raise ValueError("PAYSTACK_SECRET_KEY and PAYSTACK_CALLBACK_URL are required when Premium is enabled.")
+                if self.payment_mode != "live" or not self.paystack_secret_key.startswith("sk_live_"):
+                    raise ValueError("Live Premium requires a Paystack live secret key and PAYMENT_MODE=live.")
+                if not self.paystack_callback_url.startswith("https://"):
+                    raise ValueError("PAYSTACK_CALLBACK_URL must use HTTPS in production.")
         return self
 
 
