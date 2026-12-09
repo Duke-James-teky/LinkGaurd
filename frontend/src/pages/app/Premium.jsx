@@ -8,9 +8,14 @@ import { formatDate, formatNaira } from '../../lib/format'
 import { PLAN_LABELS } from '../../lib/constants'
 
 const PAYMENT_STATUS_TONES = {
-  PENDING: 'warning',
-  VERIFIED: 'success',
-  REJECTED: 'danger',
+  initializing: 'info',
+  pending: 'warning',
+  activated: 'success',
+  failed: 'danger',
+  verification_failed: 'danger',
+  rejected: 'danger',
+  awaiting_verification: 'warning',
+  verified: 'success',
 }
 
 export default function Premium() {
@@ -32,7 +37,7 @@ export default function Premium() {
       <SectionHeading
         eyebrow="Premium"
         title="Deeper inspection, when you need it"
-        description="Premium extends the free workspace. Billing is a manual OPay transfer, verified by an administrator."
+        description="Premium extends the free workspace with deeper inspection and additional security tools."
       />
 
       {!config.premium_enabled ? (
@@ -78,7 +83,7 @@ export default function Premium() {
             </p>
             <p>
               <span className="block font-medium text-slate-700">Payment method</span>
-              Manual OPay transfer, administrator verification
+              Paystack secure hosted checkout
             </p>
             <p>
               <span className="block font-medium text-slate-700">Auto-renewal</span>
@@ -136,17 +141,17 @@ export default function Premium() {
         <Card>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
             <Sparkles className="h-4 w-4 text-accent-700" aria-hidden="true" />
-            How manual payment works
+            How secure payment works
           </h2>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-slate-600">
-            <li>Choose a plan and note the exact amount.</li>
-            <li>Transfer the exact amount to the OPay account shown in checkout.</li>
-            <li>Copy the transaction reference from your receipt.</li>
-            <li>Submit the reference here for administrator verification.</li>
-            <li>Premium activates only after an administrator confirms the transfer.</li>
+            <li>Choose a Premium plan and review the amount in NGN.</li>
+            <li>LinkGuard initializes a unique transaction from the backend.</li>
+            <li>Complete payment on Paystack's hosted checkout page.</li>
+            <li>LinkGuard verifies the reference, exact amount, currency and customer email with Paystack.</li>
+            <li>Premium activates only after the backend confirms a successful transaction.</li>
           </ol>
           <p className="mt-3 text-xs leading-5 text-slate-500">
-            Account details are shown only inside checkout and are never sent in notifications or public pages.
+            LinkGuard does not collect or store card details, PINs, passwords or one-time codes.
           </p>
         </Card>
 
