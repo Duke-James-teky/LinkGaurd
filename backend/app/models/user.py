@@ -55,6 +55,9 @@ class Profile(Base, TimestampMixin):
     bio: Mapped[str | None] = mapped_column(Text, nullable=True)
     security_goal: Mapped[str | None] = mapped_column(String(200), nullable=True)
     timezone: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    phone_number: Mapped[str | None] = mapped_column(String(16), nullable=True, index=True)
+    phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    sms_security_alerts: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     user: Mapped[User] = relationship(back_populates="profile")
 
@@ -133,6 +136,21 @@ class PasswordResetToken(_OneTimeToken):
 
 class EmailVerificationToken(_OneTimeToken):
     __tablename__ = "email_verification_tokens"
+
+
+class PhoneVerificationToken(Base):
+    __tablename__ = "phone_verification_tokens"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    phone_number: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
 
 
 def generate_referral_code() -> str:
