@@ -1,10 +1,10 @@
-"""Subscription, plan and manual payment schemas."""
+"""Subscription, plan and Paystack checkout schemas."""
 from __future__ import annotations
 
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict
 
 PlanCode = Literal["monthly", "six_month", "annual"]
 
@@ -36,19 +36,6 @@ class SubscriptionOut(BaseModel):
 
 class PaymentCreateRequest(BaseModel):
     plan: PlanCode
-    reference: str = Field(min_length=4, max_length=120)
-    payer_name: str = Field(min_length=2, max_length=160)
-    payer_bank: str | None = Field(default=None, max_length=120)
-    paid_at: datetime | None = None
-    transaction_details: str | None = Field(default=None, max_length=1000)
-
-    @field_validator("reference")
-    @classmethod
-    def _reference(cls, value: str) -> str:
-        cleaned = "".join(value.split())
-        if not cleaned:
-            raise ValueError("A payment reference is required.")
-        return cleaned
 
 
 class PaymentOut(BaseModel):
@@ -69,6 +56,7 @@ class PaymentOut(BaseModel):
     verified_at: datetime | None = None
     rejection_reason: str | None = None
     admin_note: str | None = None
+    authorization_url: str | None = None
 
 
 class AdminPaymentOut(PaymentOut):
@@ -78,22 +66,10 @@ class AdminPaymentOut(PaymentOut):
     verified_by_email: str | None = None
 
 
-class PaymentVerifyRequest(BaseModel):
-    note: str | None = Field(default=None, max_length=1000)
-
-
-class PaymentRejectRequest(BaseModel):
-    reason: str = Field(min_length=5, max_length=1000)
-
-
 class CheckoutConfigOut(BaseModel):
     premium_enabled: bool
     payment_provider: str
-    account_number: str
-    account_name: str
-    bank_name: str
     whatsapp_number: str
     whatsapp_link: str
     support_message_template: str
-    instructions: list[str]
     plans: list[PlanOut]
