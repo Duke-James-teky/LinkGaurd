@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import uuid
 
+from sqlalchemy import select
+
 from app.db.base import utcnow
 from app.db.session import SessionLocal
 from app.models.subscription import Payment
@@ -216,8 +218,16 @@ def test_signed_paystack_webhook_activates_matching_payment_without_provider_rou
         assert stored_payment.status == "activated"
         assert stored_payment.provider_transaction_id == "987654321"
 
-    subscription = user_client.get("/api/v1/subscriptions/me").json()
-    assert subscription["is_premium"] is True
+        from app.models.subscription import Subscription
+
+        subscription = db.scalar(
+            select(Subscription).where(Subscription.user_id == user_client.user_id)
+        )
+        assert subscription is not None
+        assert subscription.status == "active"
+        assert subscription.plan == "monthly"
+        assert subscription.current_period_end is not None
+        assert subscription.current_period_end > utcnow()
 
     duplicate = user_client.post(
         "/api/v1/webhooks/paystack",
