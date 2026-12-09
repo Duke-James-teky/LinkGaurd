@@ -12,7 +12,7 @@ LinkGuard is a link and QR inspection platform with a security-education workspa
 | --- | --- |
 | Frontend | React 18, Vite 6, JavaScript/JSX, Tailwind CSS |
 | Backend | Python 3.13, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic |
-| Database | Supabase PostgreSQL |
+| Database | SQLite (local development), Render-managed PostgreSQL (production) |
 | Email | Brevo transactional email API |
 | Scanning | HTTPX, dnspython, BeautifulSoup, OpenCV QR decoding |
 | Reports / imports | ReportLab PDF, openpyxl Excel import |
@@ -106,7 +106,7 @@ Set production secrets in the hosting provider's environment settings only. Do n
 
 ### Required production settings
 
-`ENVIRONMENT=production`, a generated `SECRET_KEY` of at least 32 characters, a Supabase PostgreSQL `DATABASE_URL` using the `postgresql+psycopg://` driver, the exact HTTPS frontend origin in `CORS_ORIGINS`, `FRONTEND_URL`, `COOKIE_SECURE=true`, `AUTO_CREATE_TABLES=false`, and `SEED_ON_STARTUP=false`.
+`ENVIRONMENT=production`, a generated `SECRET_KEY` of at least 32 characters, a Render PostgreSQL internal `DATABASE_URL` using the `postgresql+psycopg://` driver, the exact HTTPS frontend origin in `CORS_ORIGINS`, `FRONTEND_URL`, `COOKIE_SECURE=true`, `AUTO_CREATE_TABLES=false`, and `SEED_ON_STARTUP=false`.
 
 Brevo is configured with `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` and optional `BREVO_REPLY_TO_EMAIL`. The sender address/domain must be verified in Brevo before production email is enabled.
 
@@ -114,9 +114,9 @@ Keep Premium disabled until the Paystack integration has replaced the current ma
 
 ## Production limitations to resolve before public launch
 
-- Feedback attachments currently use local filesystem storage. Render's local filesystem is ephemeral, so attachments need durable object storage before relying on them in production.
-- The current subscription checkout code still contains the legacy manual OPay workflow. Do not enable Premium until the Paystack-backed checkout, server-side transaction verification and webhook handling are implemented and tested.
-- Supabase public tables need deliberate Row Level Security policies. Do not enable RLS without reviewing the access model; that can block legitimate access, while leaving it disabled can expose data through the Supabase Data API.
+- Feedback attachments currently use local filesystem storage. Render Free web services have ephemeral filesystems, so attachments need durable object storage before relying on them in production.
+- Paystack checkout, server-side transaction verification, webhook signature validation and idempotent subscription activation are implemented and covered by backend tests. Keep Premium disabled until rotated Paystack credentials are configured and a complete test-mode checkout/webhook cycle has been verified; enable live Premium only with live credentials.
+- Render Free Postgres is for evaluation, not production: it is limited to 1 GB, expires after 30 days and has no managed backups. Use a paid database before storing real user accounts or scan history.
 - The free Render instance uses a single-process in-memory cache. Rate limits and cache entries are not shared across multiple instances.
 
 ## Tests and checks
