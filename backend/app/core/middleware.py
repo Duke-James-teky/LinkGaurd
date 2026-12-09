@@ -21,7 +21,8 @@ CSRF_EXEMPT_PATHS = {
     "/api/v1/auth/forgot-password",
     "/api/v1/auth/reset-password",
     "/api/v1/auth/verify-email",
-    "/api/v1/auth/resend-verification",\n    "/api/v1/webhooks/paystack",
+    "/api/v1/auth/resend-verification",
+    "/api/v1/webhooks/paystack",
 }
 
 
@@ -31,7 +32,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-        response.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
+        response.headers.setdefault(
+            "Permissions-Policy", "camera=(self), microphone=(self), geolocation=()"
+        )
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
@@ -53,8 +56,6 @@ class CSRFMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
         is_mutation = request.method in UNSAFE_METHODS and request.url.path.startswith("/api/v1")
 
-        # Browsers always send Origin on unsafe methods. A cross-site value means
-        # the request did not come from the application, whatever cookie it carries.
         if is_mutation and request.headers.get("origin"):
             origin = request.headers["origin"].rstrip("/")
             allowed = {value.rstrip("/") for value in settings.cors_origin_list}
