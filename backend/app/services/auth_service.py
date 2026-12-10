@@ -301,7 +301,7 @@ def delete_account(db: Session, user: User, password: str, request=None) -> None
     from sqlalchemy import delete, update
 
     from app.models.education import UserTipState
-    from app.models.feedback import FeedbackTicket, FeedbackMessage, FeedbackAttachment
+    from app.models.feedback import FeedbackAttachment, FeedbackMessage, FeedbackTicket
     from app.models.identity import AuthIdentity
     from app.models.media import AssistantImage, AssistantImageQuota
     from app.models.notification import Notification, NotificationPreference
