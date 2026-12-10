@@ -284,10 +284,38 @@ def change_password(
 
 
 def delete_account(db: Session, user: User, password: str, request=None) -> None:
+    """Delete user-owned content and external media, then pseudonymise the account.
+
+    Payment and legal-acceptance evidence is retained only in a form that no
+    longer carries the user's direct contact details. The user row remains so
+    audit and financial foreign keys remain valid.
+    """
     if user.password_hash and not verify_password(password, user.password_hash):
         raise ValidationAppError("Password is incorrect.", code="invalid_password")
+
+    from sqlalchemy import delete, update
+
+    from app.models.education import UserTipState
+    from app.models.feedback import FeedbackTicket, FeedbackMessage, FeedbackAttachment
+    from app.models.identity import AuthIdentity
+    from app.models.media import AssistantImage, AssistantImageQuota
+    from app.models.notification import Notification, NotificationPreference
+    from app.models.quiz import QuizSession, UserQuestionHistory
+    from app.models.scan import QrScan, Scan
+    from app.models.subscription import Payment, Subscription
+    from app.models.user import (
+        EmailVerificationToken,
+        LearningProgress,
+        OnboardingProgress,
+        PasswordResetToken,
+        PhoneVerificationToken,
+        Profile,
+        UserArticleRead,
+    )
+    from app.services import assistant_media_service, feedback_service, scan_service
+
     user_id = user.id
-    email = user.email
+    email_hash = hash_token(user.email)[:16]
 
     record_audit(
         db,
@@ -296,30 +324,89 @@ def delete_account(db: Session, user: User, password: str, request=None) -> None
         entity_type="user",
         entity_id=user_id,
         request=request,
-        meta={"email_hash": hash_token(email)[:16]},
+        meta={"email_hash": email_hash},
     )
-    notify(
-        db,
-        user_id,
-        notification_type="account",
-        title="Account deleted",
-        body="Your LinkGuard account and associated scans have been removed.",
-        respect_preferences=False,
+
+    # Remove support tickets through the storage-aware service so local and
+    # authenticated Cloudinary attachments are deleted as well.
+    tickets = list(db.scalars(select(FeedbackTicket).where(FeedbackTicket.user_id == user_id)))
+    for ticket in tickets:
+        feedback_service.delete_ticket(db, ticket)
+
+    # Delete scans through the service so temporary screenshot files are removed
+    # before scan rows and their findings/redirects are cascaded.
+    scans = list(db.scalars(select(Scan).where(Scan.user_id == user_id)))
+    for scan in scans:
+        scan_service.delete_scan(db, scan)
+
+    # Remove private assistant images from disk as well as their metadata.
+    images = list(db.scalars(select(AssistantImage).where(AssistantImage.user_id == user_id)))
+    for image in images:
+        assistant_media_service.delete_image(db, image)
+
+    # Remove the user's remaining learning, quiz, notification, QR and auth data.
+    for model in (
+        QrScan,
+        QuizSession,
+        UserQuestionHistory,
+        UserTipState,
+        UserArticleRead,
+        LearningProgress,
+        OnboardingProgress,
+        Notification,
+        NotificationPreference,
+        AuthIdentity,
+        EmailVerificationToken,
+        PasswordResetToken,
+        PhoneVerificationToken,
+        AssistantImageQuota,
+        Profile,
+    ):
+        db.execute(delete(model).where(model.user_id == user_id))
+
+    # If this account authored or reviewed staff content, retain the content but
+    # detach its author reference. Messages on other users' tickets are retained
+    # as support history without exposing this account's name.
+    db.execute(
+        update(FeedbackTicket)
+        .where(FeedbackTicket.assigned_to == user_id)
+        .values(assigned_to=None)
     )
-    db.commit()
-    # Sessions are invalidated immediately, then personal data is removed. The
-    # row is retained in anonymised form so financial audit records keep referential
-    # integrity without holding personal information.
+    db.execute(
+        update(FeedbackMessage)
+        .where(FeedbackMessage.author_id == user_id)
+        .values(author_id=None, author_name="Former LinkGuard Support")
+    )
+    db.execute(
+        update(FeedbackAttachment)
+        .where(FeedbackAttachment.uploaded_by == user_id)
+        .values(uploaded_by=None)
+    )
+
+    # Preserve payment references for accounting, but remove the direct user
+    # association and payer details. Subscription access is revoked.
+    db.execute(
+        update(Payment)
+        .where(Payment.user_id == user_id)
+        .values(
+            user_id=None,
+            payer_name=None,
+            payer_bank=None,
+            transaction_details=None,
+        )
+    )
+    db.execute(delete(Subscription).where(Subscription.user_id == user_id))
+
     user.is_active = False
     user.deleted_at = utcnow()
     user.email = f"deleted+{user_id}@deleted.invalid"
     user.full_name = "Deleted user"
     user.password_hash = hash_password(generate_url_token()[0])
+    user.is_email_verified = False
+    user.email_verified_at = None
+    user.last_login_at = None
+    user.role = "user"
     user.token_version += 1
-    if user.profile:
-        user.profile.phone_number = None
-        user.profile.phone_verified_at = None
-        user.profile.sms_security_alerts = False
     db.commit()
 
 
