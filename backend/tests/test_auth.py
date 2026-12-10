@@ -4,7 +4,10 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from sqlalchemy import select
+from starlette.requests import Request
 
+from app.core.config import settings
+from app.core.rate_limit import client_ip
 from app.db.session import SessionLocal
 from app.models.feedback import FeedbackTicket
 from app.models.identity import AuthIdentity
@@ -212,3 +215,33 @@ def test_csrf_rejects_authenticated_mutation_when_csrf_cookie_is_missing(user_cl
     response = user_client.post("/api/v1/users/me/onboarding/restart")
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "csrf_failed"
+
+
+def test_untrusted_forwarded_ip_headers_cannot_bypass_rate_limits(monkeypatch):
+    monkeypatch.setattr(settings, "trust_proxy_headers", True)
+    monkeypatch.setattr(settings, "trusted_proxy_ips", "")
+    request = Request(
+        {
+            "type": "http",
+            "headers": [
+                (b"x-real-ip", b"198.51.100.20"),
+                (b"cf-connecting-ip", b"203.0.113.30"),
+            ],
+            "client": ("192.0.2.10", 12345),
+        }
+    )
+    assert client_ip(request) == "192.0.2.10"
+
+
+def test_forwarded_ip_is_trusted_only_from_allowlisted_proxy(monkeypatch):
+    monkeypatch.setattr(settings, "trust_proxy_headers", True)
+    monkeypatch.setattr(settings, "trusted_proxy_ips", "192.0.2.10/32")
+    monkeypatch.setattr(settings, "trusted_proxy_client_ip_header", "x-real-ip")
+    request = Request(
+        {
+            "type": "http",
+            "headers": [(b"x-real-ip", b"198.51.100.20")],
+            "client": ("192.0.2.10", 12345),
+        }
+    )
+    assert client_ip(request) == "198.51.100.20"
