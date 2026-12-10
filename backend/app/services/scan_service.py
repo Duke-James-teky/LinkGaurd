@@ -27,6 +27,7 @@ from app.services.risk_scoring_engine import DISCLAIMER, RiskAssessment, evaluat
 from app.services.threat_intelligence_service import check_threat_intelligence
 from app.services.url_analysis_service import analyze_structure
 from app.services.url_validation_service import Target, validate_target
+from app.services.url_utils import redact_sensitive_url, redact_urls_in_payload
 from app.services.website_content_service import analyze_content
 
 logger = get_logger(__name__)
@@ -249,9 +250,9 @@ async def analyze_url(raw_url: str) -> AnalysisResult:
 def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Scan:
     scan = Scan(
         user_id=user_id,
-        target_url=result.target.raw[:2048],
-        normalized_url=result.target.url,
-        final_url=result.final_url,
+        target_url=redact_sensitive_url(result.target.raw[:2048]),
+        normalized_url=redact_sensitive_url(result.target.url),
+        final_url=redact_sensitive_url(result.final_url),
         domain=result.target.registrable_domain or result.target.host,
         scheme=result.target.scheme,
         risk_score=result.assessment.score,
@@ -262,7 +263,7 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
         status=result.status,
         error_message=result.error,
         duration_ms=result.duration_ms,
-        technical=json_safe(result.technical),
+        technical=json_safe(redact_urls_in_payload(result.technical)),
         checks_performed=json_safe(result.checks),
         unavailable_checks=json_safe(result.unavailable),
         recommendations=json_safe(result.assessment.recommendations),
@@ -280,7 +281,7 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
                 title=finding.title,
                 description=finding.description,
                 recommendation=finding.recommendation,
-                evidence=json_safe(finding.evidence),
+                evidence=json_safe(redact_urls_in_payload(finding.evidence)),
                 score_impact=finding.score,
                 source=finding.source,
             )
@@ -291,8 +292,8 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
             RedirectRecord(
                 scan_id=scan.id,
                 hop_index=hop["hop_index"],
-                from_url=hop["from_url"][:2048],
-                to_url=hop["to_url"][:2048],
+                from_url=redact_sensitive_url(hop["from_url"][:2048]),
+                to_url=redact_sensitive_url(hop["to_url"][:2048]),
                 status_code=hop.get("status_code"),
                 blocked=bool(hop.get("blocked")),
                 block_reason=hop.get("block_reason"),
@@ -317,7 +318,7 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
                 rdap_available=bool(data.get("rdap_available")),
                 dns_available=bool(data.get("dns_available")),
                 source=data.get("source", "rdap"),
-                raw=json_safe(data.get("raw", {})),
+                raw=json_safe(redact_urls_in_payload(data.get("raw", {}))),
             )
         )
 
@@ -331,7 +332,7 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
                 detections=provider.get("detections"),
                 total_engines=provider.get("total_engines"),
                 detail=provider.get("detail"),
-                raw=json_safe(provider.get("raw", {})),
+                raw=json_safe(redact_urls_in_payload(provider.get("raw", {}))),
             )
         )
 
