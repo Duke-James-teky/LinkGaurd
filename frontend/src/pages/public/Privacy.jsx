@@ -55,6 +55,8 @@ const SECTIONS = [
       'Brevo for account email such as verification and password-reset messages, when email delivery is configured.',
       'Cloudinary for the storage of private support attachments, when configured.',
       'Paystack for card and transfer payments, only when paid plans are open.',
+      'YouTube (Google) when you choose to play an embedded lesson video. The player is loaded only after you press play.',
+      'Render for backend and database hosting, and Cloudflare for frontend hosting and delivery, when those providers are used.',
       'Our hosting and database provider, which stores the service data.',
       'We do not sell personal data, and we do not share it for advertising. We may disclose data if the law requires it or to investigate abuse.',
     ],
@@ -63,7 +65,7 @@ const SECTIONS = [
     id: 'transfers',
     title: 'International transfers',
     body: [
-      'Some providers may process data outside Nigeria, including Google Safe Browsing, VirusTotal, Brevo, Cloudinary and Paystack when those integrations are configured. The locations and safeguards applicable to each provider must be confirmed before production launch.'
+      'Some providers may process data outside Nigeria, including Google Safe Browsing, VirusTotal, YouTube, Brevo, Cloudinary, Paystack, Render and Cloudflare when those integrations are used. The locations and safeguards applicable to each provider must be confirmed before production launch.'
     ],
   },
   {
