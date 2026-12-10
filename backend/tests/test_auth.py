@@ -217,6 +217,14 @@ def test_csrf_rejects_authenticated_mutation_when_csrf_cookie_is_missing(user_cl
     assert response.json()["error"]["code"] == "csrf_failed"
 
 
+
+def test_resend_verification_requires_csrf_for_authenticated_user(user_client):
+    user_client.cookies.delete("lg_csrf")
+    response = user_client.post("/api/v1/auth/resend-verification")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "csrf_failed"
+
+
 def test_untrusted_forwarded_ip_headers_cannot_bypass_rate_limits(monkeypatch):
     monkeypatch.setattr(settings, "trust_proxy_headers", True)
     monkeypatch.setattr(settings, "trusted_proxy_ips", "")
