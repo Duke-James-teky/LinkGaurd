@@ -40,6 +40,7 @@ export default function ScreenshotViewer({ scan }) {
     setError('')
     try {
       const data = await api.post(`/scans/${scan.id}/screenshot`)
+      shotRef.current = data
       setShot(data)
     } catch (err) {
       setError(err.message || 'A screenshot could not be captured.')
@@ -49,7 +50,9 @@ export default function ScreenshotViewer({ scan }) {
   }
 
   const discard = async () => {
-    if (!shot) return
+    const currentShot = shotRef.current || shot
+    if (!currentShot) return
+    shotRef.current = null
     try {
       await api.delete(`/scans/${scan.id}/screenshot`)
     } catch {
