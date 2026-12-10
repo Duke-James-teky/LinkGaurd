@@ -86,7 +86,7 @@ def image_quota(db: DbSession, user: CurrentUser) -> dict:
 
 
 @router.post("/images", response_model=AssistantImageOut, status_code=201)
-def upload_image(file: UploadFile = File(...), db: DbSession = None, user: CurrentUser = None) -> dict:
+def upload_image(db: DbSession, user: CurrentUser, file: UploadFile = File(...)) -> dict:
     if file.content_type and not file.content_type.lower().startswith("image/"):
         raise ValidationAppError(
             "Choose an image file (PNG, JPEG, WEBP or GIF).", code="unsupported_file_type"
@@ -137,7 +137,7 @@ def delete_image(image_id: str, db: DbSession, user: CurrentUser) -> dict:
 
 
 @router.post("/voice")
-def upload_voice(file: UploadFile = File(...), user: CurrentUser = None) -> dict:
+def upload_voice(user: CurrentUser, file: UploadFile = File(...)) -> dict:
     """Validate a recorded clip, then report that transcription is unavailable.
 
     Nothing is stored or sent: without an approved speech provider there is no
