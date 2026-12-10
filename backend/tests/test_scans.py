@@ -143,3 +143,42 @@ def test_anonymous_scan_does_not_persist(monkeypatch):
         body = response.json()
         assert body["disclaimer"]
         assert "id" not in body
+
+
+
+def test_scan_persistence_redacts_sensitive_query_values(user_client, monkeypatch):
+    requested = "https://example.com/login?token=private-token&campaign=spring&email=user%40example.com"
+
+    async def _fake(_url: str):
+        result = fake_analysis(requested)
+        result.technical = {
+            "url": requested,
+            "content": {
+                "preview": {
+                    "forms": [
+                        {"action": "https://collector.example/submit?api_key=private-key&source=page"}
+                    ]
+                }
+            },
+        }
+        return result
+
+    monkeypatch.setattr("app.api.v1.scans.analyze_url", _fake)
+    response = user_client.post("/api/v1/scans", json={"url": requested})
+    assert response.status_code == 201, response.text
+    body = response.json()
+
+    for stored_url in (body["target_url"], body["normalized_url"], body["final_url"]):
+        assert "private-token" not in stored_url
+        assert "user%40example.com" not in stored_url
+        assert "campaign=spring" in stored_url
+        assert "%5BREDACTED%5D" in stored_url or "[REDACTED]" in stored_url
+
+    technical = body["technical"]
+    assert "private-token" not in technical["url"]
+    form_action = technical["content"]["preview"]["forms"][0]["action"]
+    assert "private-key" not in form_action
+    assert "source=page" in form_action
+
+    redirect = body["redirects"][0]
+    assert "private-token" not in redirect["to_url"]
