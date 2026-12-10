@@ -31,21 +31,26 @@ class Metrics:
             duration_count = dict(self._duration_count)
         for (method, path, status, _), value in sorted(counters.items()):
             lines.append(
-                f'linkguard_http_requests_total{{method="{method}",path="{path}",status="{status}"}} {value}'
+                f'linkguard_http_requests_total{{method="{_escape_label(method)}",path="{_escape_label(path)}",status="{_escape_label(status)}"}} {value}'
             )
         lines.append("# HELP linkguard_http_request_duration_seconds_sum Cumulative request duration.")
         lines.append("# TYPE linkguard_http_request_duration_seconds_sum counter")
         for (method, path, status), value in sorted(duration_sum.items()):
             lines.append(
-                f'linkguard_http_request_duration_seconds_sum{{method="{method}",path="{path}",status="{status}"}} {value:.6f}'
+                f'linkguard_http_request_duration_seconds_sum{{method="{_escape_label(method)}",path="{_escape_label(path)}",status="{_escape_label(status)}"}} {value:.6f}'
             )
         lines.append("# HELP linkguard_http_request_duration_seconds_count Request duration sample count.")
         lines.append("# TYPE linkguard_http_request_duration_seconds_count counter")
         for (method, path, status), value in sorted(duration_count.items()):
             lines.append(
-                f'linkguard_http_request_duration_seconds_count{{method="{method}",path="{path}",status="{status}"}} {value}'
+                f'linkguard_http_request_duration_seconds_count{{method="{_escape_label(method)}",path="{_escape_label(path)}",status="{_escape_label(status)}"}} {value}'
             )
         return "\n".join(lines) + "\n"
+
+
+def _escape_label(value: str) -> str:
+    """Escape untrusted values before placing them in Prometheus labels."""
+    return value.replace("\\\\", "\\\\\\\\").replace("\\n", "\\\\n").replace('"', '\\\"')
 
 
 def _normalise_path(path: str) -> str:
