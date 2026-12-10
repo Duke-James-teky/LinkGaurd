@@ -1,10 +1,11 @@
 """Authentication and authorisation tests."""
 from __future__ import annotations
 
-from tests.conftest import SAFE_PASSWORD
-from datetime import date
+from datetime import datetime, timezone
 
 from sqlalchemy import select
+
+from tests.conftest import SAFE_PASSWORD
 
 from app.db.session import SessionLocal
 from app.models.feedback import FeedbackTicket
@@ -162,10 +163,11 @@ def test_account_deletion_removes_user_owned_records(user_client):
                 message="This ticket should be deleted.",
             )
         )
-        db.add(AssistantImageQuota(user_id=user_id, day=date.today(), used=1))
+        db.add(AssistantImageQuota(user_id=user_id, day=datetime.now(timezone.utc).date(), used=1))
         db.commit()
 
-    response = user_client.delete(
+    response = user_client.request(
+        "DELETE",
         "/api/v1/users/me",
         json={"password": SAFE_PASSWORD, "confirm": "DELETE"},
     )
@@ -196,7 +198,8 @@ def test_google_only_account_must_reauthenticate_before_deletion(user_client):
         user.password_hash = None
         db.commit()
 
-    response = user_client.delete(
+    response = user_client.request(
+        "DELETE",
         "/api/v1/users/me",
         json={"password": "", "confirm": "DELETE"},
     )
