@@ -54,7 +54,7 @@ class UserUpdateRequest(BaseModel):
 
 
 class AccountDeleteRequest(BaseModel):
-    # Not needed for a Google-created account, which has no local password.
+    # Reauthentication is required; Google-created accounts must set a LinkGuard password first.
     password: str = Field(default="", max_length=128)
     confirm: str = Field(min_length=5, max_length=20)
 
