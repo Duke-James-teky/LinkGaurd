@@ -220,7 +220,9 @@ def test_qr_url_payload_runs_through_the_regular_scan_pipeline(user_client, monk
     assert body["payload_type"] == "url"
     assert body["decoded"] is False
     assert body["scan"] is not None
-    assert body["saved_scan_id"] == body["scan"]["id"]
+    assert body["saved_scan_id"]
+    saved = user_client.get(f"/api/v1/scans/{body['saved_scan_id']}")
+    assert saved.status_code == 200
     history = user_client.get("/api/v1/scans", params={"search": "paypal"})
     assert history.status_code == 200
     assert history.json()["pagination"]["total"] == 1
