@@ -41,7 +41,7 @@ const SECTIONS = [
     title: '5. The AI assistant',
     body: [
       'The assistant explains security topics and LinkGuard features, and explains a scan result. It can be wrong or incomplete. It does not replace the scanning engine, and it cannot change a verdict, a score or your account.',
-      'Do not send passwords, one-time codes, card details, private documents or anything you would not share with a third-party provider. Assistant messages are processed by Google Gemini as described in the Privacy Policy.',
+      'Do not send passwords, one-time codes, card details, private documents or anything you would not share with a third-party provider. The external AI provider is currently disabled. If an eligible provider is enabled later, its processing will be described in the Privacy Policy before activation.',
     ],
   },
   {
@@ -116,7 +116,7 @@ export default function Terms() {
           <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
             The rules for using LinkGuard, what a scan can tell you, and how the trial and paid plans work.
           </p>
-          <p className="mt-2 text-xs text-slate-500">Version 2026-12-09 · Last updated 9 December 2026</p>
+          <p className="mt-2 text-xs text-slate-500">Version 2026-12-10 · Last updated 10 December 2026</p>
         </div>
       </section>
 
