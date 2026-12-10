@@ -293,8 +293,14 @@ class Settings(BaseSettings):
                 raise ValueError("SECRET_KEY must be a unique value of at least 32 characters in production.")
             if not self.cookie_secure:
                 raise ValueError("COOKIE_SECURE must be true in production.")
-            if not self.cors_origin_list or "*" in self.cors_origin_list:
-                raise ValueError("CORS_ORIGINS must contain exact frontend origins, never a wildcard.")
+            configured_origins = self.cors_origins or self.cors_allowed_origins
+            if not configured_origins.strip():
+                raise ValueError("CORS_ORIGINS must be explicitly configured in production.")
+            origins = self.cors_origin_list
+            if not origins or "*" in origins or any(not origin.startswith("https://") for origin in origins):
+                raise ValueError("Production CORS_ORIGINS must contain exact HTTPS frontend origins, never a wildcard.")
+            if self.auto_create_tables:
+                raise ValueError("AUTO_CREATE_TABLES must be false in production. Apply Alembic migrations explicitly.")
             if not self.database_url.startswith("postgresql+psycopg://"):
                 raise ValueError(
                     "Production DATABASE_URL must use the psycopg 3 driver prefix: "
