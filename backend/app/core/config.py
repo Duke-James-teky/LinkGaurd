@@ -170,8 +170,8 @@ class Settings(BaseSettings):
 
     # Legal document versions. Bump a version when the published text changes so
     # accounts can be asked to accept the new version.
-    terms_version: str = "2026-12-09"
-    privacy_version: str = "2026-12-09"
+    terms_version: str = "2026-12-10"
+    privacy_version: str = "2026-12-10"
 
     # Paystack subscriptions. Only the backend receives the secret and webhook keys.
     premium_enabled: bool = False
