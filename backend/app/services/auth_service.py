@@ -398,6 +398,9 @@ def delete_account(db: Session, user: User, password: str, request=None) -> None
             payer_name=None,
             payer_bank=None,
             transaction_details=None,
+            authorization_url=None,
+            access_code=None,
+            verified_by=None,
         )
     )
     db.execute(delete(Subscription).where(Subscription.user_id == user_id))
