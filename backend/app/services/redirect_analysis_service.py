@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import ssl
 from dataclasses import dataclass, field
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import httpx
 
@@ -49,7 +50,33 @@ def _decode_body(raw: bytes, content_type: str) -> str:
         return raw.decode("utf-8", errors="replace")
 
 
-async def _stream_get(client: httpx.AsyncClient, url: str) -> tuple[int, dict[str, str], bytes, str | None]:
+def _pinned_request_details(target: Target) -> tuple[str, str, bytes, str]:
+    """Build a request to a validated IP while preserving Host and TLS SNI."""
+    if not target.resolved_ips:
+        raise ScanError("The destination address could not be verified.", code="dns_unverified")
+
+    try:
+        pinned_ip = ipaddress.ip_address(target.resolved_ips[0])
+        assert_public_address(str(pinned_ip))
+    except ValueError:
+        raise ScanError("The destination address could not be verified.", code="dns_unverified") from None
+
+    default_port = 443 if target.scheme == "https" else 80
+    ip_host = f"[{pinned_ip.compressed}]" if pinned_ip.version == 6 else pinned_ip.compressed
+    netloc = ip_host if target.port == default_port else f"{ip_host}:{target.port}"
+    parsed = urlsplit(target.url)
+    pinned_url = urlunsplit((target.scheme, netloc, parsed.path or "/", parsed.query, ""))
+
+    host_header = target.host
+    if target.port != default_port:
+        host_header = f"{host_header}:{target.port}"
+    sni_hostname = target.host.strip("[]").encode("ascii")
+    return pinned_url, host_header, sni_hostname, str(pinned_ip)
+
+
+async def _stream_get(
+    client: httpx.AsyncClient, target: Target
+) -> tuple[int, dict[str, str], bytes, str | None]:
     limit = settings.scan_max_response_bytes
     headers = {
         "User-Agent": settings.scan_user_agent,
@@ -58,8 +85,17 @@ async def _stream_get(client: httpx.AsyncClient, url: str) -> tuple[int, dict[st
         "Cache-Control": "no-cache",
         "Range": f"bytes=0-{limit - 1}",
     }
-    async with client.stream("GET", url, headers=headers) as response:
-        connected_ip = None
+    pinned_url, host_header, sni_hostname, pinned_ip = _pinned_request_details(target)
+    request = client.build_request("GET", pinned_url, headers=headers)
+    request.headers["Host"] = host_header
+    if target.scheme == "https":
+        # The TCP connection goes to the validated IP, while TLS certificate
+        # validation and virtual-host routing still use the original hostname.
+        request.extensions["sni_hostname"] = sni_hostname
+
+    response = await client.send(request, stream=True)
+    try:
+        connected_ip = pinned_ip
         try:
             network_stream = response.extensions.get("network_stream")
             if network_stream is not None:
@@ -67,10 +103,17 @@ async def _stream_get(client: httpx.AsyncClient, url: str) -> tuple[int, dict[st
                 if isinstance(server_addr, tuple) and server_addr:
                     connected_ip = str(server_addr[0])
                     assert_public_address(connected_ip)
+                    if ipaddress.ip_address(connected_ip) != ipaddress.ip_address(pinned_ip):
+                        raise ScanError(
+                            "The site connected to an address different from the one verified.",
+                            code="dns_rebinding_blocked",
+                        )
         except ScanError:
             raise
         except Exception:  # pragma: no cover - transport implementation detail
-            connected_ip = None
+            # The request URL itself is pinned to a validated IP, so DNS cannot
+            # change the destination even if the transport omits peer metadata.
+            connected_ip = pinned_ip
 
         chunks: list[bytes] = []
         total = 0
@@ -82,6 +125,8 @@ async def _stream_get(client: httpx.AsyncClient, url: str) -> tuple[int, dict[st
         body = b"".join(chunks)[:limit]
         header_map = {key.lower(): value for key, value in response.headers.items()}
         return response.status_code, header_map, body, connected_ip
+    finally:
+        await response.aclose()
 
 
 async def fetch_chain(target: Target) -> FetchResult:
@@ -101,7 +146,7 @@ async def fetch_chain(target: Target) -> FetchResult:
         ) as client:
             for hop_index in range(settings.scan_max_redirects + 1):
                 try:
-                    status, headers, body, connected_ip = await _stream_get(client, current.url)
+                    status, headers, body, connected_ip = await _stream_get(client, current)
                 except httpx.TimeoutException:
                     return FetchResult(
                         final_url=current.url, hops=hops, error="The site took too long to respond.",
