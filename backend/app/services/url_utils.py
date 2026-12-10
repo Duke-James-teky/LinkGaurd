@@ -5,7 +5,7 @@ import ipaddress
 import math
 import re
 from collections import Counter
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 # Public suffixes that consist of two labels. This covers the registries most
 # relevant to LinkGuard's audience without shipping a full PSL database.
@@ -18,6 +18,48 @@ MULTI_LABEL_SUFFIXES = {
     "com.hk", "com.my", "com.pk", "com.eg", "com.gh", "com.ke", "co.ke",
     "com.ua", "com.pl", "com.ru", "co.il", "com.sa", "com.qa", "com.kw",
 }
+
+
+SENSITIVE_QUERY_PARAMETER = re.compile(
+    r"^(?:access[_-]?token|refresh[_-]?token|id[_-]?token|token|auth|authorization|"
+    r"credential|password|passwd|secret|api[_-]?key|key|session(?:[_-]?id)?|sid|"
+    r"jwt|signature|sig|otp|code|state|email)$",
+    re.IGNORECASE,
+)
+
+
+def redact_sensitive_url(value: str) -> str:
+    """Redact credential-like query values before URLs are persisted or displayed.
+
+    Non-sensitive query parameters are retained for useful scan context. URL
+    fragments are removed because OAuth and client-side tokens may be placed there.
+    """
+    if not isinstance(value, str) or not value:
+        return value
+    try:
+        parts = urlsplit(value)
+        if parts.scheme.lower() not in {"http", "https"} or not parts.netloc:
+            return value
+        query = [
+            (key, "[REDACTED]" if SENSITIVE_QUERY_PARAMETER.fullmatch(key.strip()) else item)
+            for key, item in parse_qsl(parts.query, keep_blank_values=True)
+        ]
+        return urlunsplit(
+            (parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), "")
+        )
+    except (TypeError, ValueError):
+        return value
+
+
+def redact_urls_in_payload(value):
+    """Recursively redact absolute URLs embedded in persisted scan evidence."""
+    if isinstance(value, dict):
+        return {key: redact_urls_in_payload(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [redact_urls_in_payload(item) for item in value]
+    if isinstance(value, str) and value.lstrip().lower().startswith(("http://", "https://")):
+        return redact_sensitive_url(value)
+    return value
 
 
 def is_ip_address(host: str) -> bool:
