@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Camera, Loader2, Maximize2, Minus, Plus, Trash2, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { Alert, Button, Modal } from './ui'
@@ -10,6 +10,11 @@ export default function ScreenshotViewer({ scan }) {
   const [error, setError] = useState('')
   const [open, setOpen] = useState(false)
   const [zoom, setZoom] = useState(1)
+  const shotRef = useRef(null)
+
+  useEffect(() => {
+    shotRef.current = shot
+  }, [shot])
 
   useEffect(() => {
     setShot(null)
@@ -20,13 +25,14 @@ export default function ScreenshotViewer({ scan }) {
   }, [scan.id])
 
   useEffect(() => {
+    const scanId = scan.id
     return () => {
-      if (shot?.id) {
-        api.delete(`/scans/${scan.id}/screenshot`).catch(() => {})
+      if (shotRef.current?.id) {
+        api.delete(`/scans/${scanId}/screenshot`).catch(() => {})
       }
     }
-    // Only release the capture when the page is left or the scan changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Read the latest shot through a ref so this cleanup does not capture the
+    // initial null state.
   }, [scan.id])
 
   const capture = async () => {
@@ -102,15 +108,14 @@ export default function ScreenshotViewer({ scan }) {
 
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={discard}
         title={`Screenshot of ${scan.domain}`}
         description="This is a still image captured by the isolated renderer. It is not the live website."
         footer={
           <>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
+            <Button variant="secondary" onClick={discard}>
               <X className="h-4 w-4" aria-hidden="true" />
-              Close
-            </Button>
+              Close and delete
             <Button variant="ghost" onClick={discard}>
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               Delete now
