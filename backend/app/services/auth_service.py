@@ -290,7 +290,12 @@ def delete_account(db: Session, user: User, password: str, request=None) -> None
     longer carries the user's direct contact details. The user row remains so
     audit and financial foreign keys remain valid.
     """
-    if user.password_hash and not verify_password(password, user.password_hash):
+    if not user.password_hash:
+        raise ValidationAppError(
+            "Set a LinkGuard password in Security settings before deleting your account.",
+            code="password_required",
+        )
+    if not password or not verify_password(password, user.password_hash):
         raise ValidationAppError("Password is incorrect.", code="invalid_password")
 
     from sqlalchemy import delete, update
