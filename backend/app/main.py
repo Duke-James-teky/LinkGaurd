@@ -124,7 +124,10 @@ def readiness() -> JSONResponse:
             db.execute(text("SELECT 1"))
     except Exception as exc:  # pragma: no cover - environment dependent
         database_ok = False
-        detail = str(exc)[:200]
+        # The readiness route is public. Never return database driver errors,
+        # which can contain hostnames, usernames or connection details.
+        logger.warning("Readiness database check failed (%s).", type(exc).__name__)
+        detail = "database_unavailable"
     from app.core.cache import cache
 
     payload = {
