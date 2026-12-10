@@ -94,7 +94,7 @@ class Settings(BaseSettings):
     scan_timeout_seconds: float = 8.0
     scan_max_response_bytes: int = 512_000
     scan_max_redirects: int = 5
-    scan_user_agent: str = "LinkGuardBot/1.0 (+https://linkguard.example/bot)"
+    scan_user_agent: str = "LinkGuardBot/1.0"
     scan_allowed_ports: str = "80,443"
     scan_cache_ttl_seconds: int = 3600
     domain_cache_ttl_seconds: int = 86_400
@@ -189,7 +189,7 @@ class Settings(BaseSettings):
     # Legacy OPay settings are retained only to read historic records; new checkout never uses them.
     opay_account_number: str = ""
     opay_account_name: str = ""
-    whatsapp_support_number: str = "+2349112305039"
+    whatsapp_support_number: str = ""
 
     # Observability
     sentry_dsn: str = ""
@@ -235,7 +235,7 @@ class Settings(BaseSettings):
     @property
     def whatsapp_link(self) -> str:
         digits = "".join(ch for ch in self.whatsapp_support_number if ch.isdigit())
-        return f"https://wa.me/{digits}"
+        return f"https://wa.me/{digits}" if digits else ""
 
     @property
     def trial_length_days(self) -> int:
