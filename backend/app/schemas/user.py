@@ -29,6 +29,7 @@ class UserOut(BaseModel):
     is_email_verified: bool
     created_at: datetime
     last_login_at: datetime | None = None
+    has_password: bool = False
     profile: ProfileOut | None = None
 
 
@@ -53,7 +54,8 @@ class UserUpdateRequest(BaseModel):
 
 
 class AccountDeleteRequest(BaseModel):
-    password: str = Field(min_length=1, max_length=128)
+    # Not needed for a Google-created account, which has no local password.
+    password: str = Field(default="", max_length=128)
     confirm: str = Field(min_length=5, max_length=20)
 
     @field_validator("confirm")

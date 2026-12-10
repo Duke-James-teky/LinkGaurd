@@ -102,9 +102,9 @@ export default function AdminUsers() {
                   <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-line">
                 {data.items.map((user) => (
-                  <tr key={user.id} className="hover:bg-white/[0.04]">
+                  <tr key={user.id} className="hover:bg-tint">
                     <td className="px-4 py-3">
                       <p className="font-medium text-slate-800">{user.full_name}</p>
                       <p className="text-xs text-slate-500">{user.email}</p>

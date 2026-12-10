@@ -45,7 +45,7 @@ export default function HowItWorks() {
       <section className="bg-navy-900">
         <div className="container-page py-14 sm:py-20">
           <p className="text-xs font-semibold uppercase tracking-widest text-accent-300">How it works</p>
-          <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
             What happens between pasting a link and seeing a result
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
@@ -62,7 +62,7 @@ export default function HowItWorks() {
             return (
               <li key={step.title} className="surface p-5">
                 <div className="flex items-start gap-4">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-signal-300">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint-strong text-signal-300">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -121,13 +121,13 @@ export default function HowItWorks() {
                   const tone = RISK_TONES[row.band]
                   return (
                     <tr key={row.band}>
-                      <td className="border-b border-white/[0.07] py-3 pr-4">
+                      <td className="border-b border-line py-3 pr-4">
                         <Badge tone={tone.badge}>{tone.label}</Badge>
                       </td>
-                      <td className="border-b border-white/[0.07] py-3 pr-4 font-mono text-xs text-slate-600">
+                      <td className="border-b border-line py-3 pr-4 font-mono text-xs text-slate-600">
                         {row.range}
                       </td>
-                      <td className="border-b border-white/[0.07] py-3 text-slate-700">{row.meaning}</td>
+                      <td className="border-b border-line py-3 text-slate-700">{row.meaning}</td>
                     </tr>
                   )
                 })}

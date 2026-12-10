@@ -461,6 +461,56 @@ def scan_detail(scan: Scan) -> dict:
     return data
 
 
+def scan_preview(scan: Scan) -> dict:
+    """Sanitised page preview for a saved scan. Never returns raw HTML."""
+    technical = scan.technical or {}
+    content = technical.get("content") if isinstance(technical, dict) else None
+    preview = content.get("preview") if isinstance(content, dict) else None
+
+    payload = {
+        "scan_id": scan.id,
+        "domain": scan.domain,
+        "requested_url": scan.normalized_url,
+        "final_url": scan.final_url,
+        "retrieved_at": scan.created_at,
+        "limitations": scan.unavailable_checks or [],
+        "http_status": (preview or {}).get("http_status"),
+        "available": False,
+        "reason": None,
+    }
+    if not preview:
+        if scan.status != "completed":
+            payload["reason"] = (
+                "The page could not be retrieved for this scan, so there is no content to preview. "
+                "This is not a safety result."
+            )
+        else:
+            payload["reason"] = (
+                "This scan was saved before page previews were recorded. Run the scan again to capture the "
+                "page content."
+            )
+        return payload
+
+    payload.update(
+        {
+            "available": True,
+            "inaccessible": not preview.get("text") and not preview.get("headings"),
+            "title": preview.get("title"),
+            "description": preview.get("description"),
+            "language": preview.get("language"),
+            "headings": preview.get("headings", []),
+            "text": preview.get("text", ""),
+            "links": preview.get("links", []),
+            "resource_domains": preview.get("resource_domains", []),
+            "forms": preview.get("forms", []),
+            "canonical_url": preview.get("canonical_url"),
+            "favicon_url": preview.get("favicon_url"),
+            "observations": preview.get("observations", []),
+        }
+    )
+    return payload
+
+
 def public_scan_payload(result: AnalysisResult) -> dict:
     top_findings = result.assessment.findings[:12]
     return {
@@ -566,6 +616,9 @@ def finding_counts_for(db: Session, scan_ids: list[str]) -> dict[str, tuple[int,
 
 
 def delete_scan(db: Session, scan: Scan) -> None:
+    from app.services import screenshot_service
+
+    screenshot_service.delete_for_scan(db, scan.id)
     db.delete(scan)
     db.commit()
 

@@ -31,8 +31,13 @@ class SubscriptionOut(BaseModel):
     trial_ends_at: datetime | None = None
     current_period_start: datetime | None = None
     current_period_end: datetime | None = None
+    trial_days: int = 7
     days_remaining: int | None = None
     is_premium: bool = False
+    access_level: str = "free"
+    has_full_access: bool = False
+    is_trial: bool = False
+    limits: dict[str, int | None] = Field(default_factory=dict)
 
 
 class PaymentCreateRequest(BaseModel):

@@ -10,6 +10,7 @@ from app.schemas.education import (
     ArticleDetailOut,
     ArticleSummaryOut,
     EducationCategoryOut,
+    LearningPathOut,
     TipOut,
     TipStateRequest,
 )
@@ -22,6 +23,11 @@ router = APIRouter(prefix="/education", tags=["Education"])
 @router.get("/categories", response_model=list[EducationCategoryOut])
 def categories(db: DbSession, _: CurrentUser) -> list[dict]:
     return education_service.list_categories(db)
+
+
+@router.get("/paths", response_model=list[LearningPathOut])
+def paths(db: DbSession, user: CurrentUser) -> list[dict]:
+    return education_service.list_paths(db, user.id)
 
 
 @router.get("/articles", response_model=Page[ArticleSummaryOut])

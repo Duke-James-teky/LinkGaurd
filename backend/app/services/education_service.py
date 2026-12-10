@@ -11,6 +11,7 @@ from app.db.base import utcnow
 from app.models.education import (
     EducationArticle,
     EducationCategory,
+    LessonVideo,
     SecurityTip,
     ThreatUpdate,
     UserTipState,
@@ -53,7 +54,11 @@ def _read_article_ids(db: Session, user_id: str | None) -> set[str]:
     )
 
 
-def _article_summary(article: EducationArticle, read_ids: set[str]) -> dict:
+def _article_summary(
+    article: EducationArticle,
+    read_ids: set[str],
+    video_ids: set[str] | None = None,
+) -> dict:
     return {
         "id": article.id,
         "slug": article.slug,
@@ -64,6 +69,34 @@ def _article_summary(article: EducationArticle, read_ids: set[str]) -> dict:
         "category_slug": article.category.slug if article.category else "",
         "category_name": article.category.name if article.category else "",
         "is_read": article.id in read_ids,
+        "has_video": bool(video_ids and article.id in video_ids),
+    }
+
+
+def _video_article_ids(db: Session, article_ids: list[str]) -> set[str]:
+    if not article_ids:
+        return set()
+    return set(
+        db.execute(
+            select(LessonVideo.article_id).where(
+                LessonVideo.article_id.in_(article_ids),
+                LessonVideo.is_published.is_(True),
+            )
+        ).scalars()
+    )
+
+
+def _video_payload(video: LessonVideo) -> dict:
+    return {
+        "id": video.id,
+        "title": video.title,
+        "channel": video.channel,
+        "youtube_id": video.youtube_id,
+        "description": video.description,
+        "topic": video.topic,
+        "duration_label": video.duration_label,
+        "watch_url": f"https://www.youtube.com/watch?v={video.youtube_id}",
+        "embed_url": f"https://www.youtube-nocookie.com/embed/{video.youtube_id}",
     }
 
 
@@ -101,7 +134,8 @@ def list_articles(
     )
     articles = list(db.execute(stmt).scalars())
     read_ids = _read_article_ids(db, user_id)
-    return [_article_summary(article, read_ids) for article in articles], total
+    video_ids = _video_article_ids(db, [article.id for article in articles])
+    return [_article_summary(article, read_ids, video_ids) for article in articles], total
 
 
 def get_article(db: Session, slug: str, user_id: str | None = None) -> dict:
@@ -109,7 +143,12 @@ def get_article(db: Session, slug: str, user_id: str | None = None) -> dict:
     if not article or not article.is_published:
         raise NotFoundError("That lesson could not be found.")
     read_ids = _read_article_ids(db, user_id)
-    data = _article_summary(article, read_ids)
+    videos = [
+        video
+        for video in (article.videos or [])
+        if video.is_published
+    ]
+    data = _article_summary(article, read_ids, {article.id} if videos else set())
     data.update(
         {
             "content": article.content,
@@ -118,6 +157,7 @@ def get_article(db: Session, slug: str, user_id: str | None = None) -> dict:
             "key_takeaways": article.key_takeaways or [],
             "examples": article.examples or [],
             "published_at": article.published_at,
+            "videos": [_video_payload(video) for video in videos],
         }
     )
     related = list(
@@ -132,7 +172,10 @@ def get_article(db: Session, slug: str, user_id: str | None = None) -> dict:
             .limit(3)
         ).scalars()
     )
-    data["related"] = [_article_summary(item, read_ids) for item in related]
+    related_video_ids = _video_article_ids(db, [item.id for item in related])
+    data["related"] = [
+        _article_summary(item, read_ids, related_video_ids) for item in related
+    ]
     article.views = (article.views or 0) + 1
     db.commit()
     return data
@@ -264,6 +307,71 @@ def list_threats(
         ).scalars()
     )
     return items, total
+
+
+def list_paths(db: Session, user_id: str) -> list[dict]:
+    """Curated learning paths built from the published Learn Center lessons."""
+    from app.services.learning_paths import LEARNING_PATHS, PATH_OBJECTIVES, all_category_slugs
+
+    read_ids = _read_article_ids(db, user_id)
+    articles = list(
+        db.execute(
+            select(EducationArticle)
+            .join(EducationCategory)
+            .where(
+                EducationArticle.is_published.is_(True),
+                EducationCategory.slug.in_(all_category_slugs()),
+            )
+            .order_by(EducationCategory.order_index, EducationArticle.title)
+        ).scalars()
+    )
+    by_category: dict[str, list[EducationArticle]] = {}
+    for article in articles:
+        slug = article.category.slug if article.category else ""
+        by_category.setdefault(slug, []).append(article)
+    video_ids = _video_article_ids(db, [article.id for article in articles])
+
+    payload: list[dict] = []
+    for path in LEARNING_PATHS:
+        lessons = [
+            article
+            for category_slug in path["categories"]
+            for article in by_category.get(category_slug, [])
+        ]
+        items = [
+            {
+                "slug": article.slug,
+                "title": article.title,
+                "summary": article.summary,
+                "difficulty": article.difficulty,
+                "reading_minutes": article.reading_minutes,
+                "category_name": article.category.name if article.category else "",
+                "is_read": article.id in read_ids,
+                "has_video": article.id in video_ids,
+            }
+            for article in lessons
+        ]
+        completed = sum(1 for article in lessons if article.id in read_ids)
+        next_lesson = next(
+            (item for item, article in zip(items, lessons, strict=False) if article.id not in read_ids),
+            None,
+        )
+        payload.append(
+            {
+                "slug": path["slug"],
+                "title": path["title"],
+                "description": path["description"],
+                "level": path["level"],
+                "icon": path["icon"],
+                "objectives": PATH_OBJECTIVES.get(path["slug"], []),
+                "lesson_count": len(lessons),
+                "completed_count": completed,
+                "percent": round(completed / len(lessons) * 100) if lessons else 0,
+                "next_lesson": next_lesson,
+                "lessons": items,
+            }
+        )
+    return payload
 
 
 def get_threat(db: Session, threat_id: str) -> ThreatUpdate:

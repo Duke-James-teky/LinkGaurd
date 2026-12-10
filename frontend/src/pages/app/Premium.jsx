@@ -32,7 +32,7 @@ export default function Premium() {
       <SectionHeading
         eyebrow="Premium"
         title="Deeper inspection, when you need it"
-        description="Premium extends the free workspace. Billing is a manual OPay transfer, verified by an administrator."
+        description="Premium extends the free workspace. Checkout uses Paystack and activates only after the server verifies the payment."
       />
 
       {!config.premium_enabled ? (
@@ -52,10 +52,14 @@ export default function Premium() {
               <p className="mt-1 text-lg font-semibold text-slate-800">
                 {subscription.is_premium
                   ? PLAN_LABELS[subscription.plan] || subscription.plan
-                  : 'LinkGuard Free'}
+                  : subscription.is_trial
+                    ? 'Full-access trial'
+                    : 'LinkGuard Free'}
               </p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                <Badge tone={subscription.is_premium ? 'accent' : 'neutral'}>{subscription.status}</Badge>
+                <Badge tone={subscription.is_premium ? 'accent' : subscription.is_trial ? 'warning' : 'neutral'}>
+                  {subscription.access_level || subscription.status}
+                </Badge>
                 {subscription.days_remaining !== null && subscription.days_remaining !== undefined ? (
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -71,14 +75,18 @@ export default function Premium() {
               <Badge tone="success" icon={ShieldCheck}>Premium active</Badge>
             ) : null}
           </div>
-          <div className="mt-3 grid gap-3 border-t border-white/[0.07] pt-3 text-xs text-slate-400 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3 border-t border-line pt-3 text-xs text-slate-400 sm:grid-cols-3">
             <p>
               <span className="block font-medium text-slate-700">Trial</span>
-              {subscription.trial_used ? 'Already used' : `${config.trial_days}-day trial, activated only at launch`}
+              {subscription.is_trial
+                ? `${subscription.days_remaining ?? 0} of ${subscription.trial_days || config.trial_days} days left`
+                : subscription.trial_used
+                  ? 'Already used'
+                  : 'Not started'}
             </p>
             <p>
               <span className="block font-medium text-slate-700">Payment method</span>
-              Manual OPay transfer, administrator verification
+              Paystack hosted checkout, verified on the server
             </p>
             <p>
               <span className="block font-medium text-slate-700">Auto-renewal</span>
@@ -99,7 +107,7 @@ export default function Premium() {
             }`}
           >
             {plan.popular ? (
-              <span className="absolute -top-2.5 left-4 rounded-full bg-gradient-to-r from-accent-300 to-signal-mint px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-950 shadow-glow-sm">
+              <span className="absolute -top-2.5 left-4 rounded-full bg-gradient-to-r from-accent-300 to-signal-mint px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-onaccent shadow-glow-sm">
                 Most popular
               </span>
             ) : null}
@@ -136,17 +144,16 @@ export default function Premium() {
         <Card>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
             <Sparkles className="h-4 w-4 text-accent-700" aria-hidden="true" />
-            How manual payment works
+            How checkout works
           </h2>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-slate-600">
-            <li>Choose a plan and note the exact amount.</li>
-            <li>Transfer the exact amount to the OPay account shown in checkout.</li>
-            <li>Copy the transaction reference from your receipt.</li>
-            <li>Submit the reference here for administrator verification.</li>
-            <li>Premium activates only after an administrator confirms the transfer.</li>
+            <li>Choose a plan. The server fixes the amount and currency before checkout starts.</li>
+            <li>Pay on the secure Paystack page. LinkGuard never receives your card details.</li>
+            <li>Return to LinkGuard, which verifies the transaction directly with Paystack.</li>
+            <li>Premium activates only after that verification succeeds. A browser redirect alone never unlocks it.</li>
           </ol>
           <p className="mt-3 text-xs leading-5 text-slate-500">
-            Account details are shown only inside checkout and are never sent in notifications or public pages.
+            Checkout stays closed until launch, and no card is stored by LinkGuard.
           </p>
         </Card>
 
@@ -166,7 +173,7 @@ export default function Premium() {
             ) : null}
           </div>
           {payments?.items?.length ? (
-            <ul className="mt-2 divide-y divide-white/[0.07]">
+            <ul className="mt-2 divide-y divide-line">
               {payments.items.map((payment) => (
                 <li key={payment.id} className="flex items-center justify-between gap-2 py-2.5">
                   <div>

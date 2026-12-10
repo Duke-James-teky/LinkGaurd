@@ -8,6 +8,9 @@ from app.models.education import (
     UserTipState,
 )
 from app.models.feedback import FeedbackAttachment, FeedbackMessage, FeedbackTicket
+from app.models.identity import AuthIdentity
+from app.models.legal import LegalAcceptance
+from app.models.media import AssistantImage, AssistantImageQuota, ScanScreenshot
 from app.models.notification import Notification, NotificationPreference
 from app.models.quiz import (
     Question,
@@ -39,7 +42,10 @@ from app.models.user import (
 )
 
 __all__ = [
+    "AssistantImage",
+    "AssistantImageQuota",
     "AuditLog",
+    "AuthIdentity",
     "DomainIntelligence",
     "EducationArticle",
     "EducationCategory",
@@ -48,6 +54,7 @@ __all__ = [
     "FeedbackMessage",
     "FeedbackTicket",
     "LearningProgress",
+    "LegalAcceptance",
     "Notification",
     "NotificationPreference",
     "OnboardingProgress",
@@ -66,6 +73,7 @@ __all__ = [
     "Report",
     "Scan",
     "ScanFinding",
+    "ScanScreenshot",
     "SecurityTip",
     "Subscription",
     "SystemSetting",

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.base import utcnow
 from app.models.subscription import Payment, Subscription
+from app.services.entitlement_service import access_payload, trial_window_started
 
 PLANS: list[dict] = [
     {
@@ -87,20 +88,16 @@ def get_subscription(db: Session, user_id: str) -> Subscription:
 
 
 def is_premium(subscription: Subscription) -> bool:
-    if subscription.status not in ("active", "premium", "trial"):
+    """True only for a verified, paid plan. The trial is a separate access level."""
+    if subscription.status not in ("active", "premium"):
         return False
-    end = subscription.current_period_end or subscription.trial_ends_at
+    end = subscription.current_period_end
     return bool(end and end > utcnow())
 
 
 def state_payload(db: Session, user_id: str) -> dict:
     subscription = get_subscription(db, user_id)
-    end = subscription.current_period_end or (
-        subscription.trial_ends_at if subscription.status == "trial" else None
-    )
-    days_remaining = None
-    if end and end > utcnow():
-        days_remaining = (end - utcnow()).days
+    access = access_payload(db, user_id)
     return {
         "plan": subscription.plan,
         "status": subscription.status,
@@ -108,30 +105,21 @@ def state_payload(db: Session, user_id: str) -> dict:
         "trial_used": subscription.trial_used,
         "trial_started_at": subscription.trial_started_at,
         "trial_ends_at": subscription.trial_ends_at,
+        "trial_days": settings.trial_length_days,
         "current_period_start": subscription.current_period_start,
         "current_period_end": subscription.current_period_end,
-        "days_remaining": days_remaining,
+        "days_remaining": access["days_remaining"],
         "is_premium": is_premium(subscription),
+        "access_level": access["access_level"],
+        "has_full_access": access["has_full_access"],
+        "is_trial": access["is_trial"],
+        "limits": access["limits"],
     }
 
 
 def maybe_start_trial(db: Session, user_id: str) -> Subscription:
-    """Grant the one-time trial only when Premium is actually launched."""
-    subscription = get_subscription(db, user_id)
-    if (
-        not settings.premium_enabled
-        or subscription.trial_used
-        or subscription.status in ("active", "trial")
-        or subscription.plan != "free"
-    ):
-        return subscription
-    now = utcnow()
-    subscription.trial_used = True
-    subscription.trial_started_at = now
-    subscription.trial_ends_at = now + timedelta(days=settings.trial_days)
-    subscription.status = "trial"
-    subscription.plan = "trial"
-    subscription.activated_by = None
+    """Grant the one-time full-access trial. Never granted twice."""
+    subscription = trial_window_started(db, user_id)
     db.commit()
     db.refresh(subscription)
     return subscription

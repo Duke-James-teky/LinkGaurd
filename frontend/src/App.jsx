@@ -4,6 +4,7 @@ import PublicLayout from './components/layout/PublicLayout'
 import AppLayout from './components/layout/AppLayout'
 import AdminLayout from './components/layout/AdminLayout'
 import ProtectedRoute from './components/ProtectedRoute'
+import CookieConsent from './components/CookieConsent'
 import { LoadingBlock } from './components/ui'
 
 import Home from './pages/public/Home'
@@ -11,6 +12,8 @@ import About from './pages/public/About'
 import HowItWorks from './pages/public/HowItWorks'
 import Education from './pages/public/Education'
 import Contact from './pages/public/Contact'
+import Privacy from './pages/public/Privacy'
+import Terms from './pages/public/Terms'
 import SignIn from './pages/public/SignIn'
 import Register from './pages/public/Register'
 import ForgotPassword from './pages/public/ForgotPassword'
@@ -23,6 +26,7 @@ import Scanner from './pages/app/Scanner'
 import History from './pages/app/History'
 import ScanDetail from './pages/app/ScanDetail'
 import QrScanner from './pages/app/QrScanner'
+import Assistant from './pages/app/Assistant'
 import Learn from './pages/app/Learn'
 import Lesson from './pages/app/Lesson'
 import Quizzes from './pages/app/Quizzes'
@@ -61,6 +65,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <CookieConsent />
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<Home />} />
@@ -69,6 +74,8 @@ export default function App() {
           <Route path="education" element={<Education />} />
           <Route path="education/:slug" element={<Education />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="terms" element={<Terms />} />
           <Route path="signin" element={<SignIn />} />
           <Route path="register" element={<Register />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
@@ -90,6 +97,7 @@ export default function App() {
           <Route path="history" element={<History />} />
           <Route path="history/:scanId" element={<ScanDetail />} />
           <Route path="qr" element={<QrScanner />} />
+          <Route path="assistant" element={<Assistant />} />
           <Route path="learn" element={<Learn />} />
           <Route path="learn/:slug" element={<Lesson />} />
           <Route path="quizzes" element={<Quizzes />} />

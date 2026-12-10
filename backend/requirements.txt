@@ -20,3 +20,4 @@ opencv-python-headless>=4.10,<5.0
 openpyxl>=3.1,<4.0
 sentry-sdk>=2.18,<3.0
 cloudinary>=1.44,<2.0
+google-auth>=2.35,<3.0

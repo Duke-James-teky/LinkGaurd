@@ -53,7 +53,7 @@ function MetricCard({ icon, value, label, hint, tone = 'cyan' }) {
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="font-display text-xl font-semibold tracking-tight text-white sm:text-2xl">{value}</p>
+          <p className="font-display text-xl font-semibold tracking-tight text-strong sm:text-2xl">{value}</p>
           <p className="truncate text-xs font-medium text-slate-400">{label}</p>
         </div>
       </div>
@@ -92,7 +92,7 @@ function SafetyRing({ score, empty = false }) {
         </defs>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-2xl font-semibold text-white">{empty ? '—' : `${clamped}%`}</span>
+        <span className="font-display text-2xl font-semibold text-strong">{empty ? '—' : `${clamped}%`}</span>
         <span className="mt-0.5 text-[10px] uppercase tracking-wide text-slate-500">Safety score</span>
       </div>
     </div>
@@ -184,12 +184,12 @@ export default function Dashboard() {
 
         <div className="relative flex flex-col gap-6 p-5 sm:p-7 lg:flex-row lg:items-center lg:gap-2">
           <div className="min-w-0 flex-1 animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.05] px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-tint px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur">
               <span className="status-dot" aria-hidden="true" />
               Workspace secured
             </span>
 
-            <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+            <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-strong sm:text-5xl">
               LinkGuard
             </h1>
             <p className="mt-1 bg-gradient-to-r from-accent-300 via-signal-mint to-emerald-300 bg-clip-text font-display text-2xl font-semibold tracking-tight text-transparent sm:text-3xl">
@@ -205,9 +205,13 @@ export default function Dashboard() {
                 <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                 {streak}-day streak
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.05] px-2.5 py-1 text-slate-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-tint px-2.5 py-1 text-slate-300">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                {premium ? 'Premium' : 'Free plan'}
+                {premium
+                  ? 'Premium'
+                  : subscription?.is_trial
+                    ? `Trial · ${subscription?.days_remaining ?? 0} days left`
+                    : 'Free plan'}
               </span>
             </div>
 
@@ -218,7 +222,7 @@ export default function Dashboard() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button as={Link} to="/app/learn" variant="ghost" size="lg" className="text-slate-200">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-edge bg-white/[0.05]">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-edge bg-tint">
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 Learn More
@@ -269,7 +273,7 @@ export default function Dashboard() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <h2 className="font-display text-lg font-semibold text-white">Quick Scan</h2>
+          <h2 className="font-display text-lg font-semibold text-strong">Quick Scan</h2>
           <p className="mt-1 text-sm text-slate-400">Check any URL for threats and get instant results.</p>
 
           <form onSubmit={submitQuickScan} className="mt-4">
@@ -313,7 +317,7 @@ export default function Dashboard() {
               return (
                 <span
                   key={feature.label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-300"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-tint px-3 py-1.5 text-[11px] font-medium text-slate-300"
                 >
                   <Icon className="h-3.5 w-3.5 text-accent-300" aria-hidden="true" />
                   {feature.label}
@@ -327,10 +331,10 @@ export default function Dashboard() {
           <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-amber-400/10 blur-3xl" />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-lg font-semibold text-white">Go Premium</h2>
+              <h2 className="font-display text-lg font-semibold text-strong">Go Premium</h2>
               <p className="mt-2 text-sm leading-6 text-slate-400">
-                Unlock advanced protection and premium features: deeper inspection and extended scan history, from
-                ₦2,000 a month by manual OPay transfer.
+                Unlock deeper inspection and extended scan history. Compare the current plans, or ask the
+                assistant what your access level includes.
               </p>
               <Button as={Link} to="/app/premium" variant="accent" size="sm" className="mt-4">
                 {premium ? 'Manage plan' : 'Upgrade Now'}
@@ -347,8 +351,8 @@ export default function Dashboard() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-sm font-semibold text-white">Your Security Overview</h2>
-            <span className="shrink-0 rounded-full border border-line bg-white/[0.04] px-2 py-1 text-[11px] text-slate-400">
+            <h2 className="font-display text-sm font-semibold text-strong">Your Security Overview</h2>
+            <span className="shrink-0 rounded-full border border-line bg-tint px-2 py-1 text-[11px] text-slate-400">
               {totalScans} {totalScans === 1 ? 'scan' : 'scans'}
             </span>
           </div>
@@ -386,10 +390,10 @@ export default function Dashboard() {
 
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-sm font-semibold text-white">Recent Scans</h2>
+            <h2 className="font-display text-sm font-semibold text-strong">Recent Scans</h2>
             <Link
               to="/app/history"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent-300 transition-colors hover:text-white"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent-300 transition-colors hover:text-strong"
             >
               View all
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -405,7 +409,7 @@ export default function Dashboard() {
                   <li key={scan.id}>
                     <Link
                       to={`/app/history/${scan.id}`}
-                      className="-mx-2 flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-white/[0.04]"
+                      className="-mx-2 flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-tint"
                     >
                       <span
                         className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line ${tone.bg} ${tone.text}`}
@@ -436,14 +440,14 @@ export default function Dashboard() {
             <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent-400/30 bg-accent-400/10 text-accent-300">
               <BookOpen className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h2 className="font-display text-sm font-semibold text-white">Cybersecurity Education</h2>
+            <h2 className="font-display text-sm font-semibold text-strong">Cybersecurity Education</h2>
           </div>
           <p className="relative mt-3 text-sm leading-6 text-slate-400">
             Learn how to stay safe online with our easy-to-follow guides.
           </p>
 
           {tip ? (
-            <div className="relative mt-3 rounded-xl border border-line bg-white/[0.03] p-3">
+            <div className="relative mt-3 rounded-xl border border-line bg-tint-weak p-3">
               <p className="text-xs leading-5 text-slate-300">{tip.text}</p>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <span className="truncate text-[10px] uppercase tracking-wide text-slate-500">{tip.category}</span>

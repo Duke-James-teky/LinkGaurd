@@ -36,7 +36,10 @@ class Settings(BaseSettings):
 
     # Public frontend and reverse proxy
     frontend_url: str = "http://localhost:5173"
-    cors_origins: str = "http://localhost:5173"
+    # Comma-separated exact origins. CORS_ALLOWED_ORIGINS is the legacy name and
+    # is still read when CORS_ORIGINS is empty.
+    cors_origins: str = ""
+    cors_allowed_origins: str = ""
     trust_proxy_headers: bool = False
 
     # Transactional email: Brevo is preferred; SMTP remains a local fallback.
@@ -104,15 +107,78 @@ class Settings(BaseSettings):
     threat_intel_timeout_seconds: float = 5.0
     threat_intel_cache_ttl_seconds: int = 21_600
 
-    # Optional AI support
+    # Optional AI support (admin question generation).
     ai_question_generation_enabled: bool = True
     openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
 
+    # LinkGuard Assistant. Provider-independent; Gemini free tier by default.
+    # "auto" picks Gemini when GEMINI_API_KEY is set, then OpenAI.
+    # gemini-3.5-flash-lite is free of charge on the Gemini API free tier and has
+    # the highest free daily request allowance. gemini-2.5-flash returns 404 for
+    # new projects, so it must not be the default.
+    ai_assistant_enabled: bool = True
+    # Provider eligibility gate. The Gemini API Additional Terms (effective
+    # 23 March 2026) require API users to be 18 or older, forbid API clients that
+    # are directed at or likely to be accessed by under-18s, and describe the API
+    # as being for professional or business use. LinkGuard is a consumer service
+    # that explicitly serves students, so Gemini must stay unused until the owner
+    # confirms eligibility or chooses a provider whose terms fit.
+    ai_provider_allowed: bool = False
+    # Live web research uses Gemini's Google Search grounding, which is billed per
+    # search query after the free monthly allowance. It stays off until both cost
+    # and provider eligibility are approved. When off, the assistant must not
+    # claim to have searched the web.
+    ai_grounding_enabled: bool = False
+    ai_provider: Literal["auto", "gemini", "openai", "none"] = "gemini"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    ai_assistant_timeout_seconds: float = 30.0
+    ai_assistant_max_input_chars: int = 2000
+    ai_assistant_max_history: int = 8
+    ai_assistant_rate_limit: int = 30
+    ai_assistant_rate_window_seconds: int = 3600
+    free_ai_daily_limit: int = 5
+
+    # Assistant image attachments. Free-plan allowance per user per UTC day.
+    # The limit is enforced in the database, never by the browser counter.
+    free_ai_image_daily_limit: int = 5
+    assistant_image_max_bytes: int = 5 * 1024 * 1024
+    assistant_image_max_pixels: int = 20_000_000
+    assistant_image_max_side: int = 8_000
+    assistant_image_ttl_hours: int = 24
+
+    # Isolated page screenshot capture. LinkGuard sends the destination to a
+    # separate disposable renderer with its own network policy. Until that
+    # renderer is configured the API answers with an honest unavailable state;
+    # the user's local browser is never used.
+    screenshot_enabled: bool = False
+    screenshot_provider_url: str = ""
+    screenshot_provider_token: str = ""
+    screenshot_ttl_seconds: int = 300
+    screenshot_max_bytes: int = 5 * 1024 * 1024
+    screenshot_timeout_seconds: float = 20.0
+
+    # Google Sign-In (Google Identity Services ID-token flow). Only the client ID
+    # is needed: the browser receives an ID token and this server verifies it
+    # against this audience. No client secret exists for this flow.
+    google_client_id: str = ""
+    google_login_rate_limit: int = 20
+    google_login_rate_window_seconds: int = 300
+
+    # Legal document versions. Bump a version when the published text changes so
+    # accounts can be asked to accept the new version.
+    terms_version: str = "2026-12-09"
+    privacy_version: str = "2026-12-09"
+
     # Paystack subscriptions. Only the backend receives the secret and webhook keys.
     premium_enabled: bool = False
-    trial_days: int = 4
+    # TRIAL_DURATION_DAYS is the supported setting. TRIAL_DAYS is kept as a
+    # deprecated override so older deployments keep working.
+    trial_duration_days: int = 7
+    trial_days: int | None = None
     payment_provider: str = "paystack"
     paystack_secret_key: str = ""
     paystack_public_key: str = ""
@@ -138,7 +204,12 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        raw = self.cors_origins or self.cors_allowed_origins
+        if not raw.strip():
+            # The dev server binds both names on port 5173; accept both so the
+            # browser's Origin header matches whichever URL the developer opened.
+            return ["http://localhost:5173", "http://127.0.0.1:5173"]
+        return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
     @property
     def allowed_ports(self) -> set[int]:
@@ -165,6 +236,43 @@ class Settings(BaseSettings):
     def whatsapp_link(self) -> str:
         digits = "".join(ch for ch in self.whatsapp_support_number if ch.isdigit())
         return f"https://wa.me/{digits}"
+
+    @property
+    def trial_length_days(self) -> int:
+        value = self.trial_days if self.trial_days is not None else self.trial_duration_days
+        return max(1, min(int(value), 90))
+
+    @property
+    def ai_provider_name(self) -> str:
+        """Concrete provider, or "none" when the assistant has no usable key.
+
+        The eligibility gate is checked first: a configured key is not enough.
+        """
+        if not self.ai_assistant_enabled or self.ai_provider == "none":
+            return "none"
+        if not self.ai_provider_allowed:
+            return "none"
+        if self.ai_provider == "gemini":
+            return "gemini" if self.gemini_api_key.strip() else "none"
+        if self.ai_provider == "openai":
+            return "openai" if self.openai_api_key.strip() else "none"
+        if self.gemini_api_key.strip():
+            return "gemini"
+        if self.openai_api_key.strip():
+            return "openai"
+        return "none"
+
+    @property
+    def ai_assistant_available(self) -> bool:
+        return self.ai_provider_name != "none"
+
+    @property
+    def screenshots_configured(self) -> bool:
+        return bool(self.screenshot_enabled and self.screenshot_provider_url.strip())
+
+    @property
+    def google_oauth_configured(self) -> bool:
+        return bool(self.google_client_id.strip())
 
     @property
     def brevo_email_configured(self) -> bool:

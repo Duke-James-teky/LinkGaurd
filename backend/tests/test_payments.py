@@ -30,8 +30,9 @@ def test_premium_is_closed_before_launch(user_client):
     assert attempt.json()["error"]["code"] == "premium_not_launched"
 
     subscription = user_client.get("/api/v1/subscriptions/me").json()
-    assert subscription["plan"] == "free"
-    assert subscription["trial_used"] is False
+    assert subscription["plan"] == "trial"
+    assert subscription["trial_used"] is True
+    assert subscription["is_premium"] is False
 
 
 def test_payment_submission_and_admin_approval(user_client, admin_client, premium_enabled):

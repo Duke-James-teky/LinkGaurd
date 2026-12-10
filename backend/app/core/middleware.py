@@ -17,6 +17,9 @@ CSRF_EXEMPT_PREFIXES = ("/api/v1/public/",)
 CSRF_EXEMPT_PATHS = {
     "/api/v1/auth/login",
     "/api/v1/auth/register",
+    # Google sign-in arrives before a LinkGuard session exists. It is protected
+    # by the Google ID token itself, like the password login endpoint.
+    "/api/v1/auth/google",
     "/api/v1/auth/refresh",
     "/api/v1/auth/forgot-password",
     "/api/v1/auth/reset-password",

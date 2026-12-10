@@ -1,8 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Play } from 'lucide-react'
 import { api } from '../../lib/api'
 import Markdown from '../../components/Markdown'
+import YouTubeEmbed from '../../components/YouTubeEmbed'
 import { Alert, Badge, Button, Card, EmptyState, LoadingBlock } from '../../components/ui'
 import { useToast } from '../../context/ToastContext'
 
@@ -63,6 +64,23 @@ export default function Lesson() {
       <article className="surface p-5 sm:p-7">
         <Markdown content={article.content} />
       </article>
+
+      {article.videos?.length ? (
+        <section aria-labelledby="lesson-videos">
+          <h2
+            id="lesson-videos"
+            className="flex items-center gap-2 text-base font-semibold text-slate-100"
+          >
+            <Play className="h-4 w-4 text-accent-300" aria-hidden="true" />
+            Watch this lesson
+          </h2>
+          <div className="mt-2 space-y-4">
+            {article.videos.map((video) => (
+              <YouTubeEmbed key={video.id} video={video} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {article.warning_signs?.length ? (
@@ -141,7 +159,7 @@ export default function Lesson() {
               <Link
                 key={item.id}
                 to={`/app/learn/${item.slug}`}
-                className="rounded-xl border border-edge bg-white/[0.045] p-4 hover:border-accent-300"
+                className="rounded-xl border border-edge bg-tint p-4 hover:border-accent-300"
               >
                 <p className="text-xs text-slate-500">{item.category_name}</p>
                 <p className="mt-1 text-sm font-medium text-slate-800">{item.title}</p>

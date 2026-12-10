@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Query, status
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 
 from app.api.pagination import page_meta
 from app.core.deps import CurrentUser, DbSession
+from app.core.errors import NotFoundError
 from app.core.rate_limit import enforce_user_scan_limit
 from app.schemas.common import Page
 from app.schemas.feedback import TicketOut
@@ -21,8 +22,17 @@ from app.services.scan_service import (
     list_scans,
     persist_scan,
     scan_detail,
+    scan_preview,
     scan_summary,
 )
+from app.services.screenshot_service import (
+    capture,
+    delete_record,
+    latest_for_scan,
+    safe_path,
+    storage_root,
+)
+from app.services.url_validation_service import validate_target
 
 router = APIRouter(prefix="/scans", tags=["Scans"])
 
@@ -84,6 +94,58 @@ def remove_scan(scan_id: str, user: CurrentUser, db: DbSession) -> dict:
     scan = get_scan_for_user(db, scan_id, user)
     delete_scan(db, scan)
     return {"message": "Scan deleted."}
+
+
+@router.get("/{scan_id}/preview")
+def get_preview(scan_id: str, user: CurrentUser, db: DbSession) -> dict:
+    """Read the stored, sanitised content of the scanned page."""
+    return scan_preview(get_scan_for_user(db, scan_id, user))
+
+
+@router.post("/{scan_id}/screenshot", status_code=status.HTTP_201_CREATED)
+async def create_screenshot(scan_id: str, user: CurrentUser, db: DbSession) -> dict:
+    scan = get_scan_for_user(db, scan_id, user)
+    # Revalidate right before capture: the stored URL is fetched again by the
+    # isolated renderer, so it must still pass the SSRF rules.
+    target = await validate_target(scan.final_url or scan.normalized_url)
+    record = await capture(db, scan_id=scan.id, user_id=user.id, url=target.url)
+    return {
+        "id": record.id,
+        "captured_at": record.created_at,
+        "expires_at": record.expires_at,
+        "content_type": record.content_type,
+        "image_url": f"/api/v1/scans/{scan.id}/screenshot",
+    }
+
+
+@router.get("/{scan_id}/screenshot")
+def get_screenshot(scan_id: str, user: CurrentUser, db: DbSession) -> FileResponse:
+    scan = get_scan_for_user(db, scan_id, user)
+    record = latest_for_scan(db, scan_id=scan.id, user_id=user.id)
+    if record is None:
+        raise NotFoundError("No screenshot is available for this scan.", code="screenshot_missing")
+    path = safe_path(storage_root(), record.stored_name)
+    if not path.exists():
+        raise NotFoundError("That screenshot has expired.", code="screenshot_missing")
+    return FileResponse(
+        path,
+        media_type=record.content_type,
+        headers={
+            "Cache-Control": "no-store, private",
+            "Content-Disposition": "inline",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.delete("/{scan_id}/screenshot")
+def remove_screenshot(scan_id: str, user: CurrentUser, db: DbSession) -> dict:
+    scan = get_scan_for_user(db, scan_id, user)
+    record = latest_for_scan(db, scan_id=scan.id, user_id=user.id)
+    if record is None:
+        return {"message": "No screenshot to remove."}
+    delete_record(db, record)
+    return {"message": "Screenshot deleted."}
 
 
 @router.get("/{scan_id}/report.pdf")

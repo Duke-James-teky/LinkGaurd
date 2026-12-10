@@ -21,6 +21,10 @@ from app.schemas.auth import (
     ChangePasswordRequest,
     EmailVerificationResponse,
     ForgotPasswordRequest,
+    GoogleLinkRequest,
+    GoogleSignInRequest,
+    GoogleStatusResponse,
+    GoogleUnlinkRequest,
     LoginRequest,
     PasswordResetResponse,
     RegisterRequest,
@@ -29,6 +33,7 @@ from app.schemas.auth import (
     VerifyEmailRequest,
 )
 from app.schemas.common import MessageResponse
+from app.services import google_auth_service as google_auth
 from app.services.auth_service import (
     authenticate,
     change_password,
@@ -69,7 +74,12 @@ async def register(
         "auth:register", client_ip(request), settings.register_rate_limit, settings.register_rate_window_seconds
     )
     user = create_user(
-        db, email=str(payload.email), password=payload.password, full_name=payload.full_name, request=request
+        db,
+        email=str(payload.email),
+        password=payload.password,
+        full_name=payload.full_name,
+        request=request,
+        marketing_opt_in=payload.marketing_opt_in,
     )
     verification_token = await send_verification(db, user)
     csrf = _issue(response, user)
@@ -92,6 +102,61 @@ def login(payload: LoginRequest, request: Request, response: Response, db: DbSes
     data = session_payload(db, user)
     data["csrf_token"] = csrf
     return data
+
+
+@router.post("/google", response_model=AuthResponse)
+def google_sign_in(
+    payload: GoogleSignInRequest, request: Request, response: Response, db: DbSession
+) -> dict:
+    """Verify a Google ID token, then issue a normal LinkGuard session.
+
+    Exempt from the CSRF double-submit check because no session exists yet; the
+    Google ID token is the credential, verified server-side against our audience.
+    """
+    check_rate_limit(
+        "auth:google",
+        client_ip(request),
+        settings.google_login_rate_limit,
+        settings.google_login_rate_window_seconds,
+    )
+    identity = google_auth.verify_google_credential(payload.credential)
+    user = google_auth.sign_in_with_google(
+        db,
+        identity,
+        accept_terms=payload.accept_terms,
+        marketing_opt_in=payload.marketing_opt_in,
+        request=request,
+    )
+    csrf = _issue(response, user)
+    data = session_payload(db, user)
+    data["csrf_token"] = csrf
+    return data
+
+
+@router.get("/google/status", response_model=GoogleStatusResponse)
+def google_status(user: CurrentUser, db: DbSession) -> dict:
+    return google_auth.status_payload(db, user)
+
+
+@router.post("/google/link", response_model=GoogleStatusResponse)
+def google_link(
+    payload: GoogleLinkRequest, request: Request, user: CurrentUser, db: DbSession
+) -> dict:
+    check_rate_limit("auth:google-link", user.id, 10, 900)
+    identity = google_auth.verify_google_credential(payload.credential)
+    google_auth.link_google_identity(
+        db, user, identity, password=payload.password, request=request
+    )
+    return google_auth.status_payload(db, user)
+
+
+@router.post("/google/unlink", response_model=GoogleStatusResponse)
+def google_unlink(
+    payload: GoogleUnlinkRequest, request: Request, user: CurrentUser, db: DbSession
+) -> dict:
+    check_rate_limit("auth:google-link", user.id, 10, 900)
+    google_auth.unlink_google_identity(db, user, password=payload.password, request=request)
+    return google_auth.status_payload(db, user)
 
 
 @router.post("/refresh", response_model=SessionUser)

@@ -36,11 +36,13 @@ const ICONS = {
   ListChecks,
   Radar,
   LifeBuoy,
+  Sparkles,
 }
 
 const NAV = [
   { to: '/app/dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
   { to: '/app/scanner', label: 'Link Scanner', icon: 'ScanSearch' },
+  { to: '/app/assistant', label: 'AI Assistant', icon: 'Sparkles' },
   { to: '/app/qr', label: 'QR Scanner', icon: 'QrCode' },
   { to: '/app/history', label: 'Scan History', icon: 'History' },
   { to: '/app/learn', label: 'Learn Center', icon: 'GraduationCap' },
@@ -59,8 +61,8 @@ const DOCK = [
 const navItemClass = ({ isActive }) =>
   `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
     isActive
-      ? 'nav-active text-white'
-      : 'text-slate-400 hover:bg-white/[0.04] hover:text-white'
+      ? 'nav-active text-strong'
+      : 'text-slate-400 hover:bg-tint hover:text-strong'
   }`
 
 function SidebarContent({ onNavigate }) {
@@ -74,8 +76,8 @@ function SidebarContent({ onNavigate }) {
   }
 
   return (
-    <div className="flex h-full flex-col border-r border-white/[0.07] bg-ink-950/70 backdrop-blur-xl">
-      <div className="flex h-16 items-center border-b border-white/[0.07] px-4">
+    <div className="flex h-full flex-col border-r border-line bg-ink-950/70 backdrop-blur-xl">
+      <div className="flex h-16 items-center border-b border-line px-4">
         <Logo to="/app/dashboard" />
       </div>
 
@@ -106,7 +108,7 @@ function SidebarContent({ onNavigate }) {
           })}
         </ul>
 
-        <div className="mt-4 space-y-1 border-t border-white/[0.07] pt-4">
+        <div className="mt-4 space-y-1 border-t border-line pt-4">
           <NavLink to="/app/notifications" onClick={onNavigate} className={navItemClass}>
             {({ isActive }) => (
               <>
@@ -140,7 +142,7 @@ function SidebarContent({ onNavigate }) {
             <Link
               to="/admin"
               onClick={onNavigate}
-              className="mt-1.5 block text-xs font-medium text-signal-200 underline decoration-signal-400/40 underline-offset-2 transition-colors hover:text-white"
+              className="mt-1.5 block text-xs font-medium text-signal-200 underline decoration-signal-400/40 underline-offset-2 transition-colors hover:text-strong"
             >
               Open admin console
             </Link>
@@ -148,7 +150,7 @@ function SidebarContent({ onNavigate }) {
         ) : null}
 
         {!subscription?.is_premium ? (
-          <div className="relative mt-4 overflow-hidden rounded-2xl border border-edge bg-gradient-to-br from-signal-500/[0.12] via-white/[0.03] to-mint-500/[0.08] p-4">
+          <div className="relative mt-4 overflow-hidden rounded-2xl border border-edge bg-gradient-to-br from-signal-500/[0.12] via-tint-weak to-mint-500/[0.08] p-4">
             <div className="pointer-events-none absolute -right-6 -top-8 h-20 w-20 rounded-full bg-signal-500/20 blur-2xl" />
             <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-signal-300">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -173,13 +175,13 @@ function SidebarContent({ onNavigate }) {
         ) : null}
       </nav>
 
-      <div className="border-t border-white/[0.07] p-3">
+      <div className="border-t border-line p-3">
         <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-signal-500/30 to-mint-500/20 text-xs font-semibold text-white ring-1 ring-white/10">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-signal-500/30 to-mint-500/20 text-xs font-semibold text-[#fff] ring-1 ring-line">
             {initials(user?.full_name)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-white">{user?.full_name}</p>
+            <p className="truncate text-sm font-medium text-strong">{user?.full_name}</p>
             <p className="truncate text-xs text-slate-500">{user?.email}</p>
           </div>
         </div>
@@ -198,7 +200,7 @@ export default function AppLayout() {
   const menuRef = useRef(null)
   const location = useLocation()
   const navigate = useNavigate()
-  const { user, isAdmin, logout } = useAuth()
+  const { user, isAdmin, logout, subscription } = useAuth()
 
   const activeLabel =
     NAV.find((item) => location.pathname.startsWith(item.to))?.label ||
@@ -252,33 +254,40 @@ export default function AppLayout() {
       ) : null}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-ink-950/70 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b border-line bg-ink-950/70 backdrop-blur-xl">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
               type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong lg:hidden"
               aria-label="Open navigation"
               onClick={() => setSidebarOpen(true)}
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-sm font-semibold text-white">{activeLabel}</p>
+              <p className="truncate font-display text-sm font-semibold text-strong">{activeLabel}</p>
               <p className="hidden text-xs text-slate-500 sm:block">LinkGuard workspace</p>
             </div>
-            <Badge tone="accent" className="hidden sm:inline-flex">
-              Free access
+            <Badge
+              tone={subscription?.is_trial ? 'warning' : subscription?.is_premium ? 'success' : 'accent'}
+              className="hidden sm:inline-flex"
+            >
+              {subscription?.is_trial
+                ? `Trial · ${subscription?.days_remaining ?? 0} ${subscription?.days_remaining === 1 ? 'day' : 'days'} left`
+                : subscription?.is_premium
+                  ? 'Premium'
+                  : 'Free plan'}
             </Badge>
             <NotificationBell />
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
                 onClick={() => setMenuOpen((value) => !value)}
-                className="flex items-center gap-2 rounded-xl px-1.5 py-1 transition-colors hover:bg-white/[0.06]"
+                className="flex items-center gap-2 rounded-xl px-1.5 py-1 transition-colors hover:bg-tint-strong"
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-signal-500 to-signal-700 text-xs font-semibold text-white ring-1 ring-white/20">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-signal-500 to-signal-700 text-xs font-semibold text-[#fff] ring-1 ring-line">
                   {initials(user?.full_name)}
                 </span>
                 <ChevronDown className="hidden h-4 w-4 text-slate-500 sm:block" aria-hidden="true" />
@@ -289,28 +298,42 @@ export default function AppLayout() {
                   role="menu"
                   className="absolute right-0 mt-2 w-56 animate-fade-in overflow-hidden rounded-xl border border-line bg-ink-900/95 py-1 shadow-glow backdrop-blur-xl"
                 >
-                  <div className="border-b border-white/[0.07] px-3 py-2">
-                    <p className="truncate text-sm font-medium text-white">{user?.full_name}</p>
+                  <div className="border-b border-line px-3 py-2">
+                    <p className="truncate text-sm font-medium text-strong">{user?.full_name}</p>
                     <p className="truncate text-xs text-slate-500">{user?.email}</p>
                   </div>
                   <Link
                     to="/app/profile"
-                    className="menu-item block px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+                    className="menu-item block px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong"
                     role="menuitem"
                   >
                     Profile & settings
                   </Link>
                   <Link
                     to="/app/premium"
-                    className="block px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+                    className="block px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong"
                     role="menuitem"
                   >
                     Premium plans
                   </Link>
+                  <Link
+                    to="/privacy"
+                    className="block px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong"
+                    role="menuitem"
+                  >
+                    Privacy Policy
+                  </Link>
+                  <Link
+                    to="/terms"
+                    className="block px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong"
+                    role="menuitem"
+                  >
+                    Terms of Service
+                  </Link>
                   {isAdmin ? (
                     <Link
                       to="/admin"
-                      className="block px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+                      className="block px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong"
                       role="menuitem"
                     >
                       Admin console
@@ -320,7 +343,7 @@ export default function AppLayout() {
                     type="button"
                     role="menuitem"
                     onClick={handleLogout}
-                    className="block w-full border-t border-white/[0.07] px-3 py-2 text-left text-sm text-red-300 transition-colors hover:bg-red-500/10 hover:text-red-200"
+                    className="block w-full border-t border-line px-3 py-2 text-left text-sm text-red-300 transition-colors hover:bg-red-500/10 hover:text-red-200"
                   >
                     Sign out
                   </button>
@@ -339,7 +362,7 @@ export default function AppLayout() {
 
       <nav
         aria-label="Quick navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.08] bg-ink-950/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink-950/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       >
         <ul className="grid grid-cols-4">
           {DOCK.map((item) => {

@@ -23,6 +23,7 @@ from app.core.security import (
     verify_password,
 )
 from app.db.base import utcnow
+from app.models.notification import NotificationPreference
 from app.models.subscription import Subscription
 from app.models.user import (
     EmailVerificationToken,
@@ -33,6 +34,9 @@ from app.models.user import (
     User,
 )
 from app.services.audit_service import record_audit
+from app.services.entitlement_service import trial_window_started
+from app.services.legal_service import current_versions as legal_versions
+from app.services.legal_service import record_acceptances
 from app.services.notification_service import notify
 
 logger = get_logger(__name__)
@@ -46,18 +50,36 @@ def get_user_by_email(db: Session, email: str) -> User | None:
     return db.scalar(select(User).where(User.email == normalize_email(email)))
 
 
-def create_user(db: Session, *, email: str, password: str, full_name: str, request=None) -> User:
+def provision_user(
+    db: Session,
+    *,
+    email: str,
+    full_name: str,
+    password_hash: str | None,
+    marketing_opt_in: bool = False,
+    request=None,
+    is_email_verified: bool = False,
+    consent_source: str = "registration",
+) -> User:
+    """Create the account row and everything every new account needs.
+
+    Shared by email registration and Google sign-up so trial, onboarding,
+    notifications and legal acceptance stay identical. The caller commits.
+    """
     email = normalize_email(email)
     if get_user_by_email(db, email):
         raise ConflictError("An account with this email already exists.", code="email_in_use")
 
     user = User(
         email=email,
-        password_hash=hash_password(password),
-        full_name=full_name.strip(),
+        password_hash=password_hash,
+        full_name=full_name.strip()[:120] or "LinkGuard member",
         role="user",
         is_active=True,
     )
+    if is_email_verified:
+        user.is_email_verified = True
+        user.email_verified_at = utcnow()
     db.add(user)
     db.flush()
 
@@ -72,6 +94,14 @@ def create_user(db: Session, *, email: str, password: str, full_name: str, reque
         )
     )
     db.add(Subscription(user_id=user.id, plan="free", status="free", trial_used=False))
+    db.flush()
+    # Consent to the Terms of Service and Privacy Policy is recorded with the
+    # server's published versions and a UTC timestamp. Marketing is separate.
+    record_acceptances(db, user.id, versions=legal_versions(), source=consent_source)
+    db.add(NotificationPreference(user_id=user.id, product_announcements=bool(marketing_opt_in)))
+    # Every new account gets the one-time full-access trial. The window length
+    # comes from the server (TRIAL_DURATION_DAYS), never from the client.
+    trial_window_started(db, user.id)
     db.add(LearningProgress(user_id=user.id))
     notify(
         db,
@@ -84,6 +114,21 @@ def create_user(db: Session, *, email: str, password: str, full_name: str, reque
         ),
         link="/dashboard",
         respect_preferences=False,
+    )
+    db.flush()
+    return user
+
+
+def create_user(
+    db: Session, *, email: str, password: str, full_name: str, request=None, marketing_opt_in: bool = False
+) -> User:
+    user = provision_user(
+        db,
+        email=email,
+        full_name=full_name,
+        password_hash=hash_password(password),
+        marketing_opt_in=marketing_opt_in,
+        request=request,
     )
     record_audit(db, action="auth.register", actor=user, entity_type="user", entity_id=user.id, request=request)
     db.commit()
@@ -127,7 +172,9 @@ def authenticate(db: Session, *, email: str, password: str, request=None) -> Use
     user = get_user_by_email(db, email)
     if not user or user.deleted_at:
         raise UnauthorizedError("Email or password is incorrect.", code="invalid_credentials")
-    if not verify_password(password, user.password_hash):
+    # Accounts created through Google have no local password, so the password
+    # route must never accept them.
+    if not user.password_hash or not verify_password(password, user.password_hash):
         raise UnauthorizedError("Email or password is incorrect.", code="invalid_credentials")
     if not user.is_active:
         raise ForbiddenError("This account has been disabled. Contact support.", code="account_disabled")
@@ -213,10 +260,13 @@ def verify_email(db: Session, *, token: str, request=None) -> User:
 def change_password(
     db: Session, user: User, *, current_password: str, new_password: str, request=None
 ) -> None:
-    if not verify_password(current_password, user.password_hash):
-        raise ValidationAppError("Your current password is incorrect.", code="invalid_password")
-    if verify_password(new_password, user.password_hash):
-        raise ValidationAppError("Choose a password you have not used before.", code="password_reused")
+    # A Google-created account has no password to confirm: this call sets the
+    # first one, which also enables the email-and-password sign-in route.
+    if user.password_hash:
+        if not verify_password(current_password, user.password_hash):
+            raise ValidationAppError("Your current password is incorrect.", code="invalid_password")
+        if verify_password(new_password, user.password_hash):
+            raise ValidationAppError("Choose a password you have not used before.", code="password_reused")
     user.password_hash = hash_password(new_password)
     user.token_version += 1
     record_audit(db, action="auth.password_changed", actor=user, entity_type="user", entity_id=user.id, request=request)
@@ -234,7 +284,7 @@ def change_password(
 
 
 def delete_account(db: Session, user: User, password: str, request=None) -> None:
-    if not verify_password(password, user.password_hash):
+    if user.password_hash and not verify_password(password, user.password_hash):
         raise ValidationAppError("Password is incorrect.", code="invalid_password")
     user_id = user.id
     email = user.email

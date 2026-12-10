@@ -44,7 +44,7 @@ export default function ScanResult({ result, savedScanId, onReset, compact = fal
           ) : (
             <ul className="mt-2 space-y-2">
               {findings.slice(0, compact ? 4 : 8).map((finding) => (
-                <li key={finding.id || finding.code} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
+                <li key={finding.id || finding.code} className="rounded-xl border border-line bg-tint-weak p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={SEVERITY_TONES[finding.severity] || 'neutral'}>{finding.severity}</Badge>
                     <p className="text-sm font-medium text-slate-800">{finding.title}</p>
@@ -79,7 +79,7 @@ export default function ScanResult({ result, savedScanId, onReset, compact = fal
           ) : null}
 
           {unavailable.length ? (
-            <p className="flex items-start gap-2 rounded-lg border border-white/[0.07] bg-white/[0.03] p-3 text-xs leading-5 text-slate-400">
+            <p className="flex items-start gap-2 rounded-lg border border-line bg-tint-weak p-3 text-xs leading-5 text-slate-400">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               Some optional checks were unavailable: {unavailable.join(', ')}. The result reflects only the checks
               that completed.
@@ -95,7 +95,7 @@ export default function ScanResult({ result, savedScanId, onReset, compact = fal
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-4">
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
         {savedScanId ? (
           <Button as={Link} to={`/app/history/${savedScanId}`} size="sm">
             View full report

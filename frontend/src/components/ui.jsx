@@ -13,14 +13,14 @@ import {
 
 const BUTTON_VARIANTS = {
   primary:
-    'bg-gradient-to-r from-signal-cyan via-[#38bdf8] to-signal-blue text-ink-950 font-semibold shadow-[0_10px_30px_-12px_rgba(34,211,238,0.65)] hover:brightness-110 hover:shadow-glow active:brightness-95 disabled:from-slate-500 disabled:to-slate-600 disabled:text-slate-300 disabled:shadow-none',
+    'bg-gradient-to-r from-signal-cyan via-[#38bdf8] to-signal-blue text-onaccent font-semibold shadow-[0_10px_30px_-12px_rgba(34,211,238,0.65)] hover:brightness-110 hover:shadow-glow active:brightness-95 disabled:bg-none disabled:bg-tint-strong disabled:text-slate-500 disabled:shadow-none',
   accent:
-    'bg-gradient-to-r from-emerald-300 to-signal-mint text-ink-950 font-semibold shadow-[0_10px_30px_-14px_rgba(52,245,197,0.7)] hover:brightness-110 hover:shadow-glow-mint active:brightness-95 disabled:from-slate-500 disabled:to-slate-600 disabled:text-slate-300 disabled:shadow-none',
+    'bg-gradient-to-r from-emerald-300 to-signal-mint text-onaccent font-semibold shadow-[0_10px_30px_-14px_rgba(52,245,197,0.7)] hover:brightness-110 hover:shadow-glow-mint active:brightness-95 disabled:bg-none disabled:bg-tint-strong disabled:text-slate-500 disabled:shadow-none',
   secondary:
-    'border border-edge bg-white/[0.04] text-slate-200 hover:border-accent-300 hover:bg-white/[0.08] hover:text-white active:bg-white/[0.06] disabled:text-slate-500',
-  ghost: 'text-slate-300 hover:bg-white/[0.06] hover:text-white active:bg-white/[0.09] disabled:text-slate-500',
+    'border border-edge bg-tint text-slate-200 hover:border-accent-300 hover:bg-tint-strong hover:text-strong active:bg-tint-strong disabled:text-slate-500',
+  ghost: 'text-slate-300 hover:bg-tint-strong hover:text-strong active:bg-tint-strong disabled:text-slate-500',
   danger:
-    'bg-red-500 text-white font-semibold shadow-[0_10px_26px_-14px_rgba(239,68,68,0.8)] hover:bg-red-400 active:bg-red-500 disabled:bg-slate-600 disabled:text-slate-300 disabled:shadow-none',
+    'bg-red-500 text-[#fff] font-semibold shadow-[0_10px_26px_-14px_rgba(239,68,68,0.8)] hover:bg-red-400 active:bg-red-500 disabled:bg-tint-strong disabled:text-slate-500 disabled:shadow-none',
   link: 'text-accent-300 hover:text-accent-200 underline decoration-accent-400/40 underline-offset-4 disabled:text-slate-500',
 }
 
@@ -66,7 +66,7 @@ export function IconButton({ label, className, children, ...props }) {
       aria-label={label}
       title={label}
       className={clsx(
-        'inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-all duration-200 hover:bg-white/[0.07] hover:text-accent-200',
+        'inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-all duration-200 hover:bg-tint-strong hover:text-accent-200',
         className,
       )}
       {...props}
@@ -77,7 +77,7 @@ export function IconButton({ label, className, children, ...props }) {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-edge bg-ink-950/60 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-400 shadow-inner-glow transition duration-200 focus:border-accent-300 focus:bg-ink-950/80 focus:outline-none focus:ring-2 focus:ring-accent-400/30 disabled:bg-white/[0.03] disabled:text-slate-500 [&>option]:bg-ink-900'
+  'w-full rounded-xl border border-edge bg-ink-950/60 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-400 shadow-inner-glow transition duration-200 focus:border-accent-300 focus:bg-ink-950/80 focus:outline-none focus:ring-2 focus:ring-accent-400/30 disabled:bg-tint-weak disabled:text-slate-500 [&>option]:bg-ink-900'
 
 export function Input({ className, invalid, ...props }) {
   return (
@@ -144,7 +144,7 @@ const BADGE_TONES = {
   warning: 'border-amber-400/25 bg-amber-400/10 text-amber-200',
   caution: 'border-orange-400/25 bg-orange-400/10 text-orange-200',
   info: 'border-sky-400/25 bg-sky-400/10 text-sky-200',
-  neutral: 'border-line bg-white/[0.05] text-slate-300',
+  neutral: 'border-line bg-tint text-slate-300',
   accent: 'border-accent-400/25 bg-accent-400/10 text-accent-200',
 }
 
@@ -204,7 +204,7 @@ export function LoadingBlock({ label = 'Loading…', rows = 3 }) {
         {Array.from({ length: rows }).map((_, index) => (
           <div
             key={index}
-            className="h-3 animate-pulse rounded-full bg-gradient-to-r from-white/[0.04] via-white/[0.09] to-white/[0.04]"
+            className="h-3 animate-pulse rounded-full bg-gradient-to-r from-tint-strong via-tint to-tint-weak"
             style={{ width: `${88 - index * 12}%`, animationDelay: `${index * 120}ms` }}
           />
         ))}
@@ -358,7 +358,7 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'default' }) {
 export function Tabs({ items, value, onChange, className }) {
   return (
     <div
-      className={clsx('flex gap-1 overflow-x-auto rounded-xl border border-white/[0.07] bg-white/[0.03] p-1 backdrop-blur', className)}
+      className={clsx('flex gap-1 overflow-x-auto rounded-xl border border-line bg-tint-weak p-1 backdrop-blur', className)}
       role="tablist"
     >
       {items.map((item) => (
@@ -372,7 +372,7 @@ export function Tabs({ items, value, onChange, className }) {
             'whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200',
             value === item.value
               ? 'bg-accent-400/15 text-accent-100 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.25)]'
-              : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-200',
+              : 'text-slate-400 hover:bg-tint hover:text-slate-200',
           )}
         >
           {item.label}
@@ -386,7 +386,7 @@ export function ProgressBar({ value, max = 100, tone = 'bg-gradient-to-r from-si
   const width = Math.min(Math.max((Number(value) / Number(max || 1)) * 100, 0), 100)
   return (
     <div
-      className={clsx('h-2 w-full overflow-hidden rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/[0.04]', className)}
+      className={clsx('h-2 w-full overflow-hidden rounded-full bg-tint-strong ring-1 ring-inset ring-line', className)}
       role="progressbar"
       aria-valuenow={Number(value) || 0}
       aria-valuemin={0}

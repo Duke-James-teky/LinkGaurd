@@ -15,9 +15,11 @@ from app.db.seed_articles_4 import ARTICLES_4
 from app.db.seed_education import EDUCATION_CATEGORIES, THREATS, TIPS
 from app.db.seed_quiz_1 import QUESTIONS_1, QUIZ_CATEGORIES
 from app.db.seed_quiz_2 import QUESTIONS_2
+from app.db.seed_videos import VIDEOS
 from app.models.education import (
     EducationArticle,
     EducationCategory,
+    LessonVideo,
     SecurityTip,
     ThreatUpdate,
 )
@@ -65,6 +67,39 @@ def seed_education(db: Session) -> None:
                 examples=item["examples"],
                 is_published=True,
                 published_at=utcnow(),
+            )
+        )
+
+    # Article rows are pending until flushed; the session may have autoflush
+    # disabled, so make them visible before linking videos to them.
+    db.flush()
+    seeded_at = utcnow()
+    for item in VIDEOS:
+        article = db.scalar(
+            select(EducationArticle).where(EducationArticle.slug == item["article_slug"])
+        )
+        if article is None:
+            continue
+        existing = db.scalar(
+            select(LessonVideo.id).where(
+                LessonVideo.article_id == article.id,
+                LessonVideo.youtube_id == item["youtube_id"],
+            )
+        )
+        if existing:
+            continue
+        db.add(
+            LessonVideo(
+                article_id=article.id,
+                youtube_id=item["youtube_id"],
+                title=item["title"],
+                channel=item["channel"],
+                topic=item["topic"],
+                duration_label=item.get("duration_label"),
+                description=item["description"],
+                order_index=0,
+                is_published=True,
+                verified_at=seeded_at,
             )
         )
 

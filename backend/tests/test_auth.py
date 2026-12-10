@@ -15,7 +15,9 @@ def test_register_login_and_session(client):
     assert body["user"]["email"] == email
     assert body["user"]["role"] == "user"
     assert body["onboarding"]["completed"] is False
-    assert body["subscription"]["plan"] == "free"
+    assert body["subscription"]["plan"] == "trial"
+    assert body["subscription"]["has_full_access"] is True
+    assert body["subscription"]["trial_days"] == 7
     assert body["csrf_token"]
     assert "lg_access" in client.cookies
 

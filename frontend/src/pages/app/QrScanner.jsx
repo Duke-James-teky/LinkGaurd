@@ -179,7 +179,7 @@ export default function QrScanner() {
             <form onSubmit={submitFile}>
               <label
                 htmlFor="qr-file"
-                className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-edge bg-white/[0.02] px-4 py-8 text-center transition-colors hover:border-accent-300 hover:bg-accent-400/[0.04]"
+                className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-edge bg-tint-weak px-4 py-8 text-center transition-colors hover:border-accent-300 hover:bg-accent-400/[0.04]"
               >
                 <Upload className="h-7 w-7 text-slate-400" aria-hidden="true" />
                 <span className="mt-2 text-sm font-medium text-slate-800">Choose a QR code image</span>
@@ -197,7 +197,7 @@ export default function QrScanner() {
                   <img
                     src={preview}
                     alt="Selected QR code preview"
-                    className="max-h-48 w-auto rounded-lg border border-edge bg-white/[0.045] p-2"
+                    className="max-h-48 w-auto rounded-lg border border-edge bg-tint p-2"
                   />
                   <p className="max-w-full truncate text-xs text-slate-500">{file?.name}</p>
                 </div>

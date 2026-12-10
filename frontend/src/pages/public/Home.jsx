@@ -90,7 +90,7 @@ const FAQS = [
   },
   {
     q: 'What does Premium cost?',
-    a: 'Premium is planned at ₦2,000 monthly, ₦10,000 for six months and ₦20,000 annually. Payment is by manual OPay transfer and is activated only after an administrator verifies it. Premium is not active until it is launched.',
+    a: 'Premium plans and prices are published inside the Premium page, but checkout is closed until launch. When it opens, payment will use Paystack hosted checkout and Premium will activate only after the server verifies the transaction. Every new account gets a full-access trial first.',
   },
   {
     q: 'How do I report a wrong result?',
@@ -158,7 +158,7 @@ export default function Home() {
             >
               Practical link safety, before you click
             </Badge>
-            <h1 className="mt-5 font-display text-[2rem] font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
+            <h1 className="mt-5 font-display text-[2rem] font-semibold leading-[1.1] tracking-tight text-strong sm:text-5xl lg:text-[3.35rem]">
               Check Before You Click.{' '}
               <span className="text-gradient-cyan">Stay Ahead of Online Threats.</span>
             </h1>
@@ -211,7 +211,7 @@ export default function Home() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-mint-400" aria-hidden="true" />
-                SSRF-protected scanning
+                Sandboxed scanning
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-mint-400" aria-hidden="true" />
@@ -234,7 +234,7 @@ export default function Home() {
             </div>
 
             <div className="glass-panel mt-4 p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+              <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal-300">
                   What you get
                 </p>
@@ -250,7 +250,7 @@ export default function Home() {
                       <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                     <span>
-                      <span className="block text-xs font-semibold text-white">{title}</span>
+                      <span className="block text-xs font-semibold text-strong">{title}</span>
                       <span className="mt-0.5 block text-[11px] leading-5 text-slate-400">{body}</span>
                     </span>
                   </li>
@@ -280,7 +280,7 @@ export default function Home() {
       <section className="container-page py-16 sm:py-24">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-signal-400">One workspace</p>
-          <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-strong sm:text-3xl">
             Everything you need to check a link and learn from it
           </h2>
           <p className="mt-3 text-sm leading-6 text-slate-400">
@@ -296,7 +296,7 @@ export default function Home() {
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-signal-500/20 bg-signal-500/10 text-signal-300">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-3 text-base font-semibold text-white">{feature.title}</h3>
+                <h3 className="mt-3 text-base font-semibold text-strong">{feature.title}</h3>
                 <p className="mt-1.5 text-sm leading-6 text-slate-400">{feature.body}</p>
               </Card>
             )
@@ -305,12 +305,12 @@ export default function Home() {
       </section>
 
       {/* How it works */}
-      <section className="border-y border-white/[0.06] bg-white/[0.015]">
+      <section className="border-y border-line bg-tint-weak">
         <div className="container-page py-16 sm:py-24">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-signal-400">How it works</p>
-              <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-strong sm:text-3xl">
                 From suspicious link to clear decision
               </h2>
             </div>
@@ -325,14 +325,14 @@ export default function Home() {
                 key={step.number}
                 className="group relative overflow-hidden rounded-2xl border border-edge bg-ink-900/50 p-5 backdrop-blur transition-colors hover:border-signal-300"
               >
-                <span className="pointer-events-none absolute -right-4 -top-6 font-display text-6xl font-bold text-white/[0.04]">
+                <span className="pointer-events-none absolute -right-4 -top-6 font-display text-6xl font-bold text-strong/[0.04]">
                   {step.number}
                 </span>
                 <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-signal-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-signal-cyan" aria-hidden="true" />
                   {step.number}
                 </span>
-                <h3 className="mt-3 text-base font-semibold text-white">{step.title}</h3>
+                <h3 className="mt-3 text-base font-semibold text-strong">{step.title}</h3>
                 <p className="mt-1.5 text-sm leading-6 text-slate-400">{step.body}</p>
               </li>
             ))}
@@ -354,7 +354,7 @@ export default function Home() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-signal-400">Learn Center</p>
-            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-strong sm:text-3xl">
               Build the habit, not just the check
             </h2>
           </div>
@@ -374,7 +374,7 @@ export default function Home() {
                 <Badge tone="accent">{article.category_name}</Badge>
                 <Badge tone="neutral">{article.difficulty}</Badge>
               </div>
-              <h3 className="mt-3 text-base font-semibold leading-6 text-white transition-colors group-hover:text-signal-200">
+              <h3 className="mt-3 text-base font-semibold leading-6 text-strong transition-colors group-hover:text-signal-200">
                 {article.title}
               </h3>
               <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-400">{article.summary}</p>
@@ -388,7 +388,7 @@ export default function Home() {
       </section>
 
       {/* Threat watch preview */}
-      <section className="relative overflow-hidden border-y border-white/[0.06]">
+      <section className="relative overflow-hidden border-y border-line">
         <div
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_420px_at_50%_-10%,rgba(59,130,246,0.14),transparent_65%)]"
           aria-hidden="true"
@@ -400,7 +400,7 @@ export default function Home() {
                 <Radar className="h-3.5 w-3.5" aria-hidden="true" />
                 Threat Watch
               </p>
-              <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-strong sm:text-3xl">
                 Reviewed advisories, with precautions
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
@@ -422,7 +422,7 @@ export default function Home() {
                   <Badge tone={SEVERITY_TONES[threat.severity] || 'neutral'}>{threat.severity}</Badge>
                   <span className="text-[11px] uppercase tracking-wide text-slate-500">{threat.category}</span>
                 </div>
-                <h3 className="mt-3 text-sm font-semibold leading-6 text-white">{threat.title}</h3>
+                <h3 className="mt-3 text-sm font-semibold leading-6 text-strong">{threat.title}</h3>
                 <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-400">{threat.summary}</p>
                 <p className="mt-3 text-[11px] text-slate-500">
                   {threat.source_name} · {formatDate(threat.published_at)}
@@ -444,15 +444,20 @@ export default function Home() {
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               Premium
             </p>
-            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-strong sm:text-3xl">
               Deeper inspection when you need it
             </h2>
             <p className="mt-3 text-sm leading-6 text-slate-400">
-              Premium adds deeper technical detail, AI-assisted explanations and longer history. Billing is by manual
-              OPay transfer, verified by an administrator — there is no automatic charge and no card stored.
+              Premium adds deeper technical detail, AI-assisted explanations and longer history. Checkout uses
+              Paystack, and the server verifies every payment before access changes. There is no automatic charge.
             </p>
             <ul className="mt-4 space-y-2 text-sm text-slate-300">
-              {['Monthly ₦2,000', 'Six months ₦10,000', 'Annual ₦20,000', 'Four-day trial once Premium launches'].map(
+              {[
+                'Full-access trial for every new account',
+                'AI explanations of scan results',
+                'Deeper technical inspection',
+                'No automatic renewal',
+              ].map(
                 (item) => (
                   <li key={item} className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-mint-400" aria-hidden="true" />
@@ -485,13 +490,13 @@ export default function Home() {
               <p className="relative text-xs font-semibold uppercase tracking-[0.18em] text-signal-300">
                 Straightforward billing
               </p>
-              <p className="relative mt-3 font-display text-lg font-semibold leading-7 text-white">
-                Pay by transfer, submit the reference, and wait for verification.
+              <p className="relative mt-3 font-display text-lg font-semibold leading-7 text-strong">
+                Pay on Paystack, and let the server confirm it.
               </p>
               <p className="relative mt-2 text-sm leading-6 text-slate-400">
                 {config.premium_enabled
-                  ? 'Premium is live. Choose a plan to see the current OPay account details inside checkout.'
-                  : 'Premium is not active yet. The plans above are the published prices; payment details appear only inside checkout once the feature is launched.'}
+                  ? 'Premium is live. Choose a plan to open secure Paystack checkout. LinkGuard never sees your card details.'
+                  : 'Premium is not active yet. Checkout stays closed until launch, so nothing can be charged.'}
               </p>
               <div className="relative mt-4 rounded-xl border border-edge bg-ink-950/50 p-4 text-xs leading-6 text-slate-300">
                 LinkGuard never approves a payment automatically, never asks for your card, and never requests your
@@ -503,15 +508,15 @@ export default function Home() {
       </section>
 
       {/* FAQ */}
-      <section className="border-t border-white/[0.06] bg-white/[0.015]">
+      <section className="border-t border-line bg-tint-weak">
         <div className="container-page max-w-3xl py-16 sm:py-24">
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-strong sm:text-3xl">
             Questions, answered
           </h2>
-          <div className="mt-6 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+          <div className="mt-6 divide-y divide-line border-y border-line">
             {FAQS.map((item) => (
               <details key={item.q} className="group py-4">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium text-slate-200 marker:content-none transition-colors hover:text-white">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 text-sm font-medium text-slate-200 marker:content-none transition-colors hover:text-strong">
                   {item.q}
                   <ChevronDown
                     className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
@@ -532,7 +537,7 @@ export default function Home() {
             <div className="pointer-events-none absolute inset-0 cyber-grid opacity-60" aria-hidden="true" />
             <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <h2 className="font-display text-2xl font-semibold text-white">Make checking a habit.</h2>
+                <h2 className="font-display text-2xl font-semibold text-strong">Make checking a habit.</h2>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
                   Create a free account to save scans, follow lessons and track your quiz progress. No payment details
                   required.

@@ -17,6 +17,8 @@ import {
   Tabs,
   Textarea,
 } from '../../components/ui'
+import GoogleAccountCard from '../../components/GoogleAccountCard'
+import LegalConsentCard from '../../components/LegalConsentCard'
 import { useAuth } from '../../context/AuthContext'
 import { useConfig } from '../../context/ConfigContext'
 import { useToast } from '../../context/ToastContext'
@@ -270,6 +272,7 @@ export default function Profile() {
           onSubmit={(payload) => changePassword.mutate(payload)}
           loading={changePassword.isPending}
           lastLogin={profile?.last_login_at || user?.last_login_at}
+          hasPassword={Boolean(user?.has_password)}
         />
       ) : null}
 
@@ -289,9 +292,13 @@ export default function Profile() {
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button as="a" href="/app/history" variant="secondary" size="sm">Manage scan history</Button>
-              <Button as="a" href="/app/profile/support" variant="secondary" size="sm">Contact support</Button>
+                            <Button as="a" href="/app/profile/support" variant="secondary" size="sm">
+                Contact support
+              </Button>
             </div>
           </Card>
+
+          <LegalConsentCard />
 
           <Card className="border-danger">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-red-700">
@@ -313,13 +320,14 @@ export default function Profile() {
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
         loading={deleteAccount.isPending}
+        hasPassword={Boolean(user?.has_password)}
         onSubmit={(payload) => deleteAccount.mutate(payload)}
       />
     </div>
   )
 }
 
-function SecurityTab({ onSubmit, loading, lastLogin }) {
+function SecurityTab({ onSubmit, loading, lastLogin, hasPassword }) {
   const { config } = useConfig()
   const minLength = config?.password_min_length || 10
   const [form, setForm] = useState({ current_password: '', new_password: '', confirm: '' })
@@ -341,23 +349,31 @@ function SecurityTab({ onSubmit, loading, lastLogin }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      <GoogleAccountCard />
+
       <Card>
-        <h2 className="text-sm font-semibold text-slate-800">Change password</h2>
+        <h2 className="text-sm font-semibold text-slate-800">
+          {hasPassword ? 'Change password' : 'Set a password'}
+        </h2>
         <p className="mt-1 text-xs text-slate-500">
-          Changing your password signs you out of all sessions.
+          {hasPassword
+            ? 'Changing your password signs you out of all sessions.'
+            : 'Your account uses Google sign-in. Set a password so you can also sign in with your email.'}
         </p>
         <form onSubmit={submit} className="mt-3">
           {error ? <Alert tone="danger" className="mb-3">{error}</Alert> : null}
-          <Field label="Current password" htmlFor="current-password">
-            <Input
-              id="current-password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={form.current_password}
-              onChange={(event) => setForm((c) => ({ ...c, current_password: event.target.value }))}
-            />
-          </Field>
+          {hasPassword ? (
+            <Field label="Current password" htmlFor="current-password">
+              <Input
+                id="current-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={form.current_password}
+                onChange={(event) => setForm((c) => ({ ...c, current_password: event.target.value }))}
+              />
+            </Field>
+          ) : null}
           <Field
             label="New password"
             htmlFor="new-password"
@@ -382,7 +398,7 @@ function SecurityTab({ onSubmit, loading, lastLogin }) {
               onChange={(event) => setForm((c) => ({ ...c, confirm: event.target.value }))}
             />
           </Field>
-          <Button type="submit" loading={loading}>Update password</Button>
+          <Button type="submit" loading={loading}>{hasPassword ? 'Update password' : 'Set password'}</Button>
         </form>
       </Card>
 
@@ -430,7 +446,7 @@ function NotificationPreferencesTab() {
       <p className="mt-1 text-xs text-slate-500">
         Security alerts about your account should stay enabled. Other categories are optional.
       </p>
-      <ul className="mt-4 divide-y divide-white/[0.07]">
+      <ul className="mt-4 divide-y divide-line">
         {PREFERENCE_FIELDS.map((field) => (
           <li key={field.key} className="flex items-start justify-between gap-4 py-3">
             <div>
@@ -444,7 +460,7 @@ function NotificationPreferencesTab() {
                 checked={Boolean(values[field.key])}
                 onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.checked }))}
               />
-              <span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-accent-500 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-600" />
+              <span className="h-6 w-11 rounded-full bg-tint-strong ring-1 ring-inset ring-line transition peer-checked:bg-accent-500 peer-checked:ring-accent-500 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-600" />
               <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition peer-checked:translate-x-5" />
               <span className="sr-only">{field.label}</span>
             </label>
@@ -458,7 +474,7 @@ function NotificationPreferencesTab() {
   )
 }
 
-function DeleteAccountModal({ open, onClose, loading, onSubmit }) {
+function DeleteAccountModal({ open, onClose, loading, hasPassword, onSubmit }) {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
 
@@ -481,7 +497,7 @@ function DeleteAccountModal({ open, onClose, loading, onSubmit }) {
           <Button
             variant="danger"
             loading={loading}
-            disabled={!password || confirm.trim().toUpperCase() !== 'DELETE'}
+            disabled={(hasPassword && !password) || confirm.trim().toUpperCase() !== 'DELETE'}
             onClick={() => onSubmit({ password, confirm })}
           >
             Delete account
@@ -492,15 +508,17 @@ function DeleteAccountModal({ open, onClose, loading, onSubmit }) {
       <Alert tone="danger" className="mb-4" title="This cannot be undone">
         Your profile, saved scans, quiz attempts and learning progress will be deleted.
       </Alert>
-      <Field label="Current password" htmlFor="delete-password">
-        <Input
-          id="delete-password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </Field>
+      {hasPassword ? (
+        <Field label="Current password" htmlFor="delete-password">
+          <Input
+            id="delete-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </Field>
+      ) : null}
       <Field label='Type "DELETE" to confirm' htmlFor="delete-confirm">
         <Input
           id="delete-confirm"

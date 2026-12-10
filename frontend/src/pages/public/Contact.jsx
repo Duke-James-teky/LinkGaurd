@@ -12,7 +12,7 @@ export default function Contact() {
 
   return (
     <div>
-      <section className="border-b border-line bg-white/[0.045]">
+      <section className="border-b border-line bg-tint">
         <div className="container-page py-12 sm:py-16">
           <p className="text-xs font-semibold uppercase tracking-widest text-accent-700">Contact & support</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-800 sm:text-4xl">
@@ -52,7 +52,7 @@ export default function Contact() {
                   </Button>
                 ) : (
                   <p className="mt-3 text-sm text-slate-500">
-                    The support number has not been configured on this deployment.
+                    The support number is unavailable right now. Please try again later.
                   </p>
                 )}
                 {config.whatsapp_number ? (

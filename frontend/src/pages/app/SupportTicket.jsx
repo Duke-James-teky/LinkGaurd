@@ -124,7 +124,7 @@ export default function SupportTicket() {
               <li
                 key={item.id}
                 className={`rounded-xl border p-4 ${
-                  item.is_staff ? 'border-accent-200 bg-accent-50/50' : 'border-line bg-white/[0.045]'
+                  item.is_staff ? 'border-accent-200 bg-accent-50/50' : 'border-line bg-tint'
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-2">
@@ -174,7 +174,7 @@ export default function SupportTicket() {
                 <Send className="h-4 w-4" aria-hidden="true" />
                 Send reply
               </Button>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-edge bg-white/[0.045] px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white/[0.04]">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-edge bg-tint px-3 py-2 text-sm font-medium text-slate-700 hover:bg-tint">
                 <Paperclip className="h-4 w-4" aria-hidden="true" />
                 {file ? 'Choose another file' : 'Attach a file'}
                 <input

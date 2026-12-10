@@ -24,6 +24,7 @@ def profile_payload(user: User) -> dict:
         "is_email_verified": user.is_email_verified,
         "created_at": user.created_at,
         "last_login_at": user.last_login_at,
+        "has_password": bool(user.password_hash),
         "profile": {
             "country": profile.country if profile else None,
             "headline": profile.headline if profile else None,

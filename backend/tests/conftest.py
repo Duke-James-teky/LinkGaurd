@@ -23,6 +23,21 @@ os.environ.update(
         "REDIS_URL": "",
         "CORS_ORIGINS": "http://localhost:5173",
         "FRONTEND_URL": "http://localhost:5173",
+        # Tests must never reach a real third-party service. The developer .env
+        # may hold live keys; blank them here so a test can never send email,
+        # SMS, media or AI requests, or spend a free-tier quota.
+        "BREVO_API_KEY": "",
+        "BREVO_SENDER_EMAIL": "",
+        "CLOUDINARY_CLOUD_NAME": "",
+        "CLOUDINARY_API_KEY": "",
+        "CLOUDINARY_API_SECRET": "",
+        "GEMINI_API_KEY": "",
+        "OPENAI_API_KEY": "",
+        "SENTRY_DSN": "",
+        "AI_PROVIDER": "none",
+        # A fake audience: signature verification is mocked in the tests, so no
+        # real Google request is ever made.
+        "GOOGLE_CLIENT_ID": "test-client-id.apps.googleusercontent.com",
     }
 )
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="bg-[#04070f]">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,22 +8,20 @@
       name="description"
       content="LinkGuard helps you scan suspicious links and QR codes, understand online threats, and build safer security habits."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>LinkGuard — Check Before You Click</title>
     <style>
+      /* System fonts: the same familiar shapes as the operating system, with
+         no external font download and no layout shift. */
       html,
       body {
         background-color: #04070f;
+        color-scheme: dark;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
     </style>
   </head>
-  <body class="bg-ink-950">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

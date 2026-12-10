@@ -333,7 +333,7 @@ export default function AdminQuestions() {
       {analytics?.most_missed?.length ? (
         <Card>
           <h2 className="text-sm font-semibold text-slate-800">Most missed questions</h2>
-          <ul className="mt-2 divide-y divide-white/[0.07] text-sm">
+          <ul className="mt-2 divide-y divide-line text-sm">
             {analytics.most_missed.map((item) => (
               <li key={item.question_id} className="flex items-center justify-between gap-4 py-2">
                 <span className="line-clamp-2 text-slate-700">{item.text}</span>
