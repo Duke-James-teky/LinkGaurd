@@ -39,6 +39,7 @@ def public_config() -> dict:
         "premium_enabled": settings.premium_enabled,
         "trial_days": settings.trial_length_days,
         "ai_assistant_enabled": settings.ai_assistant_enabled,
+        "screenshot_available": settings.screenshots_configured,
         "whatsapp_number": settings.whatsapp_support_number,
         "whatsapp_link": settings.whatsapp_link,
         "support_message_template": SUPPORT_TEMPLATE,
