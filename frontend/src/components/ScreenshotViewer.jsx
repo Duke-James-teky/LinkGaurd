@@ -123,6 +123,7 @@ export default function ScreenshotViewer({ scan, available = false }) {
             <Button variant="secondary" onClick={discard}>
               <X className="h-4 w-4" aria-hidden="true" />
               Close and delete
+            </Button>
             <Button variant="ghost" onClick={discard}>
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               Delete now
