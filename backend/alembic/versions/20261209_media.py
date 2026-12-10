@@ -27,8 +27,21 @@ def upgrade() -> None:
         "feedback_attachments",
         sa.Column("storage_format", sa.String(length=20), nullable=True),
     )
-    op.alter_column("feedback_attachments", "storage_provider", server_default=None)
-    op.alter_column("feedback_attachments", "storage_resource_type", server_default=None)
+    # SQLite needs Alembic's batch table rebuild to remove defaults;
+    # PostgreSQL receives the equivalent ALTER COLUMN operations.
+    with op.batch_alter_table("feedback_attachments") as batch_op:
+        batch_op.alter_column(
+            "storage_provider",
+            existing_type=sa.String(length=20),
+            existing_nullable=False,
+            server_default=None,
+        )
+        batch_op.alter_column(
+            "storage_resource_type",
+            existing_type=sa.String(length=20),
+            existing_nullable=False,
+            server_default=None,
+        )
 
 
 def downgrade() -> None:
