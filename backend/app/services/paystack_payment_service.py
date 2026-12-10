@@ -119,7 +119,11 @@ def initialize_checkout(
     )
     db.commit()
     db.refresh(payment)
-    return _payload(payment)
+    result = _payload(payment)
+    # The checkout endpoint needs this provider-issued value to complete its
+    # response. PaymentOut filters it from ordinary payment history responses.
+    result["access_code"] = payment.access_code
+    return result
 
 
 def _find_payment(db: Session, reference: str, *, user_id: str | None = None) -> Payment:
