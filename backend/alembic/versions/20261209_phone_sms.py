@@ -21,7 +21,15 @@ def upgrade() -> None:
         "profiles",
         sa.Column("sms_security_alerts", sa.Boolean(), nullable=False, server_default=sa.false()),
     )
-    op.alter_column("profiles", "sms_security_alerts", server_default=None)
+    # Use a batch rebuild so the migration works on SQLite in local
+    # development and on PostgreSQL in hosted environments.
+    with op.batch_alter_table("profiles") as batch_op:
+        batch_op.alter_column(
+            "sms_security_alerts",
+            existing_type=sa.Boolean(),
+            existing_nullable=False,
+            server_default=None,
+        )
 
     op.create_table(
         "phone_verification_tokens",
