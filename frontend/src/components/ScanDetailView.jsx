@@ -20,6 +20,7 @@ import { api } from '../lib/api'
 import { downloadScanReport } from '../lib/download'
 import { formatDateTime, RISK_TONES, SEVERITY_TONES, riskTone, truncate } from '../lib/format'
 import { useToast } from '../context/ToastContext'
+import { useConfig } from '../context/ConfigContext'
 
 function TechnicalValue({ value }) {
   if (value === null || value === undefined || value === '') return <span className="text-slate-400">—</span>
@@ -31,6 +32,7 @@ function TechnicalValue({ value }) {
 
 function FeedbackModal({ open, onClose, scan }) {
   const toast = useToast()
+  const { config } = useConfig()
   const [category, setCategory] = useState('false_positive')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -199,7 +201,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
             </p>
           </div>
           <div className="shrink-0">
-            <ScreenshotViewer scan={scan} />
+            <ScreenshotViewer scan={scan} available={config.screenshot_available} />
           </div>
         </div>
       </Card>
