@@ -13,7 +13,7 @@ permissions:
 jobs:
   refresh-and-verify:
     name: Resolve, audit and verify frontend dependencies
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: frontend
