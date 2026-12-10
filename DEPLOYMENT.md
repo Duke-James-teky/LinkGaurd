@@ -129,7 +129,7 @@ Production settings require live key prefixes and the `whsec_` secret before Pre
 - Rate limits: `RATE_LIMIT_ENABLED`, `LOGIN_RATE_LIMIT`, `LOGIN_RATE_WINDOW_SECONDS`, `REGISTER_RATE_LIMIT`, `REGISTER_RATE_WINDOW_SECONDS`, `SCAN_RATE_LIMIT`, `SCAN_RATE_WINDOW_SECONDS`, `ANONYMOUS_SCAN_RATE_LIMIT`, `AI_RATE_LIMIT`, `AI_RATE_WINDOW_SECONDS`.
 - Scanning: `SCAN_TIMEOUT_SECONDS`, `SCAN_MAX_RESPONSE_BYTES`, `SCAN_MAX_REDIRECTS`, `SCAN_USER_AGENT`, `SCAN_ALLOWED_PORTS`, `SCAN_CACHE_TTL_SECONDS`, `DOMAIN_CACHE_TTL_SECONDS`, `RDAP_TIMEOUT_SECONDS`, `RDAP_BASE_URL`.
 - Optional cache/worker: `REDIS_URL`. The API can fall back to in-process caching, but the Celery worker/beat tasks need a working Redis-compatible broker/result backend and must be configured as separate native worker processes.
-- Observability: `SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE`, `METRICS_ENABLED`.
+- Observability: `SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE`, `METRICS_ENABLED`. Metrics are disabled by default; `/metrics` is unauthenticated, so only enable it when access is restricted by the hosting network or an authenticated edge proxy.
 
 ## 3. Frontend environment variables
 
