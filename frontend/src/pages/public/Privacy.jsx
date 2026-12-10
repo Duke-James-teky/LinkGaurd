@@ -37,9 +37,9 @@ const SECTIONS = [
   },
   {
     id: 'ai',
-    title: 'The AI assistant and Google Gemini',
+    title: 'The AI assistant and external providers',
     body: [
-      'The LinkGuard Assistant's external AI provider is currently disabled while provider eligibility and privacy requirements are reviewed. Assistant messages and images are not sent to Gemini or another external AI model while this gate is off.',
+      'The external AI provider for LinkGuard Assistant is currently disabled while provider eligibility and privacy requirements are reviewed. Assistant messages and images are not sent to Gemini or another external AI model while this gate is off.',
       'If an eligible provider is approved and enabled later, LinkGuard will update this policy before activation to identify the provider, explain the data sent and describe the applicable provider terms.',
       'The assistant cannot change your account, a scan verdict or a score. A scan verdict always comes from the LinkGuard scanning engine.',
     ],
