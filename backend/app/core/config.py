@@ -305,6 +305,10 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _guard_production_defaults(self) -> Settings:
         if self.environment == "production":
+            if self.seed_on_startup:
+                raise ValueError(
+                    "SEED_ON_STARTUP must be false in production. Apply migrations and run any required seed command explicitly."
+                )
             if len(self.secret_key) < 32 or "insecure" in self.secret_key or "change-me" in self.secret_key:
                 raise ValueError("SECRET_KEY must be a unique value of at least 32 characters in production.")
             if not self.cookie_secure:
