@@ -1,7 +1,7 @@
 """Password recovery token lifecycle tests."""
 
-from datetime import timedelta
 import secrets
+from datetime import timedelta
 
 from sqlalchemy import select
 
