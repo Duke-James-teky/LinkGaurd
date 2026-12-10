@@ -192,12 +192,29 @@ async def request_password_reset(db: Session, email: str, request=None) -> str |
     user = get_user_by_email(db, email)
     if not user or user.deleted_at or not user.is_active:
         return None
+
+    # Serialize reset issuance per account and invalidate every older link.
+    user = db.scalar(select(User).where(User.id == user.id).with_for_update())
+    if not user or user.deleted_at or not user.is_active:
+        return None
+    now = utcnow()
+    previous_tokens = list(
+        db.scalars(
+            select(PasswordResetToken).where(
+                PasswordResetToken.user_id == user.id,
+                PasswordResetToken.used_at.is_(None),
+            )
+        )
+    )
+    for previous in previous_tokens:
+        previous.used_at = now
+
     raw, hashed = generate_url_token()
     db.add(
         PasswordResetToken(
             user_id=user.id,
             token_hash=hashed,
-            expires_at=utcnow() + timedelta(minutes=60),
+            expires_at=now + timedelta(minutes=60),
         )
     )
     db.commit()
@@ -218,13 +235,32 @@ def reset_password(db: Session, *, token: str, password: str, request=None) -> U
     )
     if not record or not record.is_valid():
         raise ValidationAppError("This reset link is invalid or has expired.", code="token_invalid")
-    user = db.get(User, record.user_id)
+
+    # A row lock on the account makes concurrent reset attempts serialize.
+    # Re-read the token after acquiring it, so a competing successful reset
+    # cannot leave a second previously fetched token usable.
+    user = db.scalar(select(User).where(User.id == record.user_id).with_for_update())
     if not user or user.deleted_at:
         raise ValidationAppError("This reset link is invalid or has expired.", code="token_invalid")
+    record = db.scalar(
+        select(PasswordResetToken).where(PasswordResetToken.id == record.id)
+    )
+    if not record or not record.is_valid():
+        raise ValidationAppError("This reset link is invalid or has expired.", code="token_invalid")
 
+    now = utcnow()
     user.password_hash = hash_password(password)
     user.token_version += 1
-    record.used_at = utcnow()
+    active_tokens = list(
+        db.scalars(
+            select(PasswordResetToken).where(
+                PasswordResetToken.user_id == user.id,
+                PasswordResetToken.used_at.is_(None),
+            )
+        )
+    )
+    for active_token in active_tokens:
+        active_token.used_at = now
     record_audit(db, action="auth.password_reset", actor=user, entity_type="user", entity_id=user.id, request=request)
     notify(
         db,
