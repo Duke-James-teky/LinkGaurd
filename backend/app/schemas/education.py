@@ -29,6 +29,21 @@ class ArticleSummaryOut(BaseModel):
     category_slug: str
     category_name: str
     is_read: bool = False
+    has_video: bool = False
+
+
+class LessonVideoOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    title: str
+    channel: str
+    youtube_id: str
+    description: str = ""
+    topic: str = ""
+    duration_label: str | None = None
+    watch_url: str
+    embed_url: str
 
 
 class ArticleDetailOut(ArticleSummaryOut):
@@ -39,6 +54,32 @@ class ArticleDetailOut(ArticleSummaryOut):
     examples: list = Field(default_factory=list)
     published_at: datetime | None = None
     related: list[ArticleSummaryOut] = Field(default_factory=list)
+    videos: list[LessonVideoOut] = Field(default_factory=list)
+
+
+class PathLessonOut(BaseModel):
+    slug: str
+    title: str
+    summary: str
+    difficulty: str
+    reading_minutes: int
+    category_name: str
+    is_read: bool = False
+    has_video: bool = False
+
+
+class LearningPathOut(BaseModel):
+    slug: str
+    title: str
+    description: str
+    level: str
+    icon: str
+    objectives: list[str] = Field(default_factory=list)
+    lesson_count: int
+    completed_count: int
+    percent: int
+    next_lesson: PathLessonOut | None = None
+    lessons: list[PathLessonOut] = Field(default_factory=list)
 
 
 class ArticleUpsertRequest(BaseModel):

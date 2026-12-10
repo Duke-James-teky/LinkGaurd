@@ -110,7 +110,7 @@ export const RISK_TONES = {
   unknown: {
     label: 'Not enough information',
     text: 'text-slate-600',
-    bg: 'bg-white/[0.06]',
+    bg: 'bg-tint-strong',
     border: 'border-line',
     solid: '#94a3b8',
     badge: 'neutral',

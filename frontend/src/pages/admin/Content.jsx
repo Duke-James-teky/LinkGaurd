@@ -335,7 +335,7 @@ function CategoriesTab() {
           Existing categories
         </h2>
         {isLoading ? <LoadingBlock label="Loading categories…" rows={3} /> : null}
-        <ul className="mt-2 divide-y divide-white/[0.07] text-sm">
+        <ul className="mt-2 divide-y divide-line text-sm">
           {(data || []).map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 py-2">
               <div>

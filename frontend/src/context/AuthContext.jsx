@@ -35,8 +35,17 @@ export function AuthProvider({ children }) {
       setSession(null)
       queryClient.clear()
     }
+    const handleSessionRefreshed = (event) => {
+      if (event.detail && typeof event.detail === 'object') {
+        setSession(event.detail)
+      }
+    }
     window.addEventListener('linkguard:auth-expired', handleExpired)
-    return () => window.removeEventListener('linkguard:auth-expired', handleExpired)
+    window.addEventListener('linkguard:session-refreshed', handleSessionRefreshed)
+    return () => {
+      window.removeEventListener('linkguard:auth-expired', handleExpired)
+      window.removeEventListener('linkguard:session-refreshed', handleSessionRefreshed)
+    }
   }, [queryClient])
 
   const login = useCallback(
@@ -52,6 +61,17 @@ export function AuthProvider({ children }) {
   const register = useCallback(
     async (payload) => {
       const data = await api.post('/auth/register', payload)
+      queryClient.clear()
+      setSession(data)
+      return data
+    },
+    [queryClient],
+  )
+
+  // Google sign-in ends in the same LinkGuard session as email sign-in.
+  const loginWithGoogle = useCallback(
+    async (credential, options = {}) => {
+      const data = await api.post('/auth/google', { credential, ...options })
       queryClient.clear()
       setSession(data)
       return data
@@ -81,13 +101,14 @@ export function AuthProvider({ children }) {
       loading,
       isAdmin: session?.user?.role === 'admin',
       login,
+      loginWithGoogle,
       register,
       logout,
       reload,
       setSession,
       updateOnboarding,
     }),
-    [session, loading, login, register, logout, reload, updateOnboarding],
+    [session, loading, login, loginWithGoogle, register, logout, reload, updateOnboarding],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

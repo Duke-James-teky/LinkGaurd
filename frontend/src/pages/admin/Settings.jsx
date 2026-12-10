@@ -96,29 +96,29 @@ export default function AdminSettings() {
       <Card>
         <h2 className="text-sm font-semibold text-slate-800">Deployment information</h2>
         <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-          <div className="flex justify-between gap-3 border-b border-white/[0.07] pb-1.5">
+          <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Environment</dt>
             <dd><Badge tone={config.environment === 'production' ? 'success' : 'warning'}>{config.environment}</Badge></dd>
           </div>
-          <div className="flex justify-between gap-3 border-b border-white/[0.07] pb-1.5">
+          <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Version</dt>
             <dd className="font-mono text-xs text-slate-800">{config.version || 'unknown'}</dd>
           </div>
-          <div className="flex justify-between gap-3 border-b border-white/[0.07] pb-1.5">
+          <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Premium</dt>
             <dd><Badge tone={config.premium_enabled ? 'success' : 'neutral'}>{config.premium_enabled ? 'Enabled' : 'Disabled'}</Badge></dd>
           </div>
-          <div className="flex justify-between gap-3 border-b border-white/[0.07] pb-1.5">
+          <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Threat feeds</dt>
             <dd className="text-right text-xs text-slate-800">
               {config.threat_intel_providers?.length ? config.threat_intel_providers.join(', ') : 'None configured'}
             </dd>
           </div>
-          <div className="flex justify-between gap-3 border-b border-white/[0.07] pb-1.5">
+          <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">AI generation</dt>
             <dd><Badge tone={config.ai_enabled ? 'success' : 'neutral'}>{config.ai_enabled ? 'Available' : 'Not configured'}</Badge></dd>
           </div>
-          <div className="flex justify-between gap-3 border-b border-white/[0.07] pb-1.5">
+          <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Trial length</dt>
             <dd className="text-slate-800">{config.trial_days} days</dd>
           </div>

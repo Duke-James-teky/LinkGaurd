@@ -94,7 +94,7 @@ function ArticleDetail({ slug }) {
         </Card>
       ) : null}
 
-      <div className="mt-6 rounded-2xl bg-navy-800 p-5 text-white sm:p-6">
+      <div className="mt-6 rounded-2xl bg-navy-800 p-5 text-strong sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold">Track your learning progress</h2>
@@ -116,7 +116,7 @@ function ArticleDetail({ slug }) {
               <Link
                 key={item.id}
                 to={`/education/${item.slug}`}
-                className="rounded-xl border border-edge bg-white/[0.045] p-4 hover:border-accent-300"
+                className="rounded-xl border border-edge bg-tint p-4 hover:border-accent-300"
               >
                 <p className="text-xs text-slate-500">{item.category_name}</p>
                 <p className="mt-1 text-sm font-medium text-slate-800">{item.title}</p>
@@ -174,7 +174,7 @@ function EducationList() {
 
   return (
     <div>
-      <section className="border-b border-line bg-white/[0.045]">
+      <section className="border-b border-line bg-tint">
         <div className="container-page py-12 sm:py-16">
           <p className="text-xs font-semibold uppercase tracking-widest text-accent-700">Learn Center</p>
           <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-slate-800 sm:text-4xl">
@@ -203,7 +203,7 @@ function EducationList() {
             type="button"
             onClick={() => { setCategory(''); setPage(1) }}
             className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
-              !category ? 'border-signal-400 bg-signal-500/15 text-signal-100' : 'border-line bg-white/[0.04] text-slate-300 hover:border-accent-300 hover:bg-white/[0.08]'
+              !category ? 'border-signal-400 bg-signal-500/15 text-signal-100' : 'border-line bg-tint text-slate-300 hover:border-accent-300 hover:bg-tint-strong'
             }`}
           >
             All topics
@@ -216,7 +216,7 @@ function EducationList() {
               className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
                 category === item.slug
                   ? 'border-signal-400 bg-signal-500/15 text-signal-100'
-                  : 'border-line bg-white/[0.04] text-slate-300 hover:border-accent-300 hover:bg-white/[0.08]'
+                  : 'border-line bg-tint text-slate-300 hover:border-accent-300 hover:bg-tint-strong'
               }`}
             >
               {item.name}
@@ -270,7 +270,7 @@ function EducationList() {
               <Link
                 key={article.id}
                 to={`/education/${article.slug}`}
-                className="group flex flex-col rounded-2xl border border-edge bg-white/[0.045] p-5 shadow-card hover:border-accent-300 hover:shadow-panel"
+                className="group flex flex-col rounded-2xl border border-edge bg-tint p-5 shadow-card hover:border-accent-300 hover:shadow-panel"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="accent">{article.category_name}</Badge>

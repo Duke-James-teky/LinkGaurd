@@ -42,8 +42,8 @@ function AdminSidebar() {
   }
 
   return (
-    <div className="flex h-full flex-col border-r border-white/[0.07] bg-ink-950/70 backdrop-blur-xl">
-      <div className="flex h-16 items-center border-b border-white/[0.07] px-4">
+    <div className="flex h-full flex-col border-r border-line bg-ink-950/70 backdrop-blur-xl">
+      <div className="flex h-16 items-center border-b border-line px-4">
         <Logo to="/admin" />
       </div>
       <p className="px-4 pt-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-mint-400">
@@ -61,8 +61,8 @@ function AdminSidebar() {
                   className={({ isActive }) =>
                     `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                       isActive
-                        ? 'nav-active text-white'
-                        : 'text-slate-400 hover:bg-white/[0.04] hover:text-white'
+                        ? 'nav-active text-strong'
+                        : 'text-slate-400 hover:bg-tint hover:text-strong'
                     }`
                   }
                 >
@@ -84,19 +84,19 @@ function AdminSidebar() {
         </ul>
         <Link
           to="/app/dashboard"
-          className="mt-4 flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-signal-300 transition-colors hover:bg-white/[0.05] hover:text-signal-200"
+          className="mt-4 flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-signal-300 transition-colors hover:bg-tint hover:text-signal-200"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to workspace
         </Link>
       </nav>
-      <div className="border-t border-white/[0.07] p-3">
+      <div className="border-t border-line p-3">
         <div className="flex items-center gap-2 px-2 py-2 text-sm">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-mint-500/30 to-signal-500/20 text-xs font-semibold text-white ring-1 ring-white/10">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-mint-500/30 to-signal-500/20 text-xs font-semibold text-strong ring-1 ring-line">
             {initials(user?.full_name)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium text-white">{user?.full_name}</p>
+            <p className="truncate font-medium text-strong">{user?.full_name}</p>
             <p className="truncate text-xs text-slate-500">{user?.email}</p>
           </div>
         </div>
@@ -144,18 +144,18 @@ export default function AdminLayout() {
       ) : null}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-ink-950/70 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b border-line bg-ink-950/70 backdrop-blur-xl">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
               type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong lg:hidden"
               aria-label="Open admin navigation"
               onClick={() => setOpen(true)}
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <div className="flex-1">
-              <p className="font-display text-sm font-semibold text-white">LinkGuard administration</p>
+              <p className="font-display text-sm font-semibold text-strong">LinkGuard administration</p>
               <p className="hidden text-xs text-slate-500 sm:block">
                 Privileged area — actions are recorded in the audit log.
               </p>

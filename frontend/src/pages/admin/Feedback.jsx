@@ -124,7 +124,7 @@ export default function AdminFeedback() {
               <li key={item.id}>
                 <Link
                   to={`/admin/feedback/${item.id}`}
-                  className={`block rounded-xl border bg-white/[0.045] p-3.5 transition ${
+                  className={`block rounded-xl border bg-tint p-3.5 transition ${
                     item.id === ticketId ? 'border-accent-400 ring-1 ring-accent-200' : 'border-edge hover:border-accent-300'
                   }`}
                 >

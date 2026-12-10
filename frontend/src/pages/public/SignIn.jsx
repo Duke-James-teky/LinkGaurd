@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { Alert, Button, Field, Input } from '../../components/ui'
+import GoogleAuthButton from '../../components/GoogleAuthButton'
 import { LogoMark } from '../../components/Logo'
 import ShieldOrb from '../../components/ShieldOrb'
 import { useAuth } from '../../context/AuthContext'
 
 export default function SignIn() {
-  const { login, session, loading } = useAuth()
+  const { login, loginWithGoogle, session, loading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
@@ -16,8 +17,29 @@ export default function SignIn() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [googleSubmitting, setGoogleSubmitting] = useState(false)
 
   const next = params.get('next') || '/app/dashboard'
+
+  const handleGoogle = useCallback(
+    async (credential) => {
+      setError('')
+      setGoogleSubmitting(true)
+      try {
+        await loginWithGoogle(credential)
+        navigate(next, { replace: true })
+      } catch (err) {
+        setError(
+          err.status === 0
+            ? 'Google sign-in could not reach LinkGuard. Check your connection and try again.'
+            : err.message || 'Google sign-in failed. Please try again.',
+        )
+      } finally {
+        setGoogleSubmitting(false)
+      }
+    },
+    [loginWithGoogle, navigate, next],
+  )
 
   if (!loading && session) return <Navigate to={next} replace />
 
@@ -45,7 +67,7 @@ export default function SignIn() {
         <div className="relative hidden lg:block">
           <ShieldOrb compact />
           <div className="mt-2 text-center">
-            <p className="font-display text-lg font-semibold text-white">One workspace for link safety.</p>
+            <p className="font-display text-lg font-semibold text-strong">One workspace for link safety.</p>
             <ul className="mt-4 space-y-2 text-left text-sm text-slate-400">
               {[
                 'Saved scan history with PDF reports',
@@ -64,7 +86,7 @@ export default function SignIn() {
         <div className="w-full max-w-md justify-self-center">
           <div className="mb-6 flex flex-col items-center text-center lg:items-start lg:text-left">
             <LogoMark size="lg" />
-            <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-white">Welcome back</h1>
+            <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-strong">Welcome back</h1>
             <p className="mt-1 text-sm text-slate-400">Sign in to continue checking links and learning.</p>
           </div>
 
@@ -79,6 +101,19 @@ export default function SignIn() {
                 {error}
               </Alert>
             ) : null}
+
+            <GoogleAuthButton
+              text="continue_with"
+              onCredential={handleGoogle}
+              loading={googleSubmitting}
+              className="mb-3"
+            />
+
+            <div className="my-4 flex items-center gap-3">
+              <span className="h-px flex-1 bg-line" aria-hidden="true" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">OR</span>
+              <span className="h-px flex-1 bg-line" aria-hidden="true" />
+            </div>
 
             <form onSubmit={submit} noValidate>
               <Field label="Email address" htmlFor="email">
@@ -107,7 +142,7 @@ export default function SignIn() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 transition-colors hover:text-white"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 transition-colors hover:text-strong"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -137,6 +172,17 @@ export default function SignIn() {
               >
                 Create a free account
               </Link>
+            </p>
+            <p className="mt-3 text-center text-xs leading-5 text-slate-500">
+              By signing in you agree to the{' '}
+              <Link to="/terms" className="underline underline-offset-2 hover:text-slate-300">
+                Terms of Service
+              </Link>{' '}
+              and acknowledge the{' '}
+              <Link to="/privacy" className="underline underline-offset-2 hover:text-slate-300">
+                Privacy Policy
+              </Link>
+              .
             </p>
           </div>
 

@@ -2,35 +2,108 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Colour tokens. LinkGuard is dark-only, so these values are fixed and every
+   component keeps one vocabulary. */
+:root {
+  --ink-950: 4 7 15;
+  --ink-900: 6 11 22;
+  --ink-850: 8 16 29;
+  --ink-800: 11 21 36;
+  --ink-700: 16 28 48;
+  --ink-600: 22 37 61;
+
+  --slate-100: 242 246 255;
+  --slate-200: 223 233 248;
+  --slate-300: 182 198 221;
+  --slate-400: 154 171 196;
+  --slate-500: 147 165 192;
+  --slate-600: 169 185 209;
+  --slate-700: 200 213 231;
+  --slate-800: 230 238 251;
+
+  --fill-weak: rgba(255, 255, 255, 0.03);
+  --fill: rgba(255, 255, 255, 0.05);
+  --fill-strong: rgba(255, 255, 255, 0.08);
+  --strong: #ffffff;
+  --edge: 95 107 125;
+  --line: rgba(255, 255, 255, 0.08);
+  --danger: #fecaca;
+
+  --page-gradient:
+    radial-gradient(1000px 640px at 82% -10%, rgba(37, 99, 235, 0.16), transparent 62%),
+    radial-gradient(900px 560px at 4% 8%, rgba(34, 211, 238, 0.08), transparent 60%),
+    linear-gradient(180deg, #04070f 0%, #050a14 46%, #04070f 100%);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 24px 48px -32px rgba(0, 0, 0, 0.9);
+  --shadow-panel: 0 32px 90px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --surface-gradient: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.055),
+    rgba(255, 255, 255, 0.012) 55%,
+    rgba(34, 211, 238, 0.02)
+  );
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    background-color: #04070f;
+    background-color: rgb(var(--ink-950));
     color-scheme: dark;
   }
 
   body {
-    @apply bg-ink-950 font-sans text-slate-600 antialiased;
-    background-image:
-      radial-gradient(1000px 640px at 82% -10%, rgba(37, 99, 235, 0.16), transparent 62%),
-      radial-gradient(900px 560px at 4% 8%, rgba(34, 211, 238, 0.08), transparent 60%),
-      linear-gradient(180deg, #04070f 0%, #050a14 46%, #04070f 100%);
+    @apply bg-ink-950 font-sans text-sm text-slate-400 antialiased;
+    background-image: var(--page-gradient);
     background-attachment: fixed;
     overflow-x: hidden;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    @apply font-display text-slate-800;
+    @apply font-sans font-semibold text-slate-100;
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  h1 {
+    font-size: 1.875rem;
+    letter-spacing: -0.022em;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+  }
+
+  h3 {
+    font-size: 1.0625rem;
+  }
+
+  h4 {
+    font-size: 0.9375rem;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    @apply font-mono;
+  }
+
+  small {
+    @apply text-xs text-slate-500;
   }
 
   ::selection {
-    @apply bg-accent-400/30 text-white;
+    @apply bg-accent-400/30 text-slate-100;
   }
 
   :focus-visible {
@@ -49,17 +122,17 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #050a14;
+    background: rgb(var(--ink-900));
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #1b2b45;
+    background: rgb(var(--edge));
     border-radius: 999px;
-    border: 2px solid #050a14;
+    border: 2px solid rgb(var(--ink-900));
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #27405f;
+    background: rgb(var(--slate-500));
   }
 }
 
@@ -73,8 +146,8 @@
   }
 
   .surface {
-    @apply relative rounded-2xl border border-edge bg-white/[0.035] shadow-card backdrop-blur-xl;
-    background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012) 55%, rgba(34, 211, 238, 0.02));
+    @apply relative rounded-2xl border border-edge bg-ink-900/80 shadow-card backdrop-blur-xl;
+    background-image: var(--surface-gradient);
   }
 
   .surface-hover {
@@ -86,7 +159,7 @@
   }
 
   .table-head {
-    @apply border-b border-line bg-white/[0.04] text-xs uppercase tracking-wide text-slate-500;
+    @apply border-b border-line bg-tint text-slate-400;
   }
 
   .glow-border {
@@ -111,7 +184,7 @@
   }
 
   .text-gradient {
-    @apply bg-gradient-to-r from-white via-accent-200 to-emerald-300 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-slate-100 via-accent-200 to-emerald-300 bg-clip-text text-transparent;
   }
 
   .text-gradient-cyan {
@@ -120,6 +193,52 @@
 
   .field-label {
     @apply mb-1.5 block text-sm font-medium text-slate-300;
+    letter-spacing: 0.005em;
+  }
+
+  /* Typography roles. One scale, used across pages, cards and tables. */
+  .type-display {
+    @apply font-sans text-3xl font-semibold tracking-[-0.022em] text-strong sm:text-4xl;
+    line-height: 1.2;
+  }
+
+  .type-h2 {
+    @apply text-xl font-semibold tracking-[-0.012em] text-strong;
+    line-height: 1.35;
+  }
+
+  .type-h3 {
+    @apply text-base font-semibold text-slate-100;
+    line-height: 1.45;
+  }
+
+  .type-body {
+    @apply text-sm text-slate-300;
+    line-height: 1.7;
+  }
+
+  .type-secondary {
+    @apply text-sm text-slate-400;
+    line-height: 1.65;
+  }
+
+  .type-caption {
+    @apply text-xs text-slate-500;
+    line-height: 1.5;
+  }
+
+  .type-eyebrow {
+    @apply text-2xs font-semibold uppercase text-slate-500;
+    letter-spacing: 0.14em;
+  }
+
+  .table-head {
+    @apply text-2xs font-semibold uppercase text-slate-400;
+    letter-spacing: 0.1em;
+  }
+
+  .link-inline {
+    @apply text-accent-300 underline decoration-accent-400/40 underline-offset-4 transition-colors hover:text-accent-200;
   }
 
   .prose-lesson h2 {
@@ -131,15 +250,15 @@
   }
 
   .prose-lesson p {
-    @apply mb-3 text-sm leading-7 text-slate-600;
+    @apply mb-3 text-sm leading-7 text-slate-500;
   }
 
   .prose-lesson ul {
-    @apply mb-4 list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-600;
+    @apply mb-4 list-disc space-y-1.5 pl-5 text-sm leading-6 text-slate-500;
   }
 
   .prose-lesson ol {
-    @apply mb-4 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-slate-600;
+    @apply mb-4 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-slate-500;
   }
 
   .prose-lesson strong {
@@ -148,6 +267,118 @@
 
   .prose-lesson a {
     @apply text-accent-300 underline decoration-accent-400/40 underline-offset-4 hover:text-accent-200;
+  }
+
+  /* Assistant replies: a comfortable reading column for long answers. */
+  .prose-chat {
+    @apply text-slate-200;
+    font-size: 0.9688rem;
+    line-height: 1.75;
+    max-width: 46rem;
+  }
+
+  .prose-chat > * + * {
+    margin-top: 0.85rem;
+  }
+
+  .prose-chat p {
+    @apply text-slate-200;
+    font-size: inherit;
+    line-height: 1.75;
+  }
+
+  .prose-chat strong {
+    @apply font-semibold text-strong;
+  }
+
+  .prose-chat em {
+    @apply text-slate-100;
+  }
+
+  .prose-chat ul,
+  .prose-chat ol {
+    @apply space-y-1.5 pl-5 text-slate-200;
+    font-size: inherit;
+    line-height: 1.7;
+  }
+
+  .prose-chat ul {
+    @apply list-disc;
+  }
+
+  .prose-chat ol {
+    @apply list-decimal;
+  }
+
+  .prose-chat li::marker {
+    @apply text-slate-500;
+  }
+
+  .prose-chat h1,
+  .prose-chat h2 {
+    @apply font-sans font-semibold tracking-[-0.015em] text-strong;
+    margin-top: 1.9rem;
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+
+  .prose-chat h3 {
+    @apply font-sans font-semibold tracking-[-0.01em] text-strong;
+    margin-top: 1.6rem;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  .prose-chat h4 {
+    @apply font-sans font-semibold text-slate-100;
+    margin-top: 1.35rem;
+    font-size: 0.9688rem;
+    line-height: 1.5;
+  }
+
+  .prose-chat > :first-child {
+    margin-top: 0;
+  }
+
+  .prose-chat a {
+    @apply text-accent-300 underline decoration-accent-400/40 underline-offset-4 hover:text-accent-200;
+    text-decoration-thickness: 1px;
+  }
+
+  .prose-chat blockquote {
+    @apply border-l-2 border-accent-400/40 pl-3 text-slate-300;
+    margin-top: 0.85rem;
+    font-style: normal;
+  }
+
+  .prose-chat hr {
+    @apply border-line;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Inline code inside any long-form text. */
+  .prose-chat :not(pre) > code,
+  .prose-lesson :not(pre) > code {
+    @apply rounded-md border border-line bg-ink-800/80 px-1.5 py-0.5 text-accent-100;
+    font-size: 0.85em;
+  }
+
+  .prose-chat table {
+    @apply w-full border-collapse text-left text-sm;
+    margin-top: 1rem;
+  }
+
+  .prose-chat th {
+    @apply border-b border-line pb-2 text-xs font-semibold uppercase tracking-wide text-slate-400;
+  }
+
+  .prose-chat td {
+    @apply border-b border-line py-2 align-top text-slate-300;
+  }
+
+  .prose-lesson blockquote {
+    @apply border-l-2 border-accent-400/40 pl-3 text-slate-300;
   }
 
   .grid-pattern {
@@ -223,7 +454,7 @@
   }
 
   .shimmer-text {
-    background: linear-gradient(90deg, #e6eefb 20%, #22d3ee 40%, #34f5c5 55%, #e6eefb 75%);
+    background: linear-gradient(90deg, var(--strong) 20%, #22d3ee 40%, #34f5c5 55%, var(--strong) 75%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;

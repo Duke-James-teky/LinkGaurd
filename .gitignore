@@ -32,6 +32,7 @@ test-results/
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs and local audit screenshots
 *.log
 logs/
+screenshots/

@@ -141,7 +141,7 @@ export default function Scanner() {
                   <Radar className="h-5 w-5 animate-spin-slow text-accent-300" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-sm font-semibold text-white">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-strong">
                     <Loader2 className="h-4 w-4 animate-spin text-accent-300" aria-hidden="true" />
                     Running checks…
                   </p>
@@ -151,7 +151,7 @@ export default function Scanner() {
                 </div>
               </div>
 
-              <div className="relative mt-4 h-1 overflow-hidden rounded-full bg-white/[0.08]">
+              <div className="relative mt-4 h-1 overflow-hidden rounded-full bg-tint-strong">
                 <div className="h-full w-1/3 animate-sweep rounded-full bg-gradient-to-r from-transparent via-accent-400 to-transparent" />
               </div>
 
@@ -163,7 +163,7 @@ export default function Scanner() {
                     <li
                       key={check}
                       className={`flex items-center gap-2 text-xs transition-colors ${
-                        done ? 'text-slate-400' : active ? 'text-white' : 'text-slate-500'
+                        done ? 'text-slate-400' : active ? 'text-strong' : 'text-slate-500'
                       }`}
                     >
                       <span

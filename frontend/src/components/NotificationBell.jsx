@@ -66,7 +66,7 @@ export default function NotificationBell() {
       >
         <Bell className="h-5 w-5" aria-hidden="true" />
         {unread > 0 ? (
-          <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-none text-white">
+          <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-none text-strong">
             {unread > 9 ? '9+' : unread}
           </span>
         ) : null}
@@ -78,7 +78,7 @@ export default function NotificationBell() {
           aria-label="Notifications"
           className="absolute right-0 z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm animate-fade-in overflow-hidden rounded-xl border border-line bg-ink-900/95 shadow-panel backdrop-blur-xl"
         >
-          <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="text-sm font-semibold text-slate-800">Notifications</p>
             {unread > 0 ? (
               <button
@@ -96,7 +96,7 @@ export default function NotificationBell() {
             {items.length === 0 ? (
               <p className="px-4 py-8 text-center text-sm text-slate-500">You have no notifications yet.</p>
             ) : (
-              <ul className="divide-y divide-white/[0.07]">
+              <ul className="divide-y divide-line">
                 {items.map((item) => (
                   <li key={item.id} className={item.is_read ? '' : 'bg-accent-400/[0.06]'}>
                     <Link
@@ -105,7 +105,7 @@ export default function NotificationBell() {
                         if (!item.is_read) markRead.mutate(item.id)
                         setOpen(false)
                       }}
-                      className="flex gap-3 px-4 py-3 transition-colors hover:bg-white/[0.04]"
+                      className="flex gap-3 px-4 py-3 transition-colors hover:bg-tint"
                     >
                       <span
                         className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
@@ -125,7 +125,7 @@ export default function NotificationBell() {
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-white/[0.07] px-4 py-2.5">
+          <div className="flex items-center justify-between border-t border-line px-4 py-2.5">
             <Badge tone={unread ? 'accent' : 'neutral'}>{unread} unread</Badge>
             <Link
               to="/app/notifications"

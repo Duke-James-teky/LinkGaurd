@@ -141,10 +141,10 @@ export default function Quizzes() {
           <h2 className="text-sm font-semibold text-slate-800">Recent attempts</h2>
         </div>
         {history?.items?.length ? (
-          <ul className="mt-2 divide-y divide-white/[0.07] rounded-2xl border border-edge bg-white/[0.045]">
+          <ul className="mt-2 divide-y divide-line rounded-2xl border border-edge bg-tint">
             {history.items.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.06] text-xs font-semibold text-slate-800">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-tint-strong text-xs font-semibold text-slate-800">
                   {Math.round(item.score)}%
                 </span>
                 <div className="min-w-0 flex-1">

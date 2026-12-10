@@ -164,11 +164,11 @@ export default function History() {
                   <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-line">
                 {scans.map((scan) => {
                   const tone = riskTone(scan.risk_band)
                   return (
-                    <tr key={scan.id} className="hover:bg-white/[0.04]">
+                    <tr key={scan.id} className="hover:bg-tint">
                       <td className="max-w-[280px] px-4 py-3">
                         <Link to={`/app/history/${scan.id}`} className="block">
                           <span className="block truncate font-medium text-slate-800">{scan.domain}</span>

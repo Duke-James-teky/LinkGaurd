@@ -1,6 +1,22 @@
 """Authentication and authorisation tests."""
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
+from sqlalchemy import select
+from starlette.requests import Request
+
+from app.core.config import settings
+from app.core.rate_limit import client_ip
+from app.db.session import SessionLocal
+from app.models.feedback import FeedbackTicket
+from app.models.identity import AuthIdentity
+from app.models.media import AssistantImageQuota
+from app.models.notification import Notification
+from app.models.quiz import QuizSession
+from app.models.scan import QrScan, Scan
+from app.models.subscription import Subscription
+from app.models.user import LearningProgress, User
 from tests.conftest import SAFE_PASSWORD
 
 
@@ -15,7 +31,9 @@ def test_register_login_and_session(client):
     assert body["user"]["email"] == email
     assert body["user"]["role"] == "user"
     assert body["onboarding"]["completed"] is False
-    assert body["subscription"]["plan"] == "free"
+    assert body["subscription"]["plan"] == "trial"
+    assert body["subscription"]["has_full_access"] is True
+    assert body["subscription"]["trial_days"] == 7
     assert body["csrf_token"]
     assert "lg_access" in client.cookies
 
@@ -111,3 +129,146 @@ def test_onboarding_progress_is_persisted(user_client):
     restart = user_client.post("/api/v1/users/me/onboarding/restart")
     assert restart.json()["current_step"] == 0
     assert restart.json()["completed"] is False
+
+
+def test_account_deletion_removes_user_owned_records(user_client):
+    user_id = user_client.user_id
+    with SessionLocal() as db:
+        db.add(
+            AuthIdentity(
+                user_id=user_id,
+                provider="google",
+                provider_subject="google-subject-for-deletion-test",
+                provider_email=user_client.user_email,
+            )
+        )
+        db.add(
+            Scan(
+                user_id=user_id,
+                target_url="https://example.com/?token=secret",
+                normalized_url="https://example.com/?token=secret",
+                domain="example.com",
+                scheme="https",
+                verdict_label="No major threats detected",
+                summary="Test scan",
+            )
+        )
+        db.add(QrScan(user_id=user_id, payload="https://example.com", payload_type="url"))
+        db.add(QuizSession(user_id=user_id))
+        db.add(Notification(user_id=user_id, title="Test", body="Test notification"))
+        db.add(
+            FeedbackTicket(
+                ticket_number="LG-DELETE-TEST",
+                user_id=user_id,
+                category="general",
+                subject="Deletion test",
+                message="This ticket should be deleted.",
+            )
+        )
+        db.add(AssistantImageQuota(user_id=user_id, day=datetime.now(UTC).date(), used=1))
+        db.commit()
+
+    response = user_client.request(
+        "DELETE",
+        "/api/v1/users/me",
+        json={"password": SAFE_PASSWORD, "confirm": "DELETE"},
+    )
+    assert response.status_code == 200, response.text
+
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        assert user is not None
+        assert user.deleted_at is not None
+        assert user.is_active is False
+        assert user.email.endswith("@deleted.invalid")
+        assert db.scalar(select(AuthIdentity.id).where(AuthIdentity.user_id == user_id)) is None
+        assert db.scalar(select(Scan.id).where(Scan.user_id == user_id)) is None
+        assert db.scalar(select(QrScan.id).where(QrScan.user_id == user_id)) is None
+        assert db.scalar(select(QuizSession.id).where(QuizSession.user_id == user_id)) is None
+        assert db.scalar(select(Notification.id).where(Notification.user_id == user_id)) is None
+        assert db.scalar(select(FeedbackTicket.id).where(FeedbackTicket.user_id == user_id)) is None
+        assert db.scalar(select(AssistantImageQuota.id).where(AssistantImageQuota.user_id == user_id)) is None
+        assert db.scalar(select(LearningProgress.id).where(LearningProgress.user_id == user_id)) is None
+        assert db.scalar(select(Subscription.id).where(Subscription.user_id == user_id)) is None
+
+
+def test_google_only_account_must_reauthenticate_before_deletion(user_client):
+    user_id = user_client.user_id
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        assert user is not None
+        user.password_hash = None
+        db.commit()
+
+    response = user_client.request(
+        "DELETE",
+        "/api/v1/users/me",
+        json={"password": "", "confirm": "DELETE"},
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["error"]["code"] == "password_required"
+
+
+def test_csrf_rejects_authenticated_mutation_when_csrf_cookie_is_missing(user_client):
+    # The access cookie alone must never make a browser mutation CSRF-exempt.
+    user_client.cookies.delete("lg_csrf")
+    response = user_client.post("/api/v1/users/me/onboarding/restart")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "csrf_failed"
+
+
+
+def test_refresh_requires_csrf_for_authenticated_user(user_client):
+    user_client.cookies.delete("lg_csrf")
+    response = user_client.post("/api/v1/auth/refresh")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "csrf_failed"
+
+
+def test_refresh_rotates_session_tokens_when_csrf_is_valid(user_client):
+    previous_access = user_client.cookies.get("lg_access")
+    previous_refresh = user_client.cookies.get("lg_refresh")
+
+    response = user_client.post("/api/v1/auth/refresh")
+
+    assert response.status_code == 200, response.text
+    assert user_client.cookies.get("lg_access") != previous_access
+    assert user_client.cookies.get("lg_refresh") != previous_refresh
+    assert user_client.get("/api/v1/auth/me").status_code == 200
+
+
+def test_resend_verification_requires_csrf_for_authenticated_user(user_client):
+    user_client.cookies.delete("lg_csrf")
+    response = user_client.post("/api/v1/auth/resend-verification")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "csrf_failed"
+
+
+def test_untrusted_forwarded_ip_headers_cannot_bypass_rate_limits(monkeypatch):
+    monkeypatch.setattr(settings, "trust_proxy_headers", True)
+    monkeypatch.setattr(settings, "trusted_proxy_ips", "")
+    request = Request(
+        {
+            "type": "http",
+            "headers": [
+                (b"x-real-ip", b"198.51.100.20"),
+                (b"cf-connecting-ip", b"203.0.113.30"),
+            ],
+            "client": ("192.0.2.10", 12345),
+        }
+    )
+    assert client_ip(request) == "192.0.2.10"
+
+
+def test_forwarded_ip_is_trusted_only_from_allowlisted_proxy(monkeypatch):
+    monkeypatch.setattr(settings, "trust_proxy_headers", True)
+    monkeypatch.setattr(settings, "trusted_proxy_ips", "192.0.2.10/32")
+    monkeypatch.setattr(settings, "trusted_proxy_client_ip_header", "x-real-ip")
+    request = Request(
+        {
+            "type": "http",
+            "headers": [(b"x-real-ip", b"198.51.100.20")],
+            "client": ("192.0.2.10", 12345),
+        }
+    )
+    assert client_ip(request) == "198.51.100.20"

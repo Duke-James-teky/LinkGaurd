@@ -63,7 +63,7 @@ export default function Logo({ to = '/', size = 'md', tone = 'dark', className }
     >
       <LogoMark size={size} />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-lg font-semibold tracking-tight text-white">
+        <span className="font-display text-lg font-semibold tracking-tight text-strong">
           Link
           <span className="bg-gradient-to-r from-accent-300 to-signal-mint bg-clip-text text-transparent">Guard</span>
         </span>

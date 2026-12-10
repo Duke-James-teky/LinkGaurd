@@ -67,7 +67,7 @@ export default function AdminOverview() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mint-400">Administration</p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-white">Platform overview</h1>
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-strong">Platform overview</h1>
           <p className="mt-1 text-sm text-slate-400">
             Live counts from the database. Generated {formatDateTime(data.generated_at)}.
           </p>
@@ -209,7 +209,7 @@ export default function AdminOverview() {
         <Card>
           <h2 className="text-sm font-semibold text-slate-800">Top domains</h2>
           {data.top_domains?.length ? (
-            <ul className="mt-2 divide-y divide-white/[0.07] text-sm">
+            <ul className="mt-2 divide-y divide-line text-sm">
               {data.top_domains.map((item) => (
                 <li key={item.domain} className="flex items-center justify-between gap-2 py-2">
                   <span className="truncate font-mono text-xs text-slate-700">{item.domain}</span>
@@ -232,7 +232,7 @@ export default function AdminOverview() {
               ['Threat advisories', data.content.threats],
               ['Security tips', data.content.tips],
             ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-1.5">
+              <div key={label} className="flex items-center justify-between gap-2 border-b border-line pb-1.5">
                 <dt className="text-slate-500">{label}</dt>
                 <dd className="font-medium text-slate-800">{value}</dd>
               </div>

@@ -23,6 +23,21 @@ os.environ.update(
         "REDIS_URL": "",
         "CORS_ORIGINS": "http://localhost:5173",
         "FRONTEND_URL": "http://localhost:5173",
+        # Tests must never reach a real third-party service. The developer .env
+        # may hold live keys; blank them here so a test can never send email,
+        # SMS, media or AI requests, or spend a free-tier quota.
+        "BREVO_API_KEY": "",
+        "BREVO_SENDER_EMAIL": "",
+        "CLOUDINARY_CLOUD_NAME": "",
+        "CLOUDINARY_API_KEY": "",
+        "CLOUDINARY_API_SECRET": "",
+        "GEMINI_API_KEY": "",
+        "OPENAI_API_KEY": "",
+        "SENTRY_DSN": "",
+        "AI_PROVIDER": "none",
+        # A fake audience: signature verification is mocked in the tests, so no
+        # real Google request is ever made.
+        "GOOGLE_CLIENT_ID": "test-client-id.apps.googleusercontent.com",
     }
 )
 
@@ -115,6 +130,10 @@ def admin_client(register_user):
 
 @pytest.fixture
 def premium_enabled(monkeypatch):
+    original_enabled = settings.premium_enabled
+    original_provider = settings.payment_provider
     monkeypatch.setattr(settings, "premium_enabled", True)
+    monkeypatch.setattr(settings, "payment_provider", "opay_manual")
     yield
-    monkeypatch.setattr(settings, "premium_enabled", False)
+    monkeypatch.setattr(settings, "premium_enabled", original_enabled)
+    monkeypatch.setattr(settings, "payment_provider", original_provider)

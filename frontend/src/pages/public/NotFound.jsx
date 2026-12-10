@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-ink-950 px-4 py-16 text-center">
       <Logo />
-      <span className="mt-8 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.08] text-slate-600">
+      <span className="mt-8 inline-flex h-12 w-12 items-center justify-center rounded-full bg-tint-strong text-slate-600">
         <Compass className="h-6 w-6" aria-hidden="true" />
       </span>
       <p className="mt-4 font-mono text-sm text-slate-500">404</p>

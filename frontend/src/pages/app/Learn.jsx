@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, BookOpen, CheckCircle2, Clock, Flame, Search } from 'lucide-react'
+import { ArrowRight, BookOpen, CheckCircle2, Clock, Flame, Play, Route, Search } from 'lucide-react'
 import { api } from '../../lib/api'
 import {
   Alert,
@@ -34,6 +34,11 @@ export default function Learn() {
   const { data: categories } = useQuery({
     queryKey: ['education', 'categories'],
     queryFn: () => api.get('/education/categories'),
+  })
+
+  const { data: paths } = useQuery({
+    queryKey: ['education', 'paths'],
+    queryFn: () => api.get('/education/paths'),
   })
 
   const { data: tip } = useQuery({
@@ -91,6 +96,65 @@ export default function Learn() {
         </Card>
       </div>
 
+      {paths?.length ? (
+        <section aria-labelledby="learning-paths">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="learning-paths"
+              className="flex items-center gap-2 text-base font-semibold text-slate-100"
+            >
+              <Route className="h-4 w-4 text-accent-300" aria-hidden="true" />
+              Learning paths
+            </h2>
+            <p className="text-xs text-slate-500">Start at beginner and work upward.</p>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {paths.map((path) => (
+              <div
+                key={path.slug}
+                className="flex flex-col rounded-2xl border border-edge bg-tint p-4"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="neutral">{path.level}</Badge>
+                  <span className="text-[11px] text-slate-500">
+                    {path.completed_count}/{path.lesson_count} lessons
+                  </span>
+                </div>
+                <h3 className="mt-2 text-sm font-semibold text-slate-100">{path.title}</h3>
+                <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-400">
+                  {path.description}
+                </p>
+                {path.objectives?.length ? (
+                  <ul className="mt-2 flex-1 space-y-1 text-[11px] leading-4 text-slate-500">
+                    {path.objectives.slice(0, 2).map((objective) => (
+                      <li key={objective} className="flex gap-1.5">
+                        <span aria-hidden="true">·</span>
+                        {objective}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <ProgressBar value={path.percent} className="mt-3" label={`${path.title} progress`} />
+                {path.next_lesson ? (
+                  <Link
+                    to={`/app/learn/${path.next_lesson.slug}`}
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent-300 hover:text-accent-200"
+                  >
+                    {path.completed_count === 0 ? 'Start' : 'Continue'}: {path.next_lesson.title}
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <p className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-emerald-300">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Path complete
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {tip ? (
         <Card className="border-accent-200 bg-accent-50/50">
           <p className="text-xs font-semibold uppercase tracking-wide text-accent-800">Today's tip</p>
@@ -103,7 +167,7 @@ export default function Learn() {
           type="button"
           onClick={() => { setCategory(''); setPage(1) }}
           className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
-            !category ? 'border-signal-400 bg-signal-500/15 text-signal-100' : 'border-line bg-white/[0.04] text-slate-300 hover:border-accent-300 hover:bg-white/[0.08]'
+            !category ? 'border-signal-400 bg-signal-500/15 text-signal-100' : 'border-line bg-tint text-slate-300 hover:border-accent-300 hover:bg-tint-strong'
           }`}
         >
           All topics
@@ -116,7 +180,7 @@ export default function Learn() {
             className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
               category === item.slug
                 ? 'border-signal-400 bg-signal-500/15 text-signal-100'
-                : 'border-line bg-white/[0.04] text-slate-300 hover:border-accent-300 hover:bg-white/[0.08]'
+                : 'border-line bg-tint text-slate-300 hover:border-accent-300 hover:bg-tint-strong'
             }`}
           >
             {item.name}
@@ -172,11 +236,12 @@ export default function Learn() {
           <Link
             key={article.id}
             to={`/app/learn/${article.slug}`}
-            className="group flex flex-col rounded-2xl border border-edge bg-white/[0.045] p-5 shadow-card hover:border-accent-300 hover:shadow-panel"
+            className="group flex flex-col rounded-2xl border border-edge bg-tint p-5 shadow-card hover:border-accent-300 hover:shadow-panel"
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="accent">{article.category_name}</Badge>
               <Badge tone="neutral">{article.difficulty}</Badge>
+              {article.has_video ? <Badge tone="info" icon={Play}>Video</Badge> : null}
               {article.is_read ? (
                 <Badge tone="success" icon={CheckCircle2}>Read</Badge>
               ) : null}

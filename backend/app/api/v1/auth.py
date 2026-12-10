@@ -1,7 +1,7 @@
 """Authentication endpoints."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Request, Response, status
 
 from app.api.deps_helpers import session_payload
 from app.core.config import settings
@@ -21,6 +21,10 @@ from app.schemas.auth import (
     ChangePasswordRequest,
     EmailVerificationResponse,
     ForgotPasswordRequest,
+    GoogleLinkRequest,
+    GoogleSignInRequest,
+    GoogleStatusResponse,
+    GoogleUnlinkRequest,
     LoginRequest,
     PasswordResetResponse,
     RegisterRequest,
@@ -29,6 +33,7 @@ from app.schemas.auth import (
     VerifyEmailRequest,
 )
 from app.schemas.common import MessageResponse
+from app.services import google_auth_service as google_auth
 from app.services.auth_service import (
     authenticate,
     change_password,
@@ -38,8 +43,21 @@ from app.services.auth_service import (
     send_verification,
     verify_email,
 )
+from app.services.brevo_service import send_transactional_sms
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+def _queue_security_sms(background_tasks: BackgroundTasks, user: User, message: str) -> None:
+    profile = user.profile
+    if (
+        profile
+        and profile.phone_number
+        and profile.phone_verified_at
+        and profile.sms_security_alerts
+    ):
+        background_tasks.add_task(send_transactional_sms, profile.phone_number, message)
+
 
 
 def _issue(response: Response, user: User) -> str:
@@ -56,7 +74,12 @@ async def register(
         "auth:register", client_ip(request), settings.register_rate_limit, settings.register_rate_window_seconds
     )
     user = create_user(
-        db, email=str(payload.email), password=payload.password, full_name=payload.full_name, request=request
+        db,
+        email=str(payload.email),
+        password=payload.password,
+        full_name=payload.full_name,
+        request=request,
+        marketing_opt_in=payload.marketing_opt_in,
     )
     verification_token = await send_verification(db, user)
     csrf = _issue(response, user)
@@ -79,6 +102,61 @@ def login(payload: LoginRequest, request: Request, response: Response, db: DbSes
     data = session_payload(db, user)
     data["csrf_token"] = csrf
     return data
+
+
+@router.post("/google", response_model=AuthResponse)
+def google_sign_in(
+    payload: GoogleSignInRequest, request: Request, response: Response, db: DbSession
+) -> dict:
+    """Verify a Google ID token, then issue a normal LinkGuard session.
+
+    Exempt from the CSRF double-submit check because no session exists yet; the
+    Google ID token is the credential, verified server-side against our audience.
+    """
+    check_rate_limit(
+        "auth:google",
+        client_ip(request),
+        settings.google_login_rate_limit,
+        settings.google_login_rate_window_seconds,
+    )
+    identity = google_auth.verify_google_credential(payload.credential)
+    user = google_auth.sign_in_with_google(
+        db,
+        identity,
+        accept_terms=payload.accept_terms,
+        marketing_opt_in=payload.marketing_opt_in,
+        request=request,
+    )
+    csrf = _issue(response, user)
+    data = session_payload(db, user)
+    data["csrf_token"] = csrf
+    return data
+
+
+@router.get("/google/status", response_model=GoogleStatusResponse)
+def google_status(user: CurrentUser, db: DbSession) -> dict:
+    return google_auth.status_payload(db, user)
+
+
+@router.post("/google/link", response_model=GoogleStatusResponse)
+def google_link(
+    payload: GoogleLinkRequest, request: Request, user: CurrentUser, db: DbSession
+) -> dict:
+    check_rate_limit("auth:google-link", user.id, 10, 900)
+    identity = google_auth.verify_google_credential(payload.credential)
+    google_auth.link_google_identity(
+        db, user, identity, password=payload.password, request=request
+    )
+    return google_auth.status_payload(db, user)
+
+
+@router.post("/google/unlink", response_model=GoogleStatusResponse)
+def google_unlink(
+    payload: GoogleUnlinkRequest, request: Request, user: CurrentUser, db: DbSession
+) -> dict:
+    check_rate_limit("auth:google-link", user.id, 10, 900)
+    google_auth.unlink_google_identity(db, user, password=payload.password, request=request)
+    return google_auth.status_payload(db, user)
 
 
 @router.post("/refresh", response_model=SessionUser)
@@ -126,10 +204,19 @@ async def forgot_password(payload: ForgotPasswordRequest, request: Request, db: 
 
 @router.post("/reset-password", response_model=MessageResponse)
 def reset_password_endpoint(
-    payload: ResetPasswordRequest, request: Request, response: Response, db: DbSession
+    payload: ResetPasswordRequest,
+    request: Request,
+    response: Response,
+    background_tasks: BackgroundTasks,
+    db: DbSession,
 ) -> dict:
     check_rate_limit("auth:reset", client_ip(request), 10, 3600)
-    reset_password(db, token=payload.token, password=payload.password, request=request)
+    updated_user = reset_password(db, token=payload.token, password=payload.password, request=request)
+    _queue_security_sms(
+        background_tasks,
+        updated_user,
+        "LinkGuard security alert: your password was reset. If this wasn't you, contact LinkGuard support.",
+    )
     clear_auth_cookies(response)
     return {"message": "Your password has been reset. Please sign in with the new password."}
 
@@ -155,7 +242,12 @@ async def resend_verification(request: Request, user: CurrentUser, db: DbSession
 
 @router.post("/change-password", response_model=MessageResponse)
 def change_password_endpoint(
-    payload: ChangePasswordRequest, request: Request, response: Response, user: CurrentUser, db: DbSession
+    payload: ChangePasswordRequest,
+    request: Request,
+    response: Response,
+    background_tasks: BackgroundTasks,
+    user: CurrentUser,
+    db: DbSession,
 ) -> dict:
     change_password(
         db,
@@ -163,6 +255,11 @@ def change_password_endpoint(
         current_password=payload.current_password,
         new_password=payload.new_password,
         request=request,
+    )
+    _queue_security_sms(
+        background_tasks,
+        user,
+        "LinkGuard security alert: your password was changed. If this wasn't you, contact LinkGuard support.",
     )
     clear_auth_cookies(response)
     return {"message": "Password updated. Please sign in again with your new password."}

@@ -4,14 +4,26 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Surface ramp. Values come from the dark-only CSS variables in
+        // src/index.css, so components share one vocabulary.
         ink: {
-          950: '#04070f',
-          900: '#060b16',
-          850: '#08101d',
-          800: '#0b1524',
-          700: '#101c30',
-          600: '#16253d',
+          950: 'rgb(var(--ink-950) / <alpha-value>)',
+          900: 'rgb(var(--ink-900) / <alpha-value>)',
+          850: 'rgb(var(--ink-850) / <alpha-value>)',
+          800: 'rgb(var(--ink-800) / <alpha-value>)',
+          700: 'rgb(var(--ink-700) / <alpha-value>)',
+          600: 'rgb(var(--ink-600) / <alpha-value>)',
         },
+        // Translucent fills used for cards, rows and hover states.
+        tint: {
+          weak: 'var(--fill-weak)',
+          DEFAULT: 'var(--fill)',
+          strong: 'var(--fill-strong)',
+        },
+        // Strongest readable text (titles on surfaces).
+        strong: 'var(--strong)',
+        // Text placed on a saturated accent button (always dark ink).
+        onaccent: '#04121b',
         signal: {
           50: '#ecfeff',
           100: '#cffafe',
@@ -65,24 +77,24 @@ export default {
         // (form values, titles), 300–800 the body ramp. Backgrounds and edges use
         // ink-* / edge / line so one scale never serves three jobs at once.
         slate: {
-          100: '#f2f6ff',
-          200: '#dfe9f8',
-          300: '#b6c6dd',
-          400: '#8b9db9',
-          500: '#8fa2bf',
-          600: '#a9b9d1',
-          700: '#c8d5e7',
-          800: '#e6eefb',
+          100: 'rgb(var(--slate-100) / <alpha-value>)',
+          200: 'rgb(var(--slate-200) / <alpha-value>)',
+          300: 'rgb(var(--slate-300) / <alpha-value>)',
+          400: 'rgb(var(--slate-400) / <alpha-value>)',
+          500: 'rgb(var(--slate-500) / <alpha-value>)',
+          600: 'rgb(var(--slate-600) / <alpha-value>)',
+          700: 'rgb(var(--slate-700) / <alpha-value>)',
+          800: 'rgb(var(--slate-800) / <alpha-value>)',
         },
         // ~3:1 against ink-950 and against the brightest glass-card fill, so
         // form controls and panel edges stay identifiable without a glow.
-        edge: '#5f6b7d',
+        edge: 'rgb(var(--edge) / <alpha-value>)',
         // Invalid-field border: light red that out-contrasts edge by the same
         // margin the accent hover/focus states use (3.73:1), so an error field
         // reads stronger than an idle one while staying clearly red.
-        danger: '#fecaca',
+        danger: 'var(--danger)',
         // Internal rules: table rows, modal headers, list dividers.
-        line: 'rgba(255, 255, 255, 0.08)',
+        line: 'var(--line)',
         red: {
           50: 'rgba(248, 113, 113, 0.10)',
           100: 'rgba(248, 113, 113, 0.16)',
@@ -132,32 +144,45 @@ export default {
           900: '#e0f2fe',
         },
       },
+      // One typography system for the whole product: the native system interface
+      // font on every platform. `display` is kept as an alias so existing classes
+      // do not create a second typeface.
       fontFamily: {
         sans: [
-          'Inter',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',
+          'BlinkMacSystemFont',
           'Segoe UI',
-          'Roboto',
-          'Helvetica Neue',
-          'Arial',
           'sans-serif',
         ],
         display: [
-          'Space Grotesk',
-          'Inter',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',
+          'BlinkMacSystemFont',
           'Segoe UI',
           'sans-serif',
         ],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
+      // Readable, rhythmic scale. Body and UI text sit at 15px rather than 14px,
+      // with generous leading for long paragraphs.
+      fontSize: {
+        '2xs': ['0.6875rem', { lineHeight: '1.05rem', letterSpacing: '0.04em' }],
+        xs: ['0.75rem', { lineHeight: '1.15rem' }],
+        sm: ['0.9375rem', { lineHeight: '1.5rem' }],
+        base: ['1rem', { lineHeight: '1.7rem' }],
+        lg: ['1.0625rem', { lineHeight: '1.7rem' }],
+        xl: ['1.25rem', { lineHeight: '1.8rem', letterSpacing: '-0.01em' }],
+        '2xl': ['1.5rem', { lineHeight: '2rem', letterSpacing: '-0.014em' }],
+        '3xl': ['1.875rem', { lineHeight: '2.35rem', letterSpacing: '-0.018em' }],
+        '4xl': ['2.25rem', { lineHeight: '2.65rem', letterSpacing: '-0.022em' }],
+        '5xl': ['3rem', { lineHeight: '3.3rem', letterSpacing: '-0.026em' }],
+      },
       boxShadow: {
-        card: 'inset 0 1px 0 rgba(255,255,255,0.045), 0 24px 48px -32px rgba(0,0,0,0.9)',
-        panel: '0 32px 90px -30px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.06)',
+        card: 'var(--shadow-card)',
+        panel: 'var(--shadow-panel)',
         glow: '0 0 34px -8px rgba(34,211,238,0.55), 0 0 90px -30px rgba(59,130,246,0.5)',
         'glow-sm': '0 0 22px -8px rgba(34,211,238,0.6)',
         'glow-mint': '0 0 28px -10px rgba(52,245,197,0.55)',

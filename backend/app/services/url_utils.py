@@ -5,7 +5,7 @@ import ipaddress
 import math
 import re
 from collections import Counter
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 # Public suffixes that consist of two labels. This covers the registries most
 # relevant to LinkGuard's audience without shipping a full PSL database.
@@ -18,6 +18,65 @@ MULTI_LABEL_SUFFIXES = {
     "com.hk", "com.my", "com.pk", "com.eg", "com.gh", "com.ke", "co.ke",
     "com.ua", "com.pl", "com.ru", "co.il", "com.sa", "com.qa", "com.kw",
 }
+
+
+SENSITIVE_QUERY_PARAMETER = re.compile(
+    r"^(?:access[_-]?token|refresh[_-]?token|id[_-]?token|oauth[_-]?token|csrf[_-]?token|"
+    r"session[_-]?token|token|auth|authorization|credential|password|passwd|"
+    r"password[_-]?reset|client[_-]?secret|secret|api[_-]?key|private[_-]?key|"
+    r"access[_-]?key|key|session(?:[_-]?id)?|sid|jwt|signature|sig|otp|"
+    r"verification[_-]?code|code|state|relaystate|samlresponse|email)$",
+    re.IGNORECASE,
+)
+
+
+def redact_sensitive_url(value: str) -> str:
+    """Redact credential-like query values before URLs are persisted or displayed.
+
+    Non-sensitive query parameters are retained for useful scan context. URL
+    fragments are removed because OAuth and client-side tokens may be placed there.
+    """
+    if not isinstance(value, str) or not value:
+        return value
+    try:
+        candidate = value
+        if not candidate.lstrip().lower().startswith(("http://", "https://")):
+            candidate = f"https://{candidate.lstrip('/')}" if not candidate.startswith("//") else f"https:{candidate}"
+        parts = urlsplit(candidate)
+        if parts.scheme.lower() not in {"http", "https"} or not parts.netloc:
+            return value
+        query = [
+            (key, "[REDACTED]" if SENSITIVE_QUERY_PARAMETER.fullmatch(key.strip()) else item)
+            for key, item in parse_qsl(parts.query, keep_blank_values=True)
+        ]
+        redacted = urlunsplit(
+            (parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), "")
+        )
+        return redacted
+    except (TypeError, ValueError):
+        return value
+
+
+def redact_urls_in_payload(value):
+    """Recursively redact credential-bearing URLs, including URLs inside text."""
+    if isinstance(value, dict):
+        return {key: redact_urls_in_payload(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [redact_urls_in_payload(item) for item in value]
+    if not isinstance(value, str):
+        return value
+
+    url_pattern = re.compile(r"https?://[^\s<>\x22'\x60]+", re.IGNORECASE)
+
+    def replace_match(match):
+        candidate = match.group(0)
+        suffix = ""
+        while candidate and candidate[-1] in ".,);]}":
+            suffix = candidate[-1] + suffix
+            candidate = candidate[:-1]
+        return redact_sensitive_url(candidate) + suffix
+
+    return url_pattern.sub(replace_match, value)
 
 
 def is_ip_address(host: str) -> bool:

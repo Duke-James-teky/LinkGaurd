@@ -102,7 +102,7 @@ export default function ThreatWatch() {
             key={threat.id}
             type="button"
             onClick={() => setSelected(threat)}
-            className="flex flex-col rounded-2xl border border-edge bg-white/[0.045] p-5 text-left shadow-card transition hover:border-accent-300 hover:shadow-panel"
+            className="flex flex-col rounded-2xl border border-edge bg-tint p-5 text-left shadow-card transition hover:border-accent-300 hover:shadow-panel"
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={SEVERITY_TONES[threat.severity] || 'neutral'}>{threat.severity}</Badge>

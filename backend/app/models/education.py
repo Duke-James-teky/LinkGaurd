@@ -59,6 +59,39 @@ class EducationArticle(Base, TimestampMixin):
     views: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     category: Mapped[EducationCategory] = relationship(back_populates="articles")
+    videos: Mapped[list[LessonVideo]] = relationship(
+        back_populates="article",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="LessonVideo.order_index",
+    )
+
+
+class LessonVideo(Base, TimestampMixin):
+    """A curated YouTube video embedded in a lesson.
+
+    LinkGuard never downloads or re-hosts the video. Only the public video ID is
+    stored; the player loads YouTube's official embed.
+    """
+
+    __tablename__ = "lesson_videos"
+    __table_args__ = (Index("ix_videos_article_published", "article_id", "is_published"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    article_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("education_articles.id", ondelete="CASCADE"), nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    channel: Mapped[str] = mapped_column(String(120), nullable=False)
+    youtube_id: Mapped[str] = mapped_column(String(20), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    topic: Mapped[str] = mapped_column(String(120), default="", nullable=False)
+    duration_label: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    order_index: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    article: Mapped[EducationArticle] = relationship(back_populates="videos")
 
 
 class SecurityTip(Base, TimestampMixin):

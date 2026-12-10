@@ -109,6 +109,8 @@ class PublicConfigOut(BaseModel):
     password_min_length: int = 10
     premium_enabled: bool
     trial_days: int
+    ai_assistant_enabled: bool = False
+    screenshot_available: bool = False
     whatsapp_number: str
     whatsapp_link: str
     support_message_template: str

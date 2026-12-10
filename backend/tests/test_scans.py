@@ -143,3 +143,101 @@ def test_anonymous_scan_does_not_persist(monkeypatch):
         body = response.json()
         assert body["disclaimer"]
         assert "id" not in body
+
+
+
+def test_scan_persistence_redacts_sensitive_query_values(user_client, monkeypatch):
+    requested = "https://example.com/login?token=private-token&campaign=spring&email=user%40example.com"
+
+    async def _fake(_url: str):
+        result = fake_analysis(requested)
+        result.technical = {
+            "url": requested,
+            "content": {
+                "preview": {
+                    "forms": [
+                        {"action": "https://collector.example/submit?api_key=private-key&source=page"}
+                    ]
+                }
+            },
+        }
+        return result
+
+    monkeypatch.setattr("app.api.v1.scans.analyze_url", _fake)
+    response = user_client.post("/api/v1/scans", json={"url": requested})
+    assert response.status_code == 201, response.text
+    body = response.json()
+
+    for stored_url in (body["target_url"], body["normalized_url"], body["final_url"]):
+        assert "private-token" not in stored_url
+        assert "user%40example.com" not in stored_url
+        assert "campaign=spring" in stored_url
+        assert "%5BREDACTED%5D" in stored_url or "[REDACTED]" in stored_url
+
+    technical = body["technical"]
+    assert "private-token" not in technical["url"]
+    form_action = technical["content"]["preview"]["forms"][0]["action"]
+    assert "private-key" not in form_action
+    assert "source=page" in form_action
+
+    redirect = body["redirects"][0]
+    assert "private-token" not in redirect["to_url"]
+
+
+def test_qr_dangerous_payload_is_classified_without_fetching_it(user_client, monkeypatch):
+    async def fail_if_called(_url: str):
+        raise AssertionError("Dangerous QR payload must never reach the URL scanner.")
+
+    monkeypatch.setattr("app.api.v1.qr.analyze_url", fail_if_called)
+    response = user_client.post(
+        "/api/v1/qr/scan",
+        data={"payload": "javascript:alert(1)"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["payload_type"] == "dangerous"
+    assert body["scan"] is None
+    assert body["saved_scan_id"] is None
+    assert "will not process it" in body["warning"]
+
+
+def test_qr_url_payload_runs_through_the_regular_scan_pipeline(user_client, monkeypatch):
+    async def _fake(url: str):
+        return fake_analysis(url)
+
+    monkeypatch.setattr("app.api.v1.qr.analyze_url", _fake)
+    response = user_client.post(
+        "/api/v1/qr/scan",
+        data={
+            "payload": "https://paypal-secure-login.xyz/signin",
+            "scan_now": "true",
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["payload_type"] == "url"
+    assert body["decoded"] is False
+    assert body["scan"] is not None
+    assert body["saved_scan_id"]
+    saved = user_client.get(f"/api/v1/scans/{body['saved_scan_id']}")
+    assert saved.status_code == 200
+    history = user_client.get("/api/v1/scans", params={"search": "paypal"})
+    assert history.status_code == 200
+    assert history.json()["pagination"]["total"] == 1
+
+
+def test_qr_decode_only_classifies_a_contact_action_without_saving_a_scan(user_client):
+    response = user_client.post(
+        "/api/v1/qr/decode",
+        json={"payload": "mailto:security@example.com"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["payload_type"] == "action"
+    assert body["scan"] is None
+    assert body["saved_scan_id"] is None
+    assert "call, message or email" in body["warning"]
+

@@ -10,13 +10,17 @@ import {
   MessageSquare,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react'
 import RiskScore from './RiskScore'
+import WebsitePreview from './WebsitePreview'
+import ScreenshotViewer from './ScreenshotViewer'
 import { Alert, Badge, Button, Card, Field, Modal, Select, Textarea } from './ui'
 import { api } from '../lib/api'
 import { downloadScanReport } from '../lib/download'
 import { formatDateTime, RISK_TONES, SEVERITY_TONES, riskTone, truncate } from '../lib/format'
 import { useToast } from '../context/ToastContext'
+import { useConfig } from '../context/ConfigContext'
 
 function TechnicalValue({ value }) {
   if (value === null || value === undefined || value === '') return <span className="text-slate-400">—</span>
@@ -104,6 +108,7 @@ function FeedbackModal({ open, onClose, scan }) {
 
 export default function ScanDetailView({ scan, showBack = false, onDelete }) {
   const toast = useToast()
+  const { config } = useConfig()
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const tone = riskTone(scan.risk_band)
@@ -130,7 +135,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
       {showBack ? (
         <Link
           to="/app/history"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-white"
+          className="inline-flex items-center gap-1.5 text-sm text-slate-400 transition-colors hover:text-strong"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to scan history
@@ -159,11 +164,16 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
           <RiskScore score={scan.risk_score} band={scan.risk_band} size={136} />
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.07] pt-4">
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
           <Button size="sm" onClick={handleDownload} loading={downloading}>
             <Download className="h-4 w-4" aria-hidden="true" />
             Download PDF report
           </Button>
+          <Button as={Link} to={`/app/assistant?scan=${scan.id}`} size="sm" variant="secondary">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            Explain this result
+          </Button>
+          <WebsitePreview scan={scan} />
           <Button size="sm" variant="secondary" onClick={() => setFeedbackOpen(true)}>
             <MessageSquare className="h-4 w-4" aria-hidden="true" />
             Report a problem
@@ -181,6 +191,21 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
 
       {scan.error_message ? <Alert tone="warning" title="Partial result">{scan.error_message}</Alert> : null}
 
+      <Card>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-800">Page evidence</h2>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">
+              Read the content LinkGuard retrieved, and capture a temporary image of the page. Neither action
+              opens the destination in your browser or submits anything to it.
+            </p>
+          </div>
+          <div className="shrink-0">
+            <ScreenshotViewer scan={scan} available={config.screenshot_available} />
+          </div>
+        </div>
+      </Card>
+
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <h2 className="text-sm font-semibold text-slate-800">Findings ({findings.length})</h2>
@@ -192,7 +217,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
           ) : (
             <ul className="mt-3 space-y-3">
               {findings.map((finding) => (
-                <li key={finding.id} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                <li key={finding.id} className="rounded-xl border border-line bg-tint-weak p-3.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={SEVERITY_TONES[finding.severity] || 'neutral'}>{finding.severity}</Badge>
                     <span className="text-xs text-slate-500">{finding.category.replaceAll('_', ' ')}</span>
@@ -252,7 +277,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
                   ['RDAP available', domain.rdap_available ? 'Yes' : 'No'],
                   ['DNS available', domain.dns_available ? 'Yes' : 'No'],
                 ].map(([label, value]) => (
-                  <div key={label} className="flex justify-between gap-3 border-b border-white/[0.06] pb-1.5">
+                  <div key={label} className="flex justify-between gap-3 border-b border-line pb-1.5">
                     <dt className="text-slate-500">{label}</dt>
                     <dd className="text-right font-medium text-slate-800">
                       <TechnicalValue value={value} />
@@ -283,7 +308,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
             {threatIntel.length ? (
               <ul className="mt-2 space-y-2 text-xs">
                 {threatIntel.map((item) => (
-                  <li key={item.provider} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-2.5">
+                  <li key={item.provider} className="rounded-xl border border-line bg-tint-weak p-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-slate-800">{item.provider.replaceAll('_', ' ')}</span>
                       <Badge tone={item.malicious ? 'danger' : item.status === 'ok' ? 'success' : 'neutral'}>
@@ -315,7 +340,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
           {redirects.length ? (
             <ol className="mt-3 space-y-2">
               {redirects.map((hop) => (
-                <li key={hop.hop_index} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs">
+                <li key={hop.hop_index} className="rounded-xl border border-line bg-tint-weak p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium text-slate-700">Hop {hop.hop_index + 1}</span>
                     <div className="flex items-center gap-1.5">
@@ -336,7 +361,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
 
         <Card>
           <h2 className="text-sm font-semibold text-slate-800">Technical details</h2>
-          <dl className="mt-3 divide-y divide-white/[0.07] text-xs">
+          <dl className="mt-3 divide-y divide-line text-xs">
             {[
               ['Domain', scan.domain],
               ['Scheme', scan.scheme],

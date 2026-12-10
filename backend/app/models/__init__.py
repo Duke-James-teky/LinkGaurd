@@ -8,6 +8,9 @@ from app.models.education import (
     UserTipState,
 )
 from app.models.feedback import FeedbackAttachment, FeedbackMessage, FeedbackTicket
+from app.models.identity import AuthIdentity
+from app.models.legal import LegalAcceptance
+from app.models.media import AssistantImage, AssistantImageQuota, ScanScreenshot
 from app.models.notification import Notification, NotificationPreference
 from app.models.quiz import (
     Question,
@@ -26,19 +29,23 @@ from app.models.scan import (
     ScanFinding,
     ThreatIntelResult,
 )
-from app.models.subscription import Payment, Subscription
+from app.models.subscription import Payment, PaymentWebhookEvent, Subscription
 from app.models.user import (
     EmailVerificationToken,
     LearningProgress,
     OnboardingProgress,
     PasswordResetToken,
+    PhoneVerificationToken,
     Profile,
     User,
     UserArticleRead,
 )
 
 __all__ = [
+    "AssistantImage",
+    "AssistantImageQuota",
     "AuditLog",
+    "AuthIdentity",
     "DomainIntelligence",
     "EducationArticle",
     "EducationCategory",
@@ -47,11 +54,14 @@ __all__ = [
     "FeedbackMessage",
     "FeedbackTicket",
     "LearningProgress",
+    "LegalAcceptance",
     "Notification",
     "NotificationPreference",
     "OnboardingProgress",
     "PasswordResetToken",
     "Payment",
+    "PaymentWebhookEvent",
+    "PhoneVerificationToken",
     "Profile",
     "QrScan",
     "Question",
@@ -63,6 +73,7 @@ __all__ = [
     "Report",
     "Scan",
     "ScanFinding",
+    "ScanScreenshot",
     "SecurityTip",
     "Subscription",
     "SystemSetting",

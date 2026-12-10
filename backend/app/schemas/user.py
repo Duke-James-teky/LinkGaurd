@@ -14,6 +14,9 @@ class ProfileOut(BaseModel):
     bio: str | None = None
     security_goal: str | None = None
     timezone: str | None = None
+    phone_number: str | None = None
+    phone_verified_at: datetime | None = None
+    sms_security_alerts: bool = False
 
 
 class UserOut(BaseModel):
@@ -26,6 +29,7 @@ class UserOut(BaseModel):
     is_email_verified: bool
     created_at: datetime
     last_login_at: datetime | None = None
+    has_password: bool = False
     profile: ProfileOut | None = None
 
 
@@ -36,6 +40,7 @@ class UserUpdateRequest(BaseModel):
     bio: str | None = Field(default=None, max_length=1000)
     security_goal: str | None = Field(default=None, max_length=200)
     timezone: str | None = Field(default=None, max_length=64)
+    sms_security_alerts: bool | None = None
 
     @field_validator("full_name")
     @classmethod
@@ -49,7 +54,8 @@ class UserUpdateRequest(BaseModel):
 
 
 class AccountDeleteRequest(BaseModel):
-    password: str = Field(min_length=1, max_length=128)
+    # Reauthentication is required; Google-created accounts must set a LinkGuard password first.
+    password: str = Field(default="", max_length=128)
     confirm: str = Field(min_length=5, max_length=20)
 
     @field_validator("confirm")
@@ -141,3 +147,11 @@ class AdminUserOut(BaseModel):
     last_login_at: datetime | None = None
     scan_count: int = 0
     plan: str = "free"
+
+
+class PhoneVerificationRequest(BaseModel):
+    phone_number: str = Field(min_length=9, max_length=16, pattern=r"^\+[1-9][0-9]{7,14}$")
+
+
+class PhoneVerificationConfirmRequest(BaseModel):
+    code: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$")

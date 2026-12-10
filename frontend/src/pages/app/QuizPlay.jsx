@@ -235,7 +235,7 @@ export default function QuizPlay() {
                       ? 'border-danger bg-red-50'
                       : isSelected
                         ? 'border-accent-400 bg-accent-50'
-                        : 'border-edge hover:bg-white/[0.04]'
+                        : 'border-edge hover:bg-tint'
                 } ${answerResult ? 'cursor-default' : ''}`}
               >
                 <input

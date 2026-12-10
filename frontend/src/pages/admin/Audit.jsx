@@ -83,9 +83,9 @@ export default function AdminAudit() {
                   <th className="px-4 py-3 text-right font-medium">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.07]">
+              <tbody className="divide-y divide-line">
                 {data.items.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-white/[0.04]">
+                  <tr key={entry.id} className="hover:bg-tint">
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
                       {formatDateTime(entry.created_at)}
                     </td>

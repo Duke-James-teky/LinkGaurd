@@ -30,7 +30,7 @@ export default function About() {
       <section className="bg-navy-900">
         <div className="container-page py-14 sm:py-20">
           <p className="text-xs font-semibold uppercase tracking-widest text-accent-300">About LinkGuard</p>
-          <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
             A calmer way to decide whether a link deserves a click
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
@@ -95,7 +95,7 @@ export default function About() {
           </div>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-edge bg-white/[0.045] p-6">
+        <div className="mt-10 rounded-2xl border border-edge bg-tint p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-slate-800">Questions, corrections or a partnership?</h2>
@@ -120,7 +120,7 @@ export default function About() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <Link
             to="/education"
-            className="group flex items-start gap-3 rounded-2xl border border-edge bg-white/[0.045] p-5 hover:border-accent-300"
+            className="group flex items-start gap-3 rounded-2xl border border-edge bg-tint p-5 hover:border-accent-300"
           >
             <BookOpen className="mt-0.5 h-5 w-5 text-accent-700" aria-hidden="true" />
             <span>
@@ -133,7 +133,7 @@ export default function About() {
           </Link>
           <Link
             to="/how-it-works"
-            className="group flex items-start gap-3 rounded-2xl border border-edge bg-white/[0.045] p-5 hover:border-accent-300"
+            className="group flex items-start gap-3 rounded-2xl border border-edge bg-tint p-5 hover:border-accent-300"
           >
             <ShieldCheck className="mt-0.5 h-5 w-5 text-accent-700" aria-hidden="true" />
             <span>

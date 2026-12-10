@@ -26,6 +26,7 @@ from app.services.redirect_analysis_service import FetchResult, fetch_chain
 from app.services.risk_scoring_engine import DISCLAIMER, RiskAssessment, evaluate
 from app.services.threat_intelligence_service import check_threat_intelligence
 from app.services.url_analysis_service import analyze_structure
+from app.services.url_utils import redact_sensitive_url, redact_urls_in_payload
 from app.services.url_validation_service import Target, validate_target
 from app.services.website_content_service import analyze_content
 
@@ -249,9 +250,9 @@ async def analyze_url(raw_url: str) -> AnalysisResult:
 def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Scan:
     scan = Scan(
         user_id=user_id,
-        target_url=result.target.raw[:2048],
-        normalized_url=result.target.url,
-        final_url=result.final_url,
+        target_url=redact_sensitive_url(result.target.raw[:2048]),
+        normalized_url=redact_sensitive_url(result.target.url),
+        final_url=redact_sensitive_url(result.final_url),
         domain=result.target.registrable_domain or result.target.host,
         scheme=result.target.scheme,
         risk_score=result.assessment.score,
@@ -260,12 +261,12 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
         verdict_label=result.assessment.verdict_label,
         summary=result.assessment.summary,
         status=result.status,
-        error_message=result.error,
+        error_message=redact_urls_in_payload(result.error),
         duration_ms=result.duration_ms,
-        technical=json_safe(result.technical),
+        technical=json_safe(redact_urls_in_payload(result.technical)),
         checks_performed=json_safe(result.checks),
         unavailable_checks=json_safe(result.unavailable),
-        recommendations=json_safe(result.assessment.recommendations),
+        recommendations=json_safe(redact_urls_in_payload(result.assessment.recommendations)),
     )
     db.add(scan)
     db.flush()
@@ -280,7 +281,7 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
                 title=finding.title,
                 description=finding.description,
                 recommendation=finding.recommendation,
-                evidence=json_safe(finding.evidence),
+                evidence=json_safe(redact_urls_in_payload(finding.evidence)),
                 score_impact=finding.score,
                 source=finding.source,
             )
@@ -291,8 +292,8 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
             RedirectRecord(
                 scan_id=scan.id,
                 hop_index=hop["hop_index"],
-                from_url=hop["from_url"][:2048],
-                to_url=hop["to_url"][:2048],
+                from_url=redact_sensitive_url(hop["from_url"][:2048]),
+                to_url=redact_sensitive_url(hop["to_url"][:2048]),
                 status_code=hop.get("status_code"),
                 blocked=bool(hop.get("blocked")),
                 block_reason=hop.get("block_reason"),
@@ -317,7 +318,7 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
                 rdap_available=bool(data.get("rdap_available")),
                 dns_available=bool(data.get("dns_available")),
                 source=data.get("source", "rdap"),
-                raw=json_safe(data.get("raw", {})),
+                raw=json_safe(redact_urls_in_payload(data.get("raw", {}))),
             )
         )
 
@@ -330,8 +331,8 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
                 malicious=provider.get("malicious"),
                 detections=provider.get("detections"),
                 total_engines=provider.get("total_engines"),
-                detail=provider.get("detail"),
-                raw=json_safe(provider.get("raw", {})),
+                detail=redact_urls_in_payload(provider.get("detail")),
+                raw=json_safe(redact_urls_in_payload(provider.get("raw", {}))),
             )
         )
 
@@ -461,6 +462,56 @@ def scan_detail(scan: Scan) -> dict:
     return data
 
 
+def scan_preview(scan: Scan) -> dict:
+    """Sanitised page preview for a saved scan. Never returns raw HTML."""
+    technical = scan.technical or {}
+    content = technical.get("content") if isinstance(technical, dict) else None
+    preview = content.get("preview") if isinstance(content, dict) else None
+
+    payload = {
+        "scan_id": scan.id,
+        "domain": scan.domain,
+        "requested_url": scan.normalized_url,
+        "final_url": scan.final_url,
+        "retrieved_at": scan.created_at,
+        "limitations": scan.unavailable_checks or [],
+        "http_status": (preview or {}).get("http_status"),
+        "available": False,
+        "reason": None,
+    }
+    if not preview:
+        if scan.status != "completed":
+            payload["reason"] = (
+                "The page could not be retrieved for this scan, so there is no content to preview. "
+                "This is not a safety result."
+            )
+        else:
+            payload["reason"] = (
+                "This scan was saved before page previews were recorded. Run the scan again to capture the "
+                "page content."
+            )
+        return payload
+
+    payload.update(
+        {
+            "available": True,
+            "inaccessible": not preview.get("text") and not preview.get("headings"),
+            "title": preview.get("title"),
+            "description": preview.get("description"),
+            "language": preview.get("language"),
+            "headings": preview.get("headings", []),
+            "text": preview.get("text", ""),
+            "links": preview.get("links", []),
+            "resource_domains": preview.get("resource_domains", []),
+            "forms": preview.get("forms", []),
+            "canonical_url": preview.get("canonical_url"),
+            "favicon_url": preview.get("favicon_url"),
+            "observations": preview.get("observations", []),
+        }
+    )
+    return payload
+
+
 def public_scan_payload(result: AnalysisResult) -> dict:
     top_findings = result.assessment.findings[:12]
     return {
@@ -566,13 +617,19 @@ def finding_counts_for(db: Session, scan_ids: list[str]) -> dict[str, tuple[int,
 
 
 def delete_scan(db: Session, scan: Scan) -> None:
+    from app.services import screenshot_service
+
+    screenshot_service.delete_for_scan(db, scan.id)
     db.delete(scan)
     db.commit()
 
 
 def clear_history(db: Session, user_id: str) -> int:
+    from app.services import screenshot_service
+
     scans = list(db.execute(select(Scan).where(Scan.user_id == user_id)).scalars())
     for scan in scans:
+        screenshot_service.delete_for_scan(db, scan.id)
         db.delete(scan)
     db.commit()
     return len(scans)

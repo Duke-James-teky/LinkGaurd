@@ -10,18 +10,20 @@ from starlette.responses import JSONResponse, Response
 
 from app.core.config import settings
 from app.core.metrics import metrics
-from app.core.security import CSRF_COOKIE, CSRF_HEADER
+from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, CSRF_HEADER, REFRESH_COOKIE
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 CSRF_EXEMPT_PREFIXES = ("/api/v1/public/",)
 CSRF_EXEMPT_PATHS = {
     "/api/v1/auth/login",
     "/api/v1/auth/register",
-    "/api/v1/auth/refresh",
+    # Google sign-in arrives before a LinkGuard session exists. It is protected
+    # by the Google ID token itself, like the password login endpoint.
+    "/api/v1/auth/google",
     "/api/v1/auth/forgot-password",
     "/api/v1/auth/reset-password",
     "/api/v1/auth/verify-email",
-    "/api/v1/auth/resend-verification",
+    "/api/v1/webhooks/paystack",
 }
 
 
@@ -31,7 +33,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-        response.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
+        response.headers.setdefault(
+            "Permissions-Policy", "camera=(self), microphone=(self), geolocation=()"
+        )
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
@@ -48,13 +52,11 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 
 class CSRFMiddleware(BaseHTTPMiddleware):
-    """Origin verification plus double-submit cookie checks for mutations."""
+    """Origin verification plus double-submit cookie checks for cookie sessions."""
 
     async def dispatch(self, request: Request, call_next) -> Response:
         is_mutation = request.method in UNSAFE_METHODS and request.url.path.startswith("/api/v1")
 
-        # Browsers always send Origin on unsafe methods. A cross-site value means
-        # the request did not come from the application, whatever cookie it carries.
         if is_mutation and request.headers.get("origin"):
             origin = request.headers["origin"].rstrip("/")
             allowed = {value.rstrip("/") for value in settings.cors_origin_list}
@@ -69,15 +71,19 @@ class CSRFMiddleware(BaseHTTPMiddleware):
                     },
                 )
 
-        if (
+        has_session_cookie = bool(
+            request.cookies.get(ACCESS_COOKIE) or request.cookies.get(REFRESH_COOKIE)
+        )
+        requires_csrf = (
             is_mutation
+            and has_session_cookie
             and request.url.path not in CSRF_EXEMPT_PATHS
             and not request.url.path.startswith(CSRF_EXEMPT_PREFIXES)
-            and request.cookies.get(CSRF_COOKIE)
-        ):
+        )
+        if requires_csrf:
             header_token = request.headers.get(CSRF_HEADER, "")
             cookie_token = request.cookies.get(CSRF_COOKIE, "")
-            if not header_token or not hmac.compare_digest(header_token, cookie_token):
+            if not header_token or not cookie_token or not hmac.compare_digest(header_token, cookie_token):
                 return JSONResponse(
                     status_code=403,
                     content={

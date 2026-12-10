@@ -25,6 +25,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 900,
   },
   test: {
+    include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
+    exclude: ['e2e/**'],
     environment: 'jsdom',
     globals: true,
   },

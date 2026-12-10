@@ -24,7 +24,9 @@ class User(Base, TimestampMixin):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True, nullable=False)
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    # Nullable because Google-created accounts have no local password. Password
+    # login and password change refuse an account whose hash is empty.
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
     role: Mapped[str] = mapped_column(String(20), default="user", nullable=False, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
@@ -42,6 +44,10 @@ class User(Base, TimestampMixin):
     def is_admin(self) -> bool:
         return self.role == "admin"
 
+    @property
+    def has_password(self) -> bool:
+        return bool(self.password_hash)
+
 
 class Profile(Base, TimestampMixin):
     __tablename__ = "profiles"
@@ -55,6 +61,9 @@ class Profile(Base, TimestampMixin):
     bio: Mapped[str | None] = mapped_column(Text, nullable=True)
     security_goal: Mapped[str | None] = mapped_column(String(200), nullable=True)
     timezone: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    phone_number: Mapped[str | None] = mapped_column(String(16), nullable=True, index=True)
+    phone_verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    sms_security_alerts: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     user: Mapped[User] = relationship(back_populates="profile")
 
@@ -133,6 +142,21 @@ class PasswordResetToken(_OneTimeToken):
 
 class EmailVerificationToken(_OneTimeToken):
     __tablename__ = "email_verification_tokens"
+
+
+class PhoneVerificationToken(Base):
+    __tablename__ = "phone_verification_tokens"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    phone_number: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
 
 
 def generate_referral_code() -> str:

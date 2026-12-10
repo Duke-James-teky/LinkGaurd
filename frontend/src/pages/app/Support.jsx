@@ -163,7 +163,7 @@ export default function Support() {
                 <li key={ticket.id}>
                   <Link
                     to={`/app/profile/support/${ticket.id}`}
-                    className="block rounded-xl border border-edge bg-white/[0.045] p-4 transition hover:border-accent-300"
+                    className="block rounded-xl border border-edge bg-tint p-4 transition hover:border-accent-300"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone={STATUS_TONES[ticket.status] || 'neutral'}>
@@ -204,7 +204,7 @@ export default function Support() {
               Chat with support
             </Button>
           ) : (
-            <p className="mt-2 text-xs text-slate-500">Support contact is not configured on this deployment.</p>
+            <p className="mt-2 text-xs text-slate-500">The support number is unavailable right now.</p>
           )}
           <p className="mt-3 text-[11px] leading-5 text-slate-500">
             LinkGuard staff will never ask for your password, bank PIN, OTP or full card details.
