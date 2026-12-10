@@ -1,6 +1,8 @@
 """Rate limiting backed by Redis when available, otherwise process memory."""
 from __future__ import annotations
 
+import ipaddress
+
 from fastapi import Request
 
 from app.core.cache import cache
@@ -9,28 +11,33 @@ from app.core.errors import RateLimitError
 
 
 def client_ip(request: Request) -> str:
-    """Best-effort client address.
+    """Return the peer address, trusting a forwarded address only from an allow-listed proxy."""
+    peer = request.client.host if request.client and request.client.host else None
+    if not peer:
+        return "unknown"
 
-    Proxy headers are only trusted when the reverse proxy is ours (Docker,
-    Render, Cloudflare). The left-most X-Forwarded-For entry is the client.
-    """
     if settings.trust_proxy_headers:
-        # Cloudflare overwrites CF-Connecting-IP at its edge. Prefer it over
-        # X-Forwarded-For, whose left-most value can be supplied by a caller.
-        real_ip = request.headers.get("cf-connecting-ip")
-        if real_ip:
-            return real_ip.strip()
-        real_ip = request.headers.get("x-real-ip")
-        if real_ip:
-            return real_ip.strip()
-        forwarded = request.headers.get("x-forwarded-for")
-        if forwarded:
-            first = forwarded.split(",")[0].strip()
-            if first:
-                return first
-    if request.client and request.client.host:
-        return request.client.host
-    return "unknown"
+        try:
+            peer_address = ipaddress.ip_address(peer)
+        except ValueError:
+            peer_address = None
+
+        trusted = peer_address is not None and any(
+            peer_address in network for network in settings.trusted_proxy_networks
+        )
+        if trusted:
+            forwarded = request.headers.get(settings.trusted_proxy_client_ip_header, "").strip()
+            if forwarded:
+                try:
+                    return str(ipaddress.ip_address(forwarded))
+                except ValueError:
+                    # A malformed proxy header must never replace the known peer.
+                    pass
+
+    # If the proxy is not explicitly allow-listed, caller-supplied forwarding
+    # headers are ignored. This may group traffic by proxy IP, but cannot be
+    # bypassed by spoofing X-Real-IP or CF-Connecting-IP.
+    return peer
 
 
 def check_rate_limit(scope: str, identifier: str, limit: int, window_seconds: int) -> None:
