@@ -182,3 +182,60 @@ def test_scan_persistence_redacts_sensitive_query_values(user_client, monkeypatc
 
     redirect = body["redirects"][0]
     assert "private-token" not in redirect["to_url"]
+
+
+def test_qr_dangerous_payload_is_classified_without_fetching_it(user_client, monkeypatch):
+    async def fail_if_called(_url: str):
+        raise AssertionError("Dangerous QR payload must never reach the URL scanner.")
+
+    monkeypatch.setattr("app.api.v1.qr.analyze_url", fail_if_called)
+    response = user_client.post(
+        "/api/v1/qr/scan",
+        data={"payload": "javascript:alert(1)"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["payload_type"] == "dangerous"
+    assert body["scan"] is None
+    assert body["saved_scan_id"] is None
+    assert "will not process it" in body["warning"]
+
+
+def test_qr_url_payload_runs_through_the_regular_scan_pipeline(user_client, monkeypatch):
+    async def _fake(url: str):
+        return fake_analysis(url)
+
+    monkeypatch.setattr("app.api.v1.qr.analyze_url", _fake)
+    response = user_client.post(
+        "/api/v1/qr/scan",
+        data={
+            "payload": "https://paypal-secure-login.xyz/signin",
+            "scan_now": "true",
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["payload_type"] == "url"
+    assert body["decoded"] is False
+    assert body["scan"] is not None
+    assert body["saved_scan_id"] == body["scan"]["id"]
+    history = user_client.get("/api/v1/scans", params={"search": "paypal"})
+    assert history.status_code == 200
+    assert history.json()["pagination"]["total"] == 1
+
+
+def test_qr_decode_only_classifies_a_contact_action_without_saving_a_scan(user_client):
+    response = user_client.post(
+        "/api/v1/qr/decode",
+        json={"payload": "mailto:security@example.com"},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["payload_type"] == "action"
+    assert body["scan"] is None
+    assert body["saved_scan_id"] is None
+    assert "call, message or email" in body["warning"]
+
