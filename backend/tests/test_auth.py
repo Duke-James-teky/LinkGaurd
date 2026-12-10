@@ -204,3 +204,11 @@ def test_google_only_account_must_reauthenticate_before_deletion(user_client):
     )
     assert response.status_code == 422, response.text
     assert response.json()["error"]["code"] == "password_required"
+
+
+def test_csrf_rejects_authenticated_mutation_when_csrf_cookie_is_missing(user_client):
+    # The access cookie alone must never make a browser mutation CSRF-exempt.
+    user_client.cookies.delete("lg_csrf")
+    response = user_client.post("/api/v1/users/me/onboarding/restart")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "csrf_failed"
