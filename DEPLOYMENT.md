@@ -4,17 +4,17 @@ This repository is prepared for a native Render deployment. It does not use Dock
 
 ## 1. Render service layout
 
-Create the services from the reviewed integration branches only after local checks pass and the owner approves deployment.
+Do not create or change production services until the owner explicitly approves deployment. This is a single monorepo: the API and frontend must deploy from the same release branch and commit. The current `pre-production-review-2026-12-10` branch is for review only. After the review pull request is approved and merged, use `main` for both production services.
 
 ### API — native Python Web Service
 
 - Repository: `Duke-James-teky/LinkGaurd`
-- Branch: `backend/production-integrations` after review (eventual production branch is `main`)
+- Branch: `main` after the pre-production review pull request is approved and merged
 - Root directory: repository root (leave blank)
 - Runtime: **Python**
 - Build command: `pip install -r backend/requirements.txt`
 - Start command: `cd backend && alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Health check: `/health`
+- Health check: `/health/ready` (checks database readiness)
 - Python version: repository root `.python-version` (3.13)
 
 Do not choose Docker. The root directory is intentionally left blank so Render can see the repository-level `.python-version`, while the build and start commands enter the backend folder as required.
@@ -22,7 +22,7 @@ Do not choose Docker. The root directory is intentionally left blank so Render c
 ### Frontend — Render Static Site
 
 - Repository: `Duke-James-teky/LinkGaurd`
-- Branch: `frontend/production-integrations` after review (eventual production branch is `main`)
+- Branch: `main` after the pre-production review pull request is approved and merged
 - Root directory: `frontend`
 - Build command: `npm ci && npm run build`
 - Publish directory: `dist`
@@ -142,7 +142,7 @@ No API provider credentials belong in frontend environment variables.
 
 ## 4. Required local checks
 
-Run these before asking to merge either branch:
+Run these before approving and merging the pre-production review pull request:
 
 ```powershell
 # Backend
@@ -159,7 +159,7 @@ npm test
 npm run build
 ```
 
-The frontend package includes Vitest and Playwright dependencies. Run `npm test` for unit tests; the Playwright browser suite should be run after its local browser/runtime setup is verified.
+The frontend package includes Vitest and Playwright dependencies. Run `npm test` for unit tests and `npm run test:e2e` for the browser suite after Chromium is installed. CI also performs a fresh SQLite Alembic migration smoke test.
 
 ## 5. Production go-live gates
 
