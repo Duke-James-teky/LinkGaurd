@@ -65,7 +65,9 @@ The authoritative complete list of backend variable names and local defaults is 
 - `PASSWORD_MIN_LENGTH`
 - `FRONTEND_URL=https://<frontend-host>`
 - `CORS_ORIGINS=https://<frontend-host>` — exact origins, comma-separated only when needed; never use `*`.
-- `TRUST_PROXY_HEADERS=true` — only behind Render's trusted proxy.
+- `TRUST_PROXY_HEADERS=true` — only when the API is behind a proxy whose source IP ranges are explicitly listed in `TRUSTED_PROXY_IPS`.
+- `TRUSTED_PROXY_IPS` — comma-separated exact proxy IPs/CIDRs. Forwarded IP headers are ignored unless the immediate peer matches this allowlist.
+- `TRUSTED_PROXY_CLIENT_IP_HEADER=x-real-ip` — use only a single-valued header that the trusted proxy overwrites; use `cf-connecting-ip` when the immediate trusted proxy is Cloudflare. Leave the allowlist empty until the proxy source ranges are confirmed; the API will then use the direct peer address.
 
 ### Database and migrations
 
