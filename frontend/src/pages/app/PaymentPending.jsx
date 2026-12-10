@@ -63,18 +63,23 @@ export default function PaymentPending() {
   const { config } = useConfig()
   const queryClient = useQueryClient()
 
-  const { data: payments, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ['subscriptions', 'payments'],
-    queryFn: () => api.get('/subscriptions/payments?page_size=20'),
+  const { data: payment, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: paymentId
+      ? ['subscriptions', 'payment', paymentId]
+      : ['subscriptions', 'payments', 'latest'],
+    queryFn: async () => {
+      if (paymentId) return api.get(`/subscriptions/payments/${encodeURIComponent(paymentId)}`)
+      const result = await api.get('/subscriptions/payments?page_size=1')
+      return result.items?.[0] || null
+    },
     refetchOnWindowFocus: false,
   })
-
-  const payment = payments?.items?.find((item) => item.id === paymentId) || payments?.items?.[0]
   const verify = useMutation({
     mutationFn: (reference) => api.post('/subscriptions/payments/verify', { reference }),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['subscriptions', 'payments'] }),
+        queryClient.invalidateQueries({ queryKey: ['subscriptions', 'payment', paymentId] }),
         queryClient.invalidateQueries({ queryKey: ['subscriptions', 'me'] }),
       ])
       await refetch()
