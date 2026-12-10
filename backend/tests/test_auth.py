@@ -2,6 +2,19 @@
 from __future__ import annotations
 
 from tests.conftest import SAFE_PASSWORD
+from datetime import date
+
+from sqlalchemy import select
+
+from app.db.session import SessionLocal
+from app.models.feedback import FeedbackTicket
+from app.models.identity import AuthIdentity
+from app.models.media import AssistantImageQuota
+from app.models.notification import Notification
+from app.models.quiz import QuizSession
+from app.models.scan import QrScan, Scan
+from app.models.subscription import Subscription
+from app.models.user import LearningProgress, User
 
 
 def test_register_login_and_session(client):
@@ -113,3 +126,79 @@ def test_onboarding_progress_is_persisted(user_client):
     restart = user_client.post("/api/v1/users/me/onboarding/restart")
     assert restart.json()["current_step"] == 0
     assert restart.json()["completed"] is False
+
+
+def test_account_deletion_removes_user_owned_records(user_client):
+    user_id = user_client.user_id
+    with SessionLocal() as db:
+        db.add(
+            AuthIdentity(
+                user_id=user_id,
+                provider="google",
+                provider_subject="google-subject-for-deletion-test",
+                provider_email=user_client.user_email,
+            )
+        )
+        db.add(
+            Scan(
+                user_id=user_id,
+                target_url="https://example.com/?token=secret",
+                normalized_url="https://example.com/?token=secret",
+                domain="example.com",
+                scheme="https",
+                verdict_label="No major threats detected",
+                summary="Test scan",
+            )
+        )
+        db.add(QrScan(user_id=user_id, payload="https://example.com", payload_type="url"))
+        db.add(QuizSession(user_id=user_id))
+        db.add(Notification(user_id=user_id, title="Test", body="Test notification"))
+        db.add(
+            FeedbackTicket(
+                ticket_number="LG-DELETE-TEST",
+                user_id=user_id,
+                category="general",
+                subject="Deletion test",
+                message="This ticket should be deleted.",
+            )
+        )
+        db.add(AssistantImageQuota(user_id=user_id, day=date.today(), used=1))
+        db.commit()
+
+    response = user_client.delete(
+        "/api/v1/users/me",
+        json={"password": SAFE_PASSWORD, "confirm": "DELETE"},
+    )
+    assert response.status_code == 200, response.text
+
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        assert user is not None
+        assert user.deleted_at is not None
+        assert user.is_active is False
+        assert user.email.endswith("@deleted.invalid")
+        assert db.scalar(select(AuthIdentity.id).where(AuthIdentity.user_id == user_id)) is None
+        assert db.scalar(select(Scan.id).where(Scan.user_id == user_id)) is None
+        assert db.scalar(select(QrScan.id).where(QrScan.user_id == user_id)) is None
+        assert db.scalar(select(QuizSession.id).where(QuizSession.user_id == user_id)) is None
+        assert db.scalar(select(Notification.id).where(Notification.user_id == user_id)) is None
+        assert db.scalar(select(FeedbackTicket.id).where(FeedbackTicket.user_id == user_id)) is None
+        assert db.scalar(select(AssistantImageQuota.id).where(AssistantImageQuota.user_id == user_id)) is None
+        assert db.scalar(select(LearningProgress.id).where(LearningProgress.user_id == user_id)) is None
+        assert db.scalar(select(Subscription.id).where(Subscription.user_id == user_id)) is None
+
+
+def test_google_only_account_must_reauthenticate_before_deletion(user_client):
+    user_id = user_client.user_id
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        assert user is not None
+        user.password_hash = None
+        db.commit()
+
+    response = user_client.delete(
+        "/api/v1/users/me",
+        json={"password": "", "confirm": "DELETE"},
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["error"]["code"] == "password_required"
