@@ -32,7 +32,6 @@ function TechnicalValue({ value }) {
 
 function FeedbackModal({ open, onClose, scan }) {
   const toast = useToast()
-  const { config } = useConfig()
   const [category, setCategory] = useState('false_positive')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -109,6 +108,7 @@ function FeedbackModal({ open, onClose, scan }) {
 
 export default function ScanDetailView({ scan, showBack = false, onDelete }) {
   const toast = useToast()
+  const { config } = useConfig()
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const tone = riskTone(scan.risk_band)
