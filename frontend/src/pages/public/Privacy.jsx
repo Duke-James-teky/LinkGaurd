@@ -16,7 +16,7 @@ const SECTIONS = [
     body: [
       'Account details: your name, email address, a one-way hash of your password, and whether your email address is verified.',
       'Optional profile details you choose to add: country, headline, short bio, security goal and phone number. Phone numbers are used only for optional SMS security alerts when you turn them on.',
-      'Scan details: the address you submit, the domain, the result of the checks, findings, timestamps and the risk score. This includes scans you keep in your history.',
+      'Scan details: the URL you submit, the domain, check results, findings, timestamps and risk score. Credential-like query values and URL fragments are redacted before scan records are saved. The live scan request may still send the submitted URL to configured reputation providers as described below.',
       'Learning details: lessons you mark complete, quiz attempts and results, streaks and progress.',
       'Assistant details: the messages you send to the assistant, the recent turns of that conversation, and redacted scan facts when you open the assistant from a scan result.',
       'Support details: the content of tickets you open and any attachment you add.',
@@ -39,10 +39,8 @@ const SECTIONS = [
     id: 'ai',
     title: 'The AI assistant and Google Gemini',
     body: [
-      'The assistant is powered by a Google Gemini model. The request goes from the LinkGuard server to Google. Your browser never receives the provider key.',
-      'When you use the assistant, LinkGuard sends your message, the recent turns of the same conversation, and, if you opened it from a scan, redacted facts about that scan: domain, score, band, verdict, finding titles, checks that ran, checks that did not run, certificate issuer, domain age and redirect count.',
-      'LinkGuard does not send your password, session cookies, payment details, full URL with its query string, or another person’s records to the provider.',
-      'Google’s free tier for the Gemini API states that API input and output may be used to improve Google products and may be reviewed by humans. Do not type secrets, passwords, one-time codes or private documents into the assistant.',
+      'The LinkGuard Assistant's external AI provider is currently disabled while provider eligibility and privacy requirements are reviewed. Assistant messages and images are not sent to Gemini or another external AI model while this gate is off.',
+      'If an eligible provider is approved and enabled later, LinkGuard will update this policy before activation to identify the provider, explain the data sent and describe the applicable provider terms.',
       'The assistant cannot change your account, a scan verdict or a score. A scan verdict always comes from the LinkGuard scanning engine.',
     ],
   },
@@ -50,7 +48,10 @@ const SECTIONS = [
     id: 'sharing',
     title: 'Who we share data with',
     body: [
-      'Google (Gemini API) for assistant answers when the assistant is enabled.',
+      'Google Safe Browsing receives submitted URLs for reputation checks when its integration is configured. Google processes those requests under its applicable service terms.',
+      'VirusTotal receives an encoded URL identifier for lookup of an existing report when its integration is configured. LinkGuard does not automatically submit a new URL to VirusTotal.',
+      'The destination website receives the scan request from LinkGuard’s server. Domain-registration and DNS services receive domain lookup requests.',
+      'An external AI provider is not currently enabled for the LinkGuard Assistant. If this changes, this policy will be updated before the provider is activated.',
       'Brevo for account email such as verification and password-reset messages, when email delivery is configured.',
       'Cloudinary for the storage of private support attachments, when configured.',
       'Paystack for card and transfer payments, only when paid plans are open.',
@@ -62,7 +63,7 @@ const SECTIONS = [
     id: 'transfers',
     title: 'International transfers',
     body: [
-      'Some providers process data outside Nigeria, including Google, Brevo, Cloudinary and Paystack. Where that happens, the transfer relies on the provider’s contractual safeguards and the conditions set by the Nigeria Data Protection Act 2023.',
+      'Some providers may process data outside Nigeria, including Google Safe Browsing, VirusTotal, Brevo, Cloudinary and Paystack when those integrations are configured. The locations and safeguards applicable to each provider must be confirmed before production launch.'
     ],
   },
   {
@@ -70,8 +71,7 @@ const SECTIONS = [
     title: 'How long we keep data',
     body: [
       'We keep personal data only for as long as it is needed for the purposes above, or as the law requires.',
-      'When you delete your account, your profile, scans, tickets, attachments and learning records are removed or anonymised, and your sessions end immediately.',
-      'Security audit and payment records are kept in a form that no longer identifies you, so that financial and security records stay complete.',
+      'When you request account deletion, LinkGuard disables the account and replaces its direct account identifiers. Some records may remain associated with a pseudonymous account identifier for service integrity, security, legal or financial recordkeeping. The exact deletion and retention schedule must be confirmed before this policy is published.',
     ],
   },
   {
@@ -125,7 +125,7 @@ export default function Privacy() {
           <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
             What LinkGuard collects, why it uses it, who it shares it with, and the choices you have.
           </p>
-          <p className="mt-2 text-xs text-slate-500">Version 2026-12-09 · Last updated 9 December 2026</p>
+          <p className="mt-2 text-xs text-slate-500">Version 2026-12-10 · Last updated 10 December 2026</p>
         </div>
       </section>
 
