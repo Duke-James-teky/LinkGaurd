@@ -5,6 +5,7 @@ import pytest
 
 from app.core.errors import ScanError
 from app.services.url_validation_service import normalize_url
+from app.services.url_utils import redact_sensitive_url
 
 
 @pytest.mark.parametrize(
@@ -95,3 +96,12 @@ def test_long_url_rejected():
 def test_registrable_domain_handles_country_suffixes():
     target = normalize_url("https://login.gtbank.com.ng/secure")
     assert target.registrable_domain == "gtbank.com.ng"
+
+
+def test_sensitive_query_values_are_redacted_for_bare_domains():
+    safe = redact_sensitive_url("example.com/login?token=private&campaign=spring#access_token=fragment")
+    assert safe.startswith("https://example.com/login?")
+    assert "private" not in safe
+    assert "fragment" not in safe
+    assert "campaign=spring" in safe
+    assert "%5BREDACTED%5D" in safe
