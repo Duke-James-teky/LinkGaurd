@@ -10,7 +10,7 @@ from starlette.responses import JSONResponse, Response
 
 from app.core.config import settings
 from app.core.metrics import metrics
-from app.core.security import CSRF_COOKIE, CSRF_HEADER
+from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, CSRF_HEADER, REFRESH_COOKIE
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 CSRF_EXEMPT_PREFIXES = ("/api/v1/public/",)
@@ -54,7 +54,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 
 class CSRFMiddleware(BaseHTTPMiddleware):
-    """Origin verification plus double-submit cookie checks for mutations."""
+    """Origin verification plus double-submit cookie checks for cookie sessions."""
 
     async def dispatch(self, request: Request, call_next) -> Response:
         is_mutation = request.method in UNSAFE_METHODS and request.url.path.startswith("/api/v1")
@@ -73,15 +73,19 @@ class CSRFMiddleware(BaseHTTPMiddleware):
                     },
                 )
 
-        if (
+        has_session_cookie = bool(
+            request.cookies.get(ACCESS_COOKIE) or request.cookies.get(REFRESH_COOKIE)
+        )
+        requires_csrf = (
             is_mutation
+            and has_session_cookie
             and request.url.path not in CSRF_EXEMPT_PATHS
             and not request.url.path.startswith(CSRF_EXEMPT_PREFIXES)
-            and request.cookies.get(CSRF_COOKIE)
-        ):
+        )
+        if requires_csrf:
             header_token = request.headers.get(CSRF_HEADER, "")
             cookie_token = request.cookies.get(CSRF_COOKIE, "")
-            if not header_token or not hmac.compare_digest(header_token, cookie_token):
+            if not header_token or not cookie_token or not hmac.compare_digest(header_token, cookie_token):
                 return JSONResponse(
                     status_code=403,
                     content={
