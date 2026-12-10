@@ -18,7 +18,7 @@ const SECTIONS = [
       'Optional profile details you choose to add: country, headline, short bio, security goal and phone number. Phone numbers are used only for optional SMS security alerts when you turn them on.',
       'Scan details: the URL you submit, the domain, check results, findings, timestamps and risk score. Credential-like query values and URL fragments are redacted before scan records are saved. The live scan request may still send the submitted URL to configured reputation providers as described below.',
       'Learning details: lessons you mark complete, quiz attempts and results, streaks and progress.',
-      'Assistant details: the messages you send to the assistant, the recent turns of that conversation, and redacted scan facts when you open the assistant from a scan result.',
+      'Assistant details: messages and recent turns are processed by LinkGuard to prepare a response during your current session. Conversations are not saved as account history. No external AI model receives these messages while the provider gate is off.',
       'Support details: the content of tickets you open and any attachment you add.',
       'Technical details: IP address, browser type and time of requests, kept in security and audit logs to protect the service and investigate abuse.',
       'Payment details: when paid plans are open, Paystack processes the payment and LinkGuard keeps the reference, plan and status. LinkGuard does not receive or store your card number.',
