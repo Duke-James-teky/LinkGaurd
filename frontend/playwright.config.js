@@ -1,4 +1,3 @@
-import process from 'node:process'
 import { defineConfig } from '@playwright/test'
 
 const e2ePort = 4174
