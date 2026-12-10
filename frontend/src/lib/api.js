@@ -103,7 +103,7 @@ async function refreshSession() {
           credentials: 'include',
           headers,
         })
-      } catch (error) {
+      } catch {
         throw new ApiError('The LinkGuard service could not be reached. Check your connection and try again.', {
           code: 'network_error',
         })
