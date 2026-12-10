@@ -197,7 +197,7 @@ class Settings(BaseSettings):
     # Observability
     sentry_dsn: str = ""
     sentry_traces_sample_rate: float = 0.0
-    metrics_enabled: bool = True
+    metrics_enabled: bool = False
 
     # Schema and seed control
     auto_create_tables: bool = True
