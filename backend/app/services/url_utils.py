@@ -37,16 +37,20 @@ def redact_sensitive_url(value: str) -> str:
     if not isinstance(value, str) or not value:
         return value
     try:
-        parts = urlsplit(value)
+        candidate = value
+        if not candidate.lstrip().lower().startswith(("http://", "https://")):
+            candidate = f"https://{candidate.lstrip('/')}" if not candidate.startswith("//") else f"https:{candidate}"
+        parts = urlsplit(candidate)
         if parts.scheme.lower() not in {"http", "https"} or not parts.netloc:
             return value
         query = [
             (key, "[REDACTED]" if SENSITIVE_QUERY_PARAMETER.fullmatch(key.strip()) else item)
             for key, item in parse_qsl(parts.query, keep_blank_values=True)
         ]
-        return urlunsplit(
+        redacted = urlunsplit(
             (parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), "")
         )
+        return redacted if value.lstrip().lower().startswith(("http://", "https://")) else redacted
     except (TypeError, ValueError):
         return value
 
