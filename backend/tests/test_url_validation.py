@@ -1,9 +1,11 @@
 """SSRF and URL validation tests."""
 from __future__ import annotations
 
+import httpx
 import pytest
 
 from app.core.errors import ScanError
+from app.services.redirect_analysis_service import _stream_get
 from app.services.url_utils import redact_sensitive_url
 from app.services.url_validation_service import normalize_url
 
@@ -105,3 +107,53 @@ def test_sensitive_query_values_are_redacted_for_bare_domains():
     assert "fragment" not in safe
     assert "campaign=spring" in safe
     assert "%5BREDACTED%5D" in safe
+
+
+@pytest.mark.asyncio
+async def test_scanner_connects_to_validated_ip_but_preserves_host_and_tls_sni():
+    target = normalize_url("https://example.com/path?check=1")
+    target.resolved_ips = ["93.184.216.34"]
+
+    async def handler(request):
+        assert request.url.host == "93.184.216.34"
+        assert request.headers["host"] == "example.com"
+        assert request.extensions["sni_hostname"] == b"example.com"
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html; charset=utf-8"},
+            content=b"<html><title>Example</title></html>",
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        status, headers, body, connected_ip = await _stream_get(client, target)
+
+    assert status == 200
+    assert headers["content-type"].startswith("text/html")
+    assert b"Example" in body
+    assert connected_ip == "93.184.216.34"
+
+
+@pytest.mark.asyncio
+async def test_scanner_pins_ipv6_address_in_request_url():
+    target = normalize_url("https://example.com/")
+    target.resolved_ips = ["2606:4700:4700::1111"]
+
+    async def handler(request):
+        assert request.url.host == "2606:4700:4700::1111"
+        assert request.headers["host"] == "example.com"
+        assert request.extensions["sni_hostname"] == b"example.com"
+        return httpx.Response(200, content=b"ok")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        _, _, _, connected_ip = await _stream_get(client, target)
+
+    assert connected_ip == "2606:4700:4700::1111"
+
+
+def test_scanner_refuses_to_fetch_without_a_validated_dns_address():
+    from app.services.redirect_analysis_service import _pinned_request_details
+
+    target = normalize_url("https://example.com/")
+    with pytest.raises(ScanError) as exc:
+        _pinned_request_details(target)
+    assert exc.value.code == "dns_unverified"
