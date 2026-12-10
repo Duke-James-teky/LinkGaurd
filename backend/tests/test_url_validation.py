@@ -4,8 +4,8 @@ from __future__ import annotations
 import pytest
 
 from app.core.errors import ScanError
-from app.services.url_validation_service import normalize_url
 from app.services.url_utils import redact_sensitive_url
+from app.services.url_validation_service import normalize_url
 
 
 @pytest.mark.parametrize(
