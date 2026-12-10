@@ -58,14 +58,25 @@ def redact_sensitive_url(value: str) -> str:
 
 
 def redact_urls_in_payload(value):
-    """Recursively redact absolute URLs embedded in persisted scan evidence."""
+    """Recursively redact credential-bearing URLs, including URLs inside text."""
     if isinstance(value, dict):
         return {key: redact_urls_in_payload(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [redact_urls_in_payload(item) for item in value]
-    if isinstance(value, str) and value.lstrip().lower().startswith(("http://", "https://")):
-        return redact_sensitive_url(value)
-    return value
+    if not isinstance(value, str):
+        return value
+
+    url_pattern = re.compile(r"https?://[^\\s<>\\x22'\\x60]+", re.IGNORECASE)
+
+    def replace_match(match):
+        candidate = match.group(0)
+        suffix = ""
+        while candidate and candidate[-1] in ".,);]}":
+            suffix = candidate[-1] + suffix
+            candidate = candidate[:-1]
+        return redact_sensitive_url(candidate) + suffix
+
+    return url_pattern.sub(replace_match, value)
 
 
 def is_ip_address(host: str) -> bool:
