@@ -625,8 +625,11 @@ def delete_scan(db: Session, scan: Scan) -> None:
 
 
 def clear_history(db: Session, user_id: str) -> int:
+    from app.services import screenshot_service
+
     scans = list(db.execute(select(Scan).where(Scan.user_id == user_id)).scalars())
     for scan in scans:
+        screenshot_service.delete_for_scan(db, scan.id)
         db.delete(scan)
     db.commit()
     return len(scans)
