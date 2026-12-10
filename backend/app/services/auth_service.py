@@ -243,7 +243,9 @@ def reset_password(db: Session, *, token: str, password: str, request=None) -> U
     if not user or user.deleted_at:
         raise ValidationAppError("This reset link is invalid or has expired.", code="token_invalid")
     record = db.scalar(
-        select(PasswordResetToken).where(PasswordResetToken.id == record.id)
+        select(PasswordResetToken)
+        .where(PasswordResetToken.id == record.id)
+        .execution_options(populate_existing=True)
     )
     if not record or not record.is_valid():
         raise ValidationAppError("This reset link is invalid or has expired.", code="token_invalid")
