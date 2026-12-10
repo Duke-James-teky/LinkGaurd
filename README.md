@@ -129,12 +129,12 @@ The intended Render layout is:
 
 **FastAPI API — Render Web Service**
 - Repository: `Duke-James-teky/LinkGaurd`
-- Branch: the reviewed backend integration branch, then `main` only after approval
+- Branch: `main` only after the pre-production review pull request is approved and merged. The API and frontend must use the same release commit.
 - Root directory: repository root
 - Runtime: Python
 - Build command: `pip install -r backend/requirements.txt`
 - Start command: `cd backend && alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Health check: `/health`
+- Health check: `/health/ready` (database readiness)
 - Python version: pinned by the repository root `.python-version` file.
 
 **React frontend — Render Static Site**
