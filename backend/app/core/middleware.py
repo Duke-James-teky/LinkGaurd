@@ -24,7 +24,6 @@ CSRF_EXEMPT_PATHS = {
     "/api/v1/auth/forgot-password",
     "/api/v1/auth/reset-password",
     "/api/v1/auth/verify-email",
-    "/api/v1/auth/resend-verification",
     "/api/v1/webhooks/paystack",
 }
 
