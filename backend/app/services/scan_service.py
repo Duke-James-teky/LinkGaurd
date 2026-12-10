@@ -26,8 +26,8 @@ from app.services.redirect_analysis_service import FetchResult, fetch_chain
 from app.services.risk_scoring_engine import DISCLAIMER, RiskAssessment, evaluate
 from app.services.threat_intelligence_service import check_threat_intelligence
 from app.services.url_analysis_service import analyze_structure
-from app.services.url_validation_service import Target, validate_target
 from app.services.url_utils import redact_sensitive_url, redact_urls_in_payload
+from app.services.url_validation_service import Target, validate_target
 from app.services.website_content_service import analyze_content
 
 logger = get_logger(__name__)
