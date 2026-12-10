@@ -35,8 +35,17 @@ export function AuthProvider({ children }) {
       setSession(null)
       queryClient.clear()
     }
+    const handleSessionRefreshed = (event) => {
+      if (event.detail && typeof event.detail === 'object') {
+        setSession(event.detail)
+      }
+    }
     window.addEventListener('linkguard:auth-expired', handleExpired)
-    return () => window.removeEventListener('linkguard:auth-expired', handleExpired)
+    window.addEventListener('linkguard:session-refreshed', handleSessionRefreshed)
+    return () => {
+      window.removeEventListener('linkguard:auth-expired', handleExpired)
+      window.removeEventListener('linkguard:session-refreshed', handleSessionRefreshed)
+    }
   }, [queryClient])
 
   const login = useCallback(
