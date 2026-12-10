@@ -46,7 +46,7 @@ export default function Learn() {
     queryFn: () => api.get('/education/tips/daily'),
   })
 
-  const params = new URLSearchParams({ page: String(page), page_size: '9' })
+  const params = new URLSearchParams({ page: String(page), page_size: '50' })
   if (category) params.set('category', category)
   if (difficulty) params.set('difficulty', difficulty)
   if (term) params.set('search', term)
