@@ -5,8 +5,6 @@ from datetime import datetime, timezone
 
 from sqlalchemy import select
 
-from tests.conftest import SAFE_PASSWORD
-
 from app.db.session import SessionLocal
 from app.models.feedback import FeedbackTicket
 from app.models.identity import AuthIdentity
@@ -16,6 +14,7 @@ from app.models.quiz import QuizSession
 from app.models.scan import QrScan, Scan
 from app.models.subscription import Subscription
 from app.models.user import LearningProgress, User
+from tests.conftest import SAFE_PASSWORD
 
 
 def test_register_login_and_session(client):
