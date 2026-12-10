@@ -398,8 +398,11 @@ def delete_account(db: Session, user: User, password: str, request=None) -> None
             payer_name=None,
             payer_bank=None,
             transaction_details=None,
+            gateway_response=None,
             authorization_url=None,
             access_code=None,
+            rejection_reason=None,
+            admin_note=None,
             verified_by=None,
         )
     )
