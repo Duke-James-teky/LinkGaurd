@@ -21,9 +21,11 @@ MULTI_LABEL_SUFFIXES = {
 
 
 SENSITIVE_QUERY_PARAMETER = re.compile(
-    r"^(?:access[_-]?token|refresh[_-]?token|id[_-]?token|token|auth|authorization|"
-    r"credential|password|passwd|secret|api[_-]?key|key|session(?:[_-]?id)?|sid|"
-    r"jwt|signature|sig|otp|code|state|email)$",
+    r"^(?:access[_-]?token|refresh[_-]?token|id[_-]?token|oauth[_-]?token|csrf[_-]?token|"
+    r"session[_-]?token|token|auth|authorization|credential|password|passwd|"
+    r"password[_-]?reset|client[_-]?secret|secret|api[_-]?key|private[_-]?key|"
+    r"access[_-]?key|key|session(?:[_-]?id)?|sid|jwt|signature|sig|otp|"
+    r"verification[_-]?code|code|state|relaystate|samlresponse|email)$",
     re.IGNORECASE,
 )
 
