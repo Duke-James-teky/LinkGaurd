@@ -218,6 +218,25 @@ def test_csrf_rejects_authenticated_mutation_when_csrf_cookie_is_missing(user_cl
 
 
 
+def test_refresh_requires_csrf_for_authenticated_user(user_client):
+    user_client.cookies.delete("lg_csrf")
+    response = user_client.post("/api/v1/auth/refresh")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "csrf_failed"
+
+
+def test_refresh_rotates_session_tokens_when_csrf_is_valid(user_client):
+    previous_access = user_client.cookies.get("lg_access")
+    previous_refresh = user_client.cookies.get("lg_refresh")
+
+    response = user_client.post("/api/v1/auth/refresh")
+
+    assert response.status_code == 200, response.text
+    assert user_client.cookies.get("lg_access") != previous_access
+    assert user_client.cookies.get("lg_refresh") != previous_refresh
+    assert user_client.get("/api/v1/auth/me").status_code == 200
+
+
 def test_resend_verification_requires_csrf_for_authenticated_user(user_client):
     user_client.cookies.delete("lg_csrf")
     response = user_client.post("/api/v1/auth/resend-verification")
