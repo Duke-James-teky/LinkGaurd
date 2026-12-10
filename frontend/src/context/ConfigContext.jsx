@@ -8,6 +8,7 @@ const FALLBACK = {
   premium_enabled: false,
   trial_days: 7,
   ai_assistant_enabled: false,
+  screenshot_available: false,
   whatsapp_number: '',
   whatsapp_link: '',
   support_message_template: 'Hello LinkGuard, I need assistance with my Premium subscription payment.',
