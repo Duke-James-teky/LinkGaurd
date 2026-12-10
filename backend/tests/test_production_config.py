@@ -19,3 +19,7 @@ def test_production_requires_seed_to_be_explicitly_disabled():
     with pytest.raises(ValidationError) as exc:
         Settings(environment="production", seed_on_startup=False)
     assert "SEED_ON_STARTUP must be false" not in str(exc.value)
+
+
+def test_public_metrics_are_disabled_by_default():
+    assert Settings().metrics_enabled is False
