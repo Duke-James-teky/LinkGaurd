@@ -261,12 +261,12 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
         verdict_label=result.assessment.verdict_label,
         summary=result.assessment.summary,
         status=result.status,
-        error_message=result.error,
+        error_message=redact_urls_in_payload(result.error),
         duration_ms=result.duration_ms,
         technical=json_safe(redact_urls_in_payload(result.technical)),
         checks_performed=json_safe(result.checks),
         unavailable_checks=json_safe(result.unavailable),
-        recommendations=json_safe(result.assessment.recommendations),
+        recommendations=json_safe(redact_urls_in_payload(result.assessment.recommendations)),
     )
     db.add(scan)
     db.flush()
@@ -331,7 +331,7 @@ def persist_scan(db: Session, result: AnalysisResult, user_id: str | None) -> Sc
                 malicious=provider.get("malicious"),
                 detections=provider.get("detections"),
                 total_engines=provider.get("total_engines"),
-                detail=provider.get("detail"),
+                detail=redact_urls_in_payload(provider.get("detail")),
                 raw=json_safe(redact_urls_in_payload(provider.get("raw", {}))),
             )
         )
