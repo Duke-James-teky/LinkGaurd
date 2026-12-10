@@ -4,7 +4,11 @@ import { api } from '../lib/api'
 import { Alert, Button, Modal } from './ui'
 import { formatDateTime } from '../lib/format'
 
-export default function ScreenshotViewer({ scan }) {
+export default function ScreenshotViewer({ scan, available = false }) {
+  if (!available) {
+    return <Alert tone="neutral">Temporary screenshot capture is not configured yet.</Alert>
+  }
+
   const [shot, setShot] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
