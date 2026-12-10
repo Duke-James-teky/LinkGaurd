@@ -110,6 +110,7 @@ class PublicConfigOut(BaseModel):
     premium_enabled: bool
     trial_days: int
     ai_assistant_enabled: bool = False
+    screenshot_available: bool = False
     whatsapp_number: str
     whatsapp_link: str
     support_message_template: str
