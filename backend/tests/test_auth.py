@@ -1,7 +1,7 @@
 """Authentication and authorisation tests."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 
@@ -162,7 +162,7 @@ def test_account_deletion_removes_user_owned_records(user_client):
                 message="This ticket should be deleted.",
             )
         )
-        db.add(AssistantImageQuota(user_id=user_id, day=datetime.now(timezone.utc).date(), used=1))
+        db.add(AssistantImageQuota(user_id=user_id, day=datetime.now(UTC).date(), used=1))
         db.commit()
 
     response = user_client.request(
