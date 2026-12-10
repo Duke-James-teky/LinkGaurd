@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 from __future__ import annotations
 
+import ipaddress
 from functools import lru_cache
 from typing import Literal
 
@@ -41,6 +42,8 @@ class Settings(BaseSettings):
     cors_origins: str = ""
     cors_allowed_origins: str = ""
     trust_proxy_headers: bool = False
+    trusted_proxy_ips: str = ""
+    trusted_proxy_client_ip_header: Literal["x-real-ip", "cf-connecting-ip"] = "x-real-ip"
 
     # Transactional email: Brevo is preferred; SMTP remains a local fallback.
     brevo_api_key: str = ""
@@ -210,6 +213,19 @@ class Settings(BaseSettings):
             # browser's Origin header matches whichever URL the developer opened.
             return ["http://localhost:5173", "http://127.0.0.1:5173"]
         return [origin.strip() for origin in raw.split(",") if origin.strip()]
+
+    @property
+    def trusted_proxy_networks(self) -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
+        networks = []
+        for raw in self.trusted_proxy_ips.split(","):
+            value = raw.strip()
+            if not value:
+                continue
+            try:
+                networks.append(ipaddress.ip_network(value, strict=False))
+            except ValueError:
+                continue
+        return networks
 
     @property
     def allowed_ports(self) -> set[int]:
