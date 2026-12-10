@@ -12,6 +12,8 @@ from datetime import timedelta
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -64,9 +66,35 @@ def consume_quota(db: Session, user_id: str) -> dict:
         )
     )
     if row is None:
-        row = AssistantImageQuota(user_id=user_id, day=day, used=0)
-        db.add(row)
-        db.flush()
+        values = {"user_id": user_id, "day": day, "used": 0}
+        dialect = db.get_bind().dialect.name
+        if dialect == "postgresql":
+            statement = pg_insert(AssistantImageQuota).values(**values).on_conflict_do_nothing(
+                index_elements=["user_id", "day"]
+            )
+        elif dialect == "sqlite":
+            statement = sqlite_insert(AssistantImageQuota).values(**values).on_conflict_do_nothing(
+                index_elements=["user_id", "day"]
+            )
+        else:
+            # A savepoint keeps the session usable if another request creates
+            # the unique user/day row at the same time on another SQL backend.
+            from sqlalchemy.exc import IntegrityError
+
+            try:
+                with db.begin_nested():
+                    db.add(AssistantImageQuota(**values))
+                    db.flush()
+            except IntegrityError:
+                pass
+            statement = None
+        if statement is not None:
+            db.execute(statement)
+        row = db.scalar(
+            select(AssistantImageQuota).where(
+                AssistantImageQuota.user_id == user_id, AssistantImageQuota.day == day
+            )
+        )
     result = db.execute(
         update(AssistantImageQuota)
         .where(AssistantImageQuota.id == row.id, AssistantImageQuota.used < limit)
