@@ -96,7 +96,7 @@ export default function Checkout() {
           </div>
           <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            Verified by Paystack
+            Paystack-hosted checkout
           </span>
         </div>
         <div className="mt-4 rounded-xl bg-ink-950 p-4">
