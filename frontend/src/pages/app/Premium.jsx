@@ -8,9 +8,18 @@ import { formatDate, formatNaira } from '../../lib/format'
 import { PLAN_LABELS } from '../../lib/constants'
 
 const PAYMENT_STATUS_TONES = {
+  INITIALIZING: 'info',
   PENDING: 'warning',
   VERIFIED: 'success',
   REJECTED: 'danger',
+  initializing: 'info',
+  pending: 'warning',
+  activated: 'success',
+  failed: 'danger',
+  verification_failed: 'danger',
+  rejected: 'danger',
+  awaiting_verification: 'warning',
+  verified: 'success',
 }
 
 export default function Premium() {
