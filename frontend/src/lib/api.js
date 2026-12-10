@@ -154,8 +154,6 @@ export async function request(path, options = {}) {
         headers: finalHeaders,
         signal,
       })
-    } else {
-      dispatch('linkguard:auth-expired')
     }
   }
 
