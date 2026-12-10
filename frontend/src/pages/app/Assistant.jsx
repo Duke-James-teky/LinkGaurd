@@ -673,7 +673,8 @@ export default function Assistant() {
               <button
                 type="button"
                 onClick={recording ? stopRecording : startRecording}
-                disabled={voiceBusy}
+                disabled={voiceBusy || !status?.voice_enabled}
+                title={status?.voice_note || 'Voice input is not available yet.'}
                 className={`inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-tint disabled:opacity-50 ${
                   recording ? 'text-red-300' : 'text-slate-500 hover:text-slate-200'
                 }`}
@@ -682,6 +683,9 @@ export default function Assistant() {
                 <Mic className="h-3.5 w-3.5" aria-hidden="true" />
                 {recording ? 'Recording…' : 'Voice'}
               </button>
+              {status && !status.voice_enabled ? (
+                <span className="text-2xs text-slate-500">{status.voice_note}</span>
+              ) : null}
               {imageQuota ? (
                 <span className="ml-auto text-2xs text-slate-600">
                   {imageQuota.remaining} of {imageQuota.limit} image uploads left today
