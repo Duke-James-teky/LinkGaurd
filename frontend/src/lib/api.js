@@ -75,7 +75,7 @@ function buildHeaders(method, headers) {
 
 async function sendRequest(path, { method, payload, headers, signal }) {
   try {
-    return await fetch(\`\${API_BASE}\${path}\`, {
+    return await fetch(API_BASE + path, {
       method,
       credentials: 'include',
       headers: buildHeaders(method, headers),
@@ -98,7 +98,7 @@ async function refreshSession() {
         const csrf = readCookie('lg_csrf')
         const headers = { Accept: 'application/json' }
         if (csrf) headers['X-CSRF-Token'] = csrf
-        response = await fetch(\`\${API_BASE}/auth/refresh\`, {
+        response = await fetch(API_BASE + '/auth/refresh', {
           method: 'POST',
           credentials: 'include',
           headers,
