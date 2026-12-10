@@ -52,7 +52,7 @@ def redact_sensitive_url(value: str) -> str:
         redacted = urlunsplit(
             (parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), "")
         )
-        return redacted if value.lstrip().lower().startswith(("http://", "https://")) else redacted
+        return redacted
     except (TypeError, ValueError):
         return value
 
@@ -66,7 +66,7 @@ def redact_urls_in_payload(value):
     if not isinstance(value, str):
         return value
 
-    url_pattern = re.compile(r"https?://[^\\s<>\\x22'\\x60]+", re.IGNORECASE)
+    url_pattern = re.compile(r"https?://[^\s<>\x22'\x60]+", re.IGNORECASE)
 
     def replace_match(match):
         candidate = match.group(0)
