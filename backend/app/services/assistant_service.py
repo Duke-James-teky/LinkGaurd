@@ -1,4 +1,4 @@
-"""LinkGuard Assistant: Gemini (and optional OpenAI-compatible) provider.
+"""LinkGuard Assistant: OpenAI Responses (preferred) and legacy Gemini provider.
 
 Design:
 - The frontend never sees a provider key. Only this backend calls the model.
@@ -146,8 +146,8 @@ def _provider_error(status_code: int) -> ServiceUnavailableError:
     """Map an HTTP status to a user-facing, honest message. Never includes a key."""
     if status_code == 429:
         return ServiceUnavailableError(
-            "The AI provider's free quota is used up for now. It resets on the provider's "
-            "schedule. You can keep using the Learn Center while it resets.",
+            "The AI provider has reached its current usage or rate limit. Please try again later. "
+            "The Learn Center and the rest of LinkGuard remain available.",
             code="ai_quota_exhausted",
         )
     if status_code in (401, 403):
