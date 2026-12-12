@@ -11,10 +11,11 @@ from app.core.rate_limit import check_rate_limit
 from app.schemas.assistant import (
     AssistantChatRequest,
     AssistantImageOut,
+    AssistantImageGenerateRequest,
     AssistantReplyOut,
     AssistantStatusOut,
 )
-from app.services import assistant_media_service, assistant_service
+from app.services import assistant_generation_service, assistant_media_service, assistant_service
 from app.services.assistant_knowledge import SUGGESTED_QUESTIONS
 from app.services.entitlement_service import access_payload, effective_ai_daily_limit
 from app.services.screenshot_service import image_root, safe_path
@@ -39,7 +40,11 @@ def status(db: DbSession, user: CurrentUser) -> dict:
             "suggestions": SUGGESTED_QUESTIONS,
             "image_quota": assistant_media_service.quota_status(db, user.id),
             "voice_enabled": False,
-            "voice_note": VOICE_NOTE,
+            "voice_note": (
+                "Live voice is disabled until real-time transcript monitoring, child-safety "
+                "controls and the required privacy review are complete."
+            ),
+
         }
     )
     return payload
@@ -83,6 +88,20 @@ def chat(payload: AssistantChatRequest, db: DbSession, user: CurrentUser) -> dic
 @router.get("/images/quota")
 def image_quota(db: DbSession, user: CurrentUser) -> dict:
     return assistant_media_service.quota_status(db, user.id)
+
+
+@router.post("/images/generate", response_model=AssistantImageOut, status_code=201)
+def generate_image(
+    payload: AssistantImageGenerateRequest,
+    db: DbSession,
+    user: CurrentUser,
+) -> dict:
+    """Generate one image through the configured, gated OpenAI image provider."""
+    return assistant_generation_service.generate_image(
+        db,
+        user_id=user.id,
+        prompt=payload.prompt,
+    )
 
 
 @router.post("/images", response_model=AssistantImageOut, status_code=201)
