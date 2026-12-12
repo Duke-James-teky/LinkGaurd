@@ -20,6 +20,10 @@ class AssistantChatRequest(BaseModel):
     image_id: str | None = Field(default=None, max_length=36)
 
 
+class AssistantImageGenerateRequest(BaseModel):
+    prompt: str = Field(min_length=3, max_length=3000)
+
+
 class AssistantImageQuotaOut(BaseModel):
     used: int
     limit: int
@@ -36,6 +40,8 @@ class AssistantImageOut(BaseModel):
     expires_at: datetime
     image_url: str
     quota: AssistantImageQuotaOut
+    prompt: str | None = None
+    model: str | None = None
 
 
 class ScanFindingOut(BaseModel):
@@ -112,5 +118,7 @@ class AssistantStatusOut(BaseModel):
     research_note: str = ""
     notice: str = ""
     image_quota: AssistantImageQuotaOut | None = None
+    image_generation_enabled: bool = False
+    vision_enabled: bool = False
     voice_enabled: bool = False
     voice_note: str = ""

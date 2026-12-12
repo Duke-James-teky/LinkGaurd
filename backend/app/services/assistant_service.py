@@ -1,4 +1,4 @@
-"""LinkGuard Assistant: Gemini (and optional OpenAI-compatible) provider.
+"""LinkGuard Assistant: OpenAI Responses (preferred) and legacy Gemini provider.
 
 Design:
 - The frontend never sees a provider key. Only this backend calls the model.
@@ -146,20 +146,20 @@ def _provider_error(status_code: int) -> ServiceUnavailableError:
     """Map an HTTP status to a user-facing, honest message. Never includes a key."""
     if status_code == 429:
         return ServiceUnavailableError(
-            "The AI provider's free quota is used up for now. It resets on the provider's "
-            "schedule. You can keep using the Learn Center while it resets.",
+            "The AI provider has reached its current usage or rate limit. Please try again later. "
+            "The Learn Center and the rest of LinkGuard remain available.",
             code="ai_quota_exhausted",
         )
     if status_code in (401, 403):
         return ServiceUnavailableError(
             "The AI provider rejected the server's credentials. An administrator must check "
-            "GEMINI_API_KEY.",
+            "the private provider configuration.",
             code="ai_configuration_error",
         )
     if status_code == 404:
         return ServiceUnavailableError(
             "The configured AI model is not available to this project. An administrator must "
-            "check GEMINI_MODEL.",
+            "check the selected model and project access.",
             code="ai_model_unavailable",
         )
     if status_code == 400:
@@ -264,49 +264,83 @@ def _gemini(
 
 
 def _openai(messages: list[dict], *, system_prompt: str | None = None) -> ProviderReply:
+    """Call the OpenAI Responses API with input/output moderation enabled.
+
+    Responses are deliberately not stored by this application. This request-level
+    setting does not itself provide Zero Data Retention or override the provider's
+    abuse-monitoring retention policies.
+    """
+    input_items = [
+        {
+            "role": item["role"],
+            "content": [{"type": "input_text", "text": item["content"]}],
+        }
+        for item in messages
+    ]
     payload = {
-        "model": settings.openai_model,
-        "messages": [
-            {"role": "system", "content": system_prompt or build_system_prompt()},
-            *messages,
-        ],
-        "temperature": 0.55,
-        "max_tokens": MAX_REPLY_TOKENS,
+        "model": settings.openai_assistant_model,
+        "instructions": system_prompt or build_system_prompt(),
+        "input": input_items,
+        "reasoning": {"effort": "medium"},
+        "max_output_tokens": MAX_REPLY_TOKENS,
+        "store": False,
+        "moderation": {
+            "model": settings.openai_moderation_model,
+            "policy": {
+                "input": {"mode": "block"},
+                "output": {"mode": "block"},
+            },
+        },
     }
     try:
         with httpx.Client(
             base_url=settings.openai_base_url.rstrip("/"),
             timeout=settings.ai_assistant_timeout_seconds,
             trust_env=False,
-            headers={"Authorization": f"Bearer {settings.openai_api_key}"},
+            headers={
+                "Authorization": f"Bearer {settings.openai_api_key}",
+                "Content-Type": "application/json",
+            },
         ) as client:
-            response = client.post("/chat/completions", json=payload)
+            response = client.post("/responses", json=payload)
     except httpx.TimeoutException as exc:
         raise ServiceUnavailableError(
             "The AI provider took too long to answer. Please try again.", code="ai_timeout"
         ) from exc
     except httpx.HTTPError as exc:
-        logger.warning("OpenAI request failed: %s", type(exc).__name__)
+        logger.warning("OpenAI Responses request failed: %s", type(exc).__name__)
         raise ServiceUnavailableError(
             "The AI provider could not be reached. Please try again.", code="ai_unreachable"
         ) from exc
 
     if response.status_code >= 400:
-        logger.warning("OpenAI request failed (status=%s)", response.status_code)
+        logger.warning("OpenAI Responses request failed (status=%s)", response.status_code)
         raise _provider_error(response.status_code)
+
     try:
-        text = (response.json()["choices"][0]["message"]["content"] or "").strip()
-    except (KeyError, IndexError, TypeError, ValueError) as exc:
-        logger.warning("OpenAI response could not be parsed: %s", type(exc).__name__)
+        data = response.json()
+        text = str(data.get("output_text") or "").strip()
+        if not text:
+            chunks: list[str] = []
+            for item in data.get("output") or []:
+                if item.get("type") != "message" or item.get("role") != "assistant":
+                    continue
+                for part in item.get("content") or []:
+                    if part.get("type") in ("output_text", "text"):
+                        chunks.append(str(part.get("text") or ""))
+            text = "".join(chunks).strip()
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError) as exc:
+        logger.warning("OpenAI Responses payload could not be parsed: %s", type(exc).__name__)
         raise ServiceUnavailableError(
-            "The AI provider returned an answer LinkGuard could not read.", code="ai_invalid_response"
+            "The AI provider returned an answer LinkGuard could not read.",
+            code="ai_invalid_response",
         ) from exc
     if not text:
         raise ServiceUnavailableError(
-            "The AI provider returned an empty answer. Please try again.", code="ai_empty_response"
+            "The AI provider returned an empty answer. Please try again.",
+            code="ai_empty_response",
         )
     return ProviderReply(text=text)
-
 
 def _detect_actions(reply: str) -> list[dict]:
     found: list[dict] = []
@@ -393,7 +427,14 @@ def chat(db, user, *, message: str, history: list[dict], scan_id: str | None) ->
     # Retrieval only enriches the prompt; it never decides whether a question may
     # be answered. Unrelated questions receive no LinkGuard reference at all.
     retrieval = retrieve_context(message, has_scan=context is not None)
-    system_prompt = build_system_prompt(retrieval)
+    system_prompt = build_system_prompt(retrieval) + (
+        "\n\nAge-appropriate safety: LinkGuard may be used by children and teenagers. "
+        "Use clear, age-appropriate language. Do not request a child's personal contact "
+        "details, exact location, passwords, verification codes, or private school records. "
+        "Do not provide instructions for self-harm, dangerous substances, violence, sexual "
+        "content, or illegal access. For serious personal safety concerns, encourage the "
+        "user to speak with a trusted adult or appropriate local professional."
+    )
     grounding = bool(
         provider == "gemini" and settings.ai_grounding_enabled and settings.ai_provider_allowed
     )
@@ -403,7 +444,7 @@ def chat(db, user, *, message: str, history: list[dict], scan_id: str | None) ->
     else:
         reply = _openai(messages, system_prompt=system_prompt)
 
-    model = settings.gemini_model if provider == "gemini" else settings.openai_model
+    model = settings.gemini_model if provider == "gemini" else settings.openai_assistant_model
     attach_lessons = bool(retrieval["product_related"] or retrieval["security_related"])
     return {
         "reply": reply.text,
@@ -435,10 +476,14 @@ def status_payload() -> dict:
         "model": (
             settings.gemini_model
             if provider == "gemini"
-            else settings.openai_model if provider == "openai" else None
+            else settings.openai_assistant_model if provider == "openai" else None
         ),
         "max_input_chars": settings.ai_assistant_max_input_chars,
         "provider_allowed": settings.ai_provider_allowed,
+        "image_generation_enabled": bool(
+            provider == "openai" and settings.ai_image_generation_enabled
+        ),
+        "vision_enabled": False,
         "research_enabled": bool(provider == "gemini" and settings.ai_grounding_enabled),
         "research_note": (
             "Answers come from the model's built-in knowledge; no live web search is used."

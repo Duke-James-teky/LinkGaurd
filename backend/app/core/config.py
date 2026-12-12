@@ -116,25 +116,27 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
 
-    # LinkGuard Assistant. Provider-independent; Gemini free tier by default.
-    # "auto" picks Gemini when GEMINI_API_KEY is set, then OpenAI.
-    # gemini-3.5-flash-lite is free of charge on the Gemini API free tier and has
-    # the highest free daily request allowance. gemini-2.5-flash returns 404 for
-    # new projects, so it must not be the default.
+    # LinkGuard Assistant. OpenAI Responses is the preferred provider path.
+    # Keep the global gate closed until the API account owner has completed
+    # provider-contract, child-privacy, consent and safety reviews for the
+    # application's actual audience. This is a fail-closed production default.
     ai_assistant_enabled: bool = True
-    # Provider eligibility gate. The Gemini API Additional Terms (effective
-    # 23 March 2026) require API users to be 18 or older, forbid API clients that
-    # are directed at or likely to be accessed by under-18s, and describe the API
-    # as being for professional or business use. LinkGuard is a consumer service
-    # that explicitly serves students, so Gemini must stay unused until the owner
-    # confirms eligibility or chooses a provider whose terms fit.
     ai_provider_allowed: bool = False
-    # Live web research uses Gemini's Google Search grounding, which is billed per
-    # search query after the free monthly allowance. It stays off until both cost
-    # and provider eligibility are approved. When off, the assistant must not
-    # claim to have searched the web.
+    ai_provider: Literal["auto", "gemini", "openai", "none"] = "openai"
+    openai_assistant_model: str = "gpt-6.3-astra"
+    openai_moderation_model: str = "omni-moderation-latest"
+    openai_image_model: str = "gpt-image-2.6-flare"
+    openai_live_model: str = "gpt-live-1.1"
+    openai_live_voice: str = "marin"
+    # Separate paid feature gates. Image generation remains off until it has
+    # an explicit owner-approved policy, budget and provider eligibility.
+    ai_image_generation_enabled: bool = False
+    # GPT-Live requires transcript/audio guardrails and a child-safety review;
+    # do not enable it simply because an API key is present.
+    ai_live_voice_enabled: bool = False
+    # Retained for Gemini-only grounding. OpenAI text runs with Responses API
+    # moderation controls and does not claim live research.
     ai_grounding_enabled: bool = False
-    ai_provider: Literal["auto", "gemini", "openai", "none"] = "gemini"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
