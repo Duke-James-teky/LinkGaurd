@@ -567,3 +567,43 @@ def test_grounding_requires_both_approval_and_setting(user_client, monkeypatch):
     monkeypatch.setattr(settings, "ai_provider_allowed", False)
     status = user_client.get("/api/v1/assistant/status").json()
     assert status["research_enabled"] is False
+
+
+def test_openai_uses_responses_api_with_moderation_and_no_response_storage(monkeypatch):
+    captured: list[dict] = []
+
+    class Client(_FakeClient):
+        def post(self, url, json=None, headers=None):
+            captured.append({"url": url, "json": json, "headers": headers})
+            return _FakeResponse(
+                200,
+                {
+                    "output": [
+                        {
+                            "type": "message",
+                            "role": "assistant",
+                            "content": [{"type": "output_text", "text": "A safe, helpful answer."}],
+                        }
+                    ]
+                },
+            )
+
+    monkeypatch.setattr(assistant_service.httpx, "Client", Client)
+    monkeypatch.setattr(settings, "openai_api_key", STUB_KEY)
+    monkeypatch.setattr(settings, "openai_assistant_model", "gpt-6.3-astra")
+
+    reply = assistant_service._openai(
+        [{"role": "user", "content": "Explain phishing in simple terms."}],
+        system_prompt="LinkGuard system instructions",
+    )
+
+    assert reply.text == "A safe, helpful answer."
+    request = captured[0]
+    assert request["url"] == "/responses"
+    assert request["json"]["model"] == "gpt-6.3-astra"
+    assert request["json"]["store"] is False
+    assert request["json"]["moderation"]["model"] == settings.openai_moderation_model
+    assert request["json"]["moderation"]["policy"]["input"]["mode"] == "block"
+    assert request["json"]["moderation"]["policy"]["output"]["mode"] == "block"
+    assert request["json"]["input"][0]["content"][0]["text"] == "Explain phishing in simple terms."
+    assert request["headers"]["Authorization"] == f"Bearer {STUB_KEY}"
