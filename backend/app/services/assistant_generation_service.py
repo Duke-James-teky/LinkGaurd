@@ -136,7 +136,6 @@ def generate_image(db: Session, *, user_id: str, prompt: str) -> dict:
                         "n": 1,
                         "size": "1024x1024",
                         "quality": "medium",
-                        "complexity": "medium",
                         "output_format": "png",
                         "background": "auto",
                     },
