@@ -165,13 +165,22 @@ def process_image(data: bytes, declared_type: str) -> tuple[bytes, str, int, int
     return output, "image/png", working.width, working.height
 
 
-def save_image(db: Session, *, user_id: str, data: bytes, declared_type: str) -> dict:
-    consume_quota(db, user_id)
+def save_image(
+    db: Session,
+    *,
+    user_id: str,
+    data: bytes,
+    declared_type: str,
+    consume_quota_slot: bool = True,
+) -> dict:
+    if consume_quota_slot:
+        consume_quota(db, user_id)
     try:
         cleaned, content_type, width, height = process_image(data, declared_type)
     except Exception:
         # A rejected upload must not silently consume the day's allowance.
-        refund_quota(db, user_id)
+        if consume_quota_slot:
+            refund_quota(db, user_id)
         raise
 
     purge_expired(db, user_id=user_id)
