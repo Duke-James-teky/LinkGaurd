@@ -573,8 +573,11 @@ def test_openai_uses_responses_api_with_moderation_and_no_response_storage(monke
     captured: list[dict] = []
 
     class Client(_FakeClient):
+        def __init__(self, *args, **kwargs):
+            self.headers = kwargs.get("headers") or {}
+
         def post(self, url, json=None, headers=None):
-            captured.append({"url": url, "json": json, "headers": headers})
+            captured.append({"url": url, "json": json, "headers": headers or self.headers})
             return _FakeResponse(
                 200,
                 {
