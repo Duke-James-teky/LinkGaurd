@@ -10,8 +10,8 @@ from app.core.errors import NotFoundError, RateLimitError, ServiceUnavailableErr
 from app.core.rate_limit import check_rate_limit
 from app.schemas.assistant import (
     AssistantChatRequest,
-    AssistantImageOut,
     AssistantImageGenerateRequest,
+    AssistantImageOut,
     AssistantReplyOut,
     AssistantStatusOut,
 )
