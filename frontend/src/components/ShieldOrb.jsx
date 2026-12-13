@@ -19,18 +19,18 @@ export default function ShieldOrb({ className, compact = false }) {
         <defs>
           <linearGradient id={shieldGradient} x1="110" y1="90" x2="290" y2="320" gradientUnits="userSpaceOnUse">
             <stop stopColor="#67e8f9" />
-            <stop offset="0.45" stopColor="#3b82f6" />
-            <stop offset="1" stopColor="#34f5c5" />
+            <stop offset="0.45" stopColor="#0ea5e9" />
+            <stop offset="1" stopColor="#2dd4bf" />
           </linearGradient>
           <linearGradient id={ringGradient} x1="40" y1="60" x2="360" y2="340" gradientUnits="userSpaceOnUse">
             <stop stopColor="#22d3ee" stopOpacity="0.9" />
-            <stop offset="0.5" stopColor="#3b82f6" stopOpacity="0.25" />
-            <stop offset="1" stopColor="#34f5c5" stopOpacity="0.85" />
+            <stop offset="0.5" stopColor="#0ea5e9" stopOpacity="0.25" />
+            <stop offset="1" stopColor="#2dd4bf" stopOpacity="0.85" />
           </linearGradient>
           <radialGradient id={glowGradient} cx="50%" cy="45%" r="50%">
             <stop stopColor="#22d3ee" stopOpacity="0.35" />
-            <stop offset="0.6" stopColor="#3b82f6" stopOpacity="0.1" />
-            <stop offset="1" stopColor="#04070f" stopOpacity="0" />
+            <stop offset="0.6" stopColor="#0ea5e9" stopOpacity="0.1" />
+            <stop offset="1" stopColor="#050a12" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -60,7 +60,7 @@ export default function ShieldOrb({ className, compact = false }) {
             transform="rotate(28 200 200)"
           />
           <circle cx="46" cy="228" r="3.2" fill="#67e8f9" />
-          <circle cx="332" cy="156" r="2.4" fill="#34f5c5" />
+          <circle cx="332" cy="156" r="2.4" fill="#2dd4bf" />
         </g>
 
         <g className="origin-center animate-spin-reverse">
@@ -69,7 +69,7 @@ export default function ShieldOrb({ className, compact = false }) {
             cy="200"
             r="136"
             fill="none"
-            stroke="rgba(59,130,246,0.24)"
+            stroke="rgba(14,165,233,0.24)"
             strokeWidth="1"
             strokeDasharray="1 7"
           />
@@ -80,7 +80,7 @@ export default function ShieldOrb({ className, compact = false }) {
         <g className="animate-float">
           <path
             d="M200 104l64 23v52c0 45-27 79-64 94-37-15-64-49-64-94v-52z"
-            fill="rgba(8,21,40,0.88)"
+            fill="rgba(11,22,37,0.88)"
             stroke={`url(#${shieldGradient})`}
             strokeWidth="3.6"
             strokeLinejoin="round"
@@ -93,9 +93,9 @@ export default function ShieldOrb({ className, compact = false }) {
           />
           <rect x="178" y="190" width="44" height="34" rx="8" fill="rgba(34,211,238,0.14)" stroke="#67e8f9" strokeWidth="2.4" />
           <path d="M187 190v-8a13 13 0 0126 0v8" fill="none" stroke="#67e8f9" strokeWidth="2.4" strokeLinecap="round" />
-          <circle cx="200" cy="206" r="3.4" fill="#e6eefb" />
-          <path d="M200 209v6" stroke="#e6eefb" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M163 150l37-13 37 13" stroke="rgba(52,245,197,0.5)" strokeWidth="1" fill="none" />
+          <circle cx="200" cy="206" r="3.4" fill="#e8f0fa" />
+          <path d="M200 209v6" stroke="#e8f0fa" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M163 150l37-13 37 13" stroke="rgba(45,212,191,0.5)" strokeWidth="1" fill="none" />
         </g>
 
         <g stroke="rgba(34,211,238,0.5)" strokeWidth="1">
@@ -105,7 +105,7 @@ export default function ShieldOrb({ className, compact = false }) {
           <path d="M70 290l12 10" />
         </g>
         <circle cx="74" cy="126" r="2" fill="#67e8f9" />
-        <circle cx="316" cy="288" r="2" fill="#34f5c5" />
+        <circle cx="316" cy="288" r="2" fill="#2dd4bf" />
         <circle cx="322" cy="116" r="1.6" fill="#93c5fd" />
         <circle cx="70" cy="290" r="1.6" fill="#93c5fd" />
       </svg>
