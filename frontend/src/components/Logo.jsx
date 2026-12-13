@@ -19,12 +19,12 @@ export function LogoMark({ size = 'md', className }) {
           <linearGradient id="lg-shield-stroke" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
             <stop stopColor="#7dd3fc" />
             <stop offset="0.45" stopColor="#22d3ee" />
-            <stop offset="1" stopColor="#34f5c5" />
+            <stop offset="1" stopColor="#2dd4bf" />
           </linearGradient>
           <linearGradient id="lg-shield-fill" x1="20" y1="12" x2="46" y2="52" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#3b82f6" stopOpacity="0.5" />
+            <stop stopColor="#0ea5e9" stopOpacity="0.5" />
             <stop offset="0.6" stopColor="#22d3ee" stopOpacity="0.16" />
-            <stop offset="1" stopColor="#34f5c5" stopOpacity="0.1" />
+            <stop offset="1" stopColor="#2dd4bf" stopOpacity="0.1" />
           </linearGradient>
         </defs>
 
@@ -38,7 +38,7 @@ export function LogoMark({ size = 'md', className }) {
         <path
           d="M32 13.2l14.2 5.3v10.6c0 10.3-5.7 18.6-14.2 23-8.5-4.4-14.2-12.7-14.2-23V18.5z"
           fill="none"
-          stroke="rgba(125, 211, 252, 0.45)"
+          stroke="rgba(125, 211, 252, 0.38)"
           strokeWidth="1.1"
           strokeLinejoin="round"
         />
