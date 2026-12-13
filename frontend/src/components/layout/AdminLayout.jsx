@@ -118,7 +118,7 @@ export default function AdminLayout() {
   }, [location.pathname])
 
   return (
-    <div className="relative min-h-screen bg-ink-950">
+    <div className="relative min-h-[100svh] bg-ink-950">
       <AmbientBackground />
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
         <AdminSidebar />
@@ -148,7 +148,7 @@ export default function AdminLayout() {
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
               type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong lg:hidden"
               aria-label="Open admin navigation"
               onClick={() => setOpen(true)}
             >
