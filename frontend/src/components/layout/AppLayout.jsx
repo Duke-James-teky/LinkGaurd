@@ -226,7 +226,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="relative min-h-screen bg-ink-950">
+    <div className="relative min-h-[100svh] bg-ink-950">
       <AmbientBackground />
       <OnboardingTour />
 
@@ -258,7 +258,7 @@ export default function AppLayout() {
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
               type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-tint-strong hover:text-strong lg:hidden"
               aria-label="Open navigation"
               onClick={() => setSidebarOpen(true)}
             >
@@ -353,7 +353,7 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:py-8 lg:px-8 lg:pb-8">
+        <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:py-8 lg:px-8 lg:pb-8">
           <div key={location.pathname} className="page-transition">
             <Outlet />
           </div>
@@ -372,7 +372,7 @@ export default function AppLayout() {
                 <NavLink
                   to={item.to}
                   className={({ isActive }) =>
-                    `flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${
+                    `flex min-h-[3.75rem] flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${
                       isActive ? 'text-signal-300' : 'text-slate-500'
                     }`
                   }
