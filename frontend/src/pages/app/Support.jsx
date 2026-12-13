@@ -95,8 +95,8 @@ export default function Support() {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {openForm ? (
-            <Card className="border-accent-200">
-              <h2 className="text-sm font-semibold text-slate-800">Open a support ticket</h2>
+            <Card className="border-accent-400/25">
+              <h2 className="text-sm font-semibold text-slate-100">Open a support ticket</h2>
               {scanId ? (
                 <p className="mt-1 text-xs text-slate-500">
                   This ticket will be linked to the scan you selected.
@@ -146,7 +146,7 @@ export default function Support() {
           ) : null}
 
           <div>
-            <h2 className="text-sm font-semibold text-slate-800">Your tickets</h2>
+            <h2 className="text-sm font-semibold text-slate-100">Your tickets</h2>
             {isLoading ? <LoadingBlock label="Loading tickets…" rows={3} className="mt-2" /> : null}
             {isError ? <Alert tone="danger" className="mt-2">{loadError?.message}</Alert> : null}
             {!isLoading && data?.items?.length === 0 ? (
@@ -173,8 +173,8 @@ export default function Support() {
                       <span className="text-xs text-slate-500">{ticket.category_label}</span>
                       <span className="ml-auto text-xs text-slate-400">{formatDateTime(ticket.updated_at)}</span>
                     </div>
-                    <p className="mt-1.5 text-sm font-medium text-slate-800">{ticket.subject}</p>
-                    <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-slate-600">{ticket.message}</p>
+                    <p className="mt-1.5 text-sm font-medium text-slate-100">{ticket.subject}</p>
+                    <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-slate-300">{ticket.message}</p>
                     <p className="mt-1 text-xs text-slate-500">{ticket.reply_count} replies</p>
                   </Link>
                 </li>
@@ -184,11 +184,11 @@ export default function Support() {
         </div>
 
         <Card className="h-fit">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
             <MessageCircle className="h-4 w-4 text-emerald-700" aria-hidden="true" />
             WhatsApp support
           </h2>
-          <p className="mt-1 text-xs leading-5 text-slate-600">
+          <p className="mt-1 text-xs leading-5 text-slate-300">
             Use WhatsApp for payment verification follow-ups or if you cannot sign in.
           </p>
           {supportHref ? (

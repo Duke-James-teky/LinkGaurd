@@ -79,7 +79,7 @@ export default function NotificationBell() {
           className="absolute right-0 z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm animate-fade-in overflow-hidden rounded-xl border border-line bg-ink-900/95 shadow-panel backdrop-blur-xl"
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="text-sm font-semibold text-slate-800">Notifications</p>
+            <p className="text-sm font-semibold text-slate-100">Notifications</p>
             {unread > 0 ? (
               <button
                 type="button"
@@ -114,8 +114,8 @@ export default function NotificationBell() {
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-slate-800">{item.title}</span>
-                        <span className="mt-0.5 line-clamp-2 block text-xs text-slate-600">{item.body}</span>
+                        <span className="block text-sm font-medium text-slate-100">{item.title}</span>
+                        <span className="mt-0.5 line-clamp-2 block text-xs text-slate-300">{item.body}</span>
                         <span className="mt-1 block text-[11px] text-slate-400">{timeAgo(item.created_at)}</span>
                       </span>
                     </Link>

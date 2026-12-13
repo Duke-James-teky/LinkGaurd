@@ -27,17 +27,17 @@ export default function ForgotPassword() {
   return (
     <div className="container-page flex min-h-[calc(100vh-4rem)] items-center justify-center py-10 sm:py-16">
       <div className="w-full max-w-md">
-        <Link to="/signin" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-800">
+        <Link to="/signin" className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-slate-100">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to sign in
         </Link>
 
         <div className="surface mt-4 p-6">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-50 text-accent-700">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-400/[0.08] text-accent-300">
             <Mail className="h-5 w-5" aria-hidden="true" />
           </span>
-          <h1 className="mt-3 text-xl font-semibold text-slate-800">Reset your password</h1>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
+          <h1 className="mt-3 text-xl font-semibold text-slate-100">Reset your password</h1>
+          <p className="mt-1 text-sm leading-6 text-slate-300">
             Enter the email address on your account. If it exists, we will send a reset link.
           </p>
 

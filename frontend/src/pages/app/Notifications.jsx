@@ -116,7 +116,7 @@ export default function Notifications() {
             <li
               key={item.id}
               className={`surface flex flex-col gap-2 p-4 sm:flex-row sm:items-start ${
-                item.is_read ? '' : 'border-accent-200 bg-accent-50/30'
+                item.is_read ? '' : 'border-accent-400/25 bg-accent-400/[0.08]/30'
               }`}
             >
               <div className="min-w-0 flex-1">
@@ -128,13 +128,13 @@ export default function Notifications() {
                   <span className="text-xs text-slate-500">{timeAgo(item.created_at)}</span>
                   {!item.is_read ? <span className="h-2 w-2 rounded-full bg-accent-500" aria-label="Unread" /> : null}
                 </div>
-                <p className="mt-1.5 text-sm font-medium text-slate-800">{item.title}</p>
-                <p className="mt-0.5 text-sm leading-6 text-slate-600">{item.body}</p>
+                <p className="mt-1.5 text-sm font-medium text-slate-100">{item.title}</p>
+                <p className="mt-0.5 text-sm leading-6 text-slate-300">{item.body}</p>
                 {item.link ? (
                   <Link
                     to={item.link}
                     onClick={() => { if (!item.is_read) markRead.mutate(item.id) }}
-                    className="mt-1 inline-block text-xs font-medium text-accent-700 hover:text-accent-800"
+                    className="mt-1 inline-block text-xs font-medium text-accent-300 hover:text-accent-200"
                   >
                     Open related page
                   </Link>
@@ -166,7 +166,7 @@ export default function Notifications() {
           <Button variant="secondary" size="sm" onClick={() => setPage((value) => Math.max(value - 1, 1))} disabled={page <= 1}>
             Previous
           </Button>
-          <span className="text-sm text-slate-600">Page {page} of {pages}</span>
+          <span className="text-sm text-slate-300">Page {page} of {pages}</span>
           <Button variant="secondary" size="sm" onClick={() => setPage((value) => Math.min(value + 1, pages))} disabled={page >= pages}>
             Next
           </Button>

@@ -150,10 +150,10 @@ export default function AdminPayments() {
                       <Badge tone="neutral">{payment.provider || 'legacy'}</Badge>
                       <span className="font-mono text-xs text-slate-500">{payment.reference}</span>
                     </div>
-                    <p className="mt-1.5 text-sm font-medium text-slate-800">
+                    <p className="mt-1.5 text-sm font-medium text-slate-100">
                       {payment.plan_name} · {formatNaira(payment.amount_naira)}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-600">
+                    <p className="mt-0.5 text-xs text-slate-300">
                       {payment.user_name || 'Deleted user'} {payment.user_email ? `· ${payment.user_email}` : ''}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
@@ -167,7 +167,7 @@ export default function AdminPayments() {
                       <p className="mt-1 text-xs text-red-700">Rejected: {payment.rejection_reason}</p>
                     ) : null}
                     {payment.admin_note ? (
-                      <p className="mt-1 text-xs text-slate-600">Note: {payment.admin_note}</p>
+                      <p className="mt-1 text-xs text-slate-300">Note: {payment.admin_note}</p>
                     ) : null}
                   </div>
                   {payment.provider === 'opay_manual' && ['awaiting_verification', 'submitted', 'awaiting_payment'].includes(payment.status) ? (

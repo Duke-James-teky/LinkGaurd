@@ -76,12 +76,12 @@ export default function Learn() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Card>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Lessons read</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-800">{progress?.articles_read ?? 0}</p>
+          <p className="mt-1 text-2xl font-semibold text-slate-100">{progress?.articles_read ?? 0}</p>
           <ProgressBar value={Math.min((progress?.articles_read ?? 0) * 4, 100)} className="mt-2" />
         </Card>
         <Card>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Current streak</p>
-          <p className="mt-1 flex items-center gap-2 text-2xl font-semibold text-slate-800">
+          <p className="mt-1 flex items-center gap-2 text-2xl font-semibold text-slate-100">
             {progress?.streak_days ?? 0}
             <Flame className="h-5 w-5 text-amber-500" aria-hidden="true" />
           </p>
@@ -89,7 +89,7 @@ export default function Learn() {
         </Card>
         <Card>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Quiz accuracy</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-800">{Math.round(progress?.accuracy ?? 0)}%</p>
+          <p className="mt-1 text-2xl font-semibold text-slate-100">{Math.round(progress?.accuracy ?? 0)}%</p>
           <p className="mt-1 text-xs text-slate-500">
             {progress?.questions_answered ?? 0} questions answered
           </p>
@@ -156,9 +156,9 @@ export default function Learn() {
       ) : null}
 
       {tip ? (
-        <Card className="border-accent-200 bg-accent-50/50">
-          <p className="text-xs font-semibold uppercase tracking-wide text-accent-800">Today's tip</p>
-          <p className="mt-1.5 text-sm leading-6 text-slate-700">{tip.text}</p>
+        <Card className="border-accent-400/25 bg-accent-400/[0.08]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-accent-200">Today's tip</p>
+          <p className="mt-1.5 text-sm leading-6 text-slate-200">{tip.text}</p>
         </Card>
       ) : null}
 
@@ -246,16 +246,16 @@ export default function Learn() {
                 <Badge tone="success" icon={CheckCircle2}>Read</Badge>
               ) : null}
             </div>
-            <h2 className="mt-3 text-base font-semibold leading-6 text-slate-800 group-hover:text-accent-700">
+            <h2 className="mt-3 text-base font-semibold leading-6 text-slate-100 group-hover:text-accent-300">
               {article.title}
             </h2>
-            <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">{article.summary}</p>
+            <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-300">{article.summary}</p>
             <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 {article.reading_minutes} min
               </span>
-              <span className="inline-flex items-center gap-1 font-medium text-accent-700">
+              <span className="inline-flex items-center gap-1 font-medium text-accent-300">
                 {article.is_read ? 'Review' : 'Start lesson'}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>

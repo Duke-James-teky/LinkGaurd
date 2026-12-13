@@ -182,7 +182,7 @@ export default function QrScanner() {
                 className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-edge bg-tint-weak px-4 py-8 text-center transition-colors hover:border-accent-300 hover:bg-accent-400/[0.04]"
               >
                 <Upload className="h-7 w-7 text-slate-400" aria-hidden="true" />
-                <span className="mt-2 text-sm font-medium text-slate-800">Choose a QR code image</span>
+                <span className="mt-2 text-sm font-medium text-slate-100">Choose a QR code image</span>
                 <span className="mt-1 text-xs text-slate-500">PNG, JPEG or WebP, up to 5 MB</span>
                 <input
                   id="qr-file"
@@ -260,7 +260,7 @@ export default function QrScanner() {
               {payload ? (
                 <div className="mt-3 rounded-xl border border-accent-400/25 bg-accent-400/[0.07] p-3">
                   <p className="text-xs font-medium text-accent-200">Detected contents</p>
-                  <p className="mt-1 break-all font-mono text-xs text-slate-700">{payload}</p>
+                  <p className="mt-1 break-all font-mono text-xs text-slate-200">{payload}</p>
                   <Button type="button" size="sm" className="mt-2" onClick={submitPayload}>
                     Scan this destination
                   </Button>
@@ -271,7 +271,7 @@ export default function QrScanner() {
 
           {mode === 'payload' ? (
             <form onSubmit={submitPayload}>
-              <label htmlFor="qr-payload" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="qr-payload" className="mb-1.5 block text-sm font-medium text-slate-200">
                 QR contents
               </label>
               <Textarea
@@ -306,7 +306,7 @@ export default function QrScanner() {
               {result.decoded ? <Badge tone="success">Image decoded</Badge> : null}
               {!result.scan ? <Badge tone="neutral">Not scanned</Badge> : null}
             </div>
-            <p className="mt-2 break-all font-mono text-sm text-slate-700">{result.payload}</p>
+            <p className="mt-2 break-all font-mono text-sm text-slate-200">{result.payload}</p>
             {result.warning ? (
               <p className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-900">
                 <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -319,7 +319,7 @@ export default function QrScanner() {
             <ScanResult result={result.scan} savedScanId={result.saved_scan_id} onReset={reset} />
           ) : (
             <Card className="bg-ink-900">
-              <p className="text-sm leading-6 text-slate-600">
+              <p className="text-sm leading-6 text-slate-300">
                 This code does not contain a website address, so no destination scan was run. Treat unexpected Wi-Fi,
                 payment or contact prompts with caution — verify them through the organisation directly.
               </p>

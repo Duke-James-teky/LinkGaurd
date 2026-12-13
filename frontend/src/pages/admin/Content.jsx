@@ -204,8 +204,8 @@ function ArticlesTab() {
               <span className="text-xs text-slate-500">{article.reading_minutes} min · {article.views} views</span>
               <span className="ml-auto text-xs text-slate-400">{formatDate(article.updated_at)}</span>
             </div>
-            <p className="mt-1.5 text-sm font-semibold text-slate-800">{article.title}</p>
-            <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{article.summary}</p>
+            <p className="mt-1.5 text-sm font-semibold text-slate-100">{article.title}</p>
+            <p className="mt-0.5 line-clamp-2 text-xs text-slate-300">{article.summary}</p>
             <Button size="sm" variant="secondary" className="mt-2" onClick={() => openEditor(article)}>
               <Pencil className="h-4 w-4" aria-hidden="true" />
               Edit lesson
@@ -293,12 +293,12 @@ function ArticlesTab() {
               <Textarea id="article-examples" value={form.examples} onChange={update('examples')} rows={3} />
             </Field>
           </div>
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-slate-200">
             <input
               type="checkbox"
               checked={form.is_published}
               onChange={(event) => setForm((c) => ({ ...c, is_published: event.target.checked }))}
-              className="h-4 w-4 rounded border-edge text-slate-800 focus:ring-accent-400"
+              className="h-4 w-4 rounded border-edge text-slate-100 focus:ring-accent-400"
             />
             Publish immediately
           </label>
@@ -330,8 +330,8 @@ function CategoriesTab() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <Tags className="h-4 w-4 text-accent-700" aria-hidden="true" />
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+          <Tags className="h-4 w-4 text-accent-300" aria-hidden="true" />
           Existing categories
         </h2>
         {isLoading ? <LoadingBlock label="Loading categories…" rows={3} /> : null}
@@ -339,7 +339,7 @@ function CategoriesTab() {
           {(data || []).map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 py-2">
               <div>
-                <p className="font-medium text-slate-800">{item.name}</p>
+                <p className="font-medium text-slate-100">{item.name}</p>
                 <p className="font-mono text-[11px] text-slate-500">{item.slug}</p>
               </div>
               <Badge tone="neutral">{item.article_count} lessons</Badge>
@@ -349,7 +349,7 @@ function CategoriesTab() {
       </Card>
 
       <Card>
-        <h2 className="text-sm font-semibold text-slate-800">New category</h2>
+        <h2 className="text-sm font-semibold text-slate-100">New category</h2>
         <form
           className="mt-2"
           onSubmit={(event) => {
@@ -427,7 +427,7 @@ function TipsTab() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
           <Lightbulb className="h-4 w-4 text-amber-500" aria-hidden="true" />
           Recent tips
         </h2>
@@ -435,7 +435,7 @@ function TipsTab() {
         <ul className="mt-2 space-y-2">
           {(data || []).map((tip) => (
             <li key={tip.id} className="rounded-lg border border-line p-3">
-              <p className="text-sm leading-6 text-slate-700">{tip.text}</p>
+              <p className="text-sm leading-6 text-slate-200">{tip.text}</p>
               <p className="mt-1 text-xs text-slate-500">
                 {tip.category} · {tip.source} · {formatDate(tip.publish_date)}
                 {tip.is_active === false ? ' · inactive' : ''}
@@ -445,7 +445,7 @@ function TipsTab() {
         </ul>
       </Card>
       <Card>
-        <h2 className="text-sm font-semibold text-slate-800">New daily tip</h2>
+        <h2 className="text-sm font-semibold text-slate-100">New daily tip</h2>
         <form
           className="mt-2"
           onSubmit={(event) => {
@@ -579,8 +579,8 @@ function ThreatsTab() {
               {threat.is_verified ? <Badge tone="info">Verified</Badge> : <Badge tone="warning">Unverified</Badge>}
               <span className="ml-auto text-xs text-slate-400">{formatDate(threat.published_at)}</span>
             </div>
-            <p className="mt-1.5 text-sm font-semibold text-slate-800">{threat.title}</p>
-            <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{threat.summary}</p>
+            <p className="mt-1.5 text-sm font-semibold text-slate-100">{threat.title}</p>
+            <p className="mt-0.5 line-clamp-2 text-xs text-slate-300">{threat.summary}</p>
             <p className="mt-1 text-xs text-slate-500">Source: {threat.source_name}</p>
             <Button size="sm" variant="secondary" className="mt-2" onClick={() => openEditor(threat)}>
               <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -653,21 +653,21 @@ function ThreatsTab() {
             <Textarea id="threat-precautions" value={form.precautions} onChange={update('precautions')} rows={3} />
           </Field>
           <div className="flex flex-wrap gap-4">
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-slate-200">
               <input
                 type="checkbox"
                 checked={form.is_published}
                 onChange={(event) => setForm((c) => ({ ...c, is_published: event.target.checked }))}
-                className="h-4 w-4 rounded border-edge text-slate-800 focus:ring-accent-400"
+                className="h-4 w-4 rounded border-edge text-slate-100 focus:ring-accent-400"
               />
               Publish
             </label>
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-slate-200">
               <input
                 type="checkbox"
                 checked={form.is_verified}
                 onChange={(event) => setForm((c) => ({ ...c, is_verified: event.target.checked }))}
-                className="h-4 w-4 rounded border-edge text-slate-800 focus:ring-accent-400"
+                className="h-4 w-4 rounded border-edge text-slate-100 focus:ring-accent-400"
               />
               Mark as verified
             </label>

@@ -44,8 +44,8 @@ export default function About() {
       <section className="container-page py-12 sm:py-16">
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
-            <h2 className="text-xl font-semibold text-slate-800 sm:text-2xl">What LinkGuard is</h2>
-            <div className="mt-3 space-y-3 text-sm leading-7 text-slate-700">
+            <h2 className="text-xl font-semibold text-slate-100 sm:text-2xl">What LinkGuard is</h2>
+            <div className="mt-3 space-y-3 text-sm leading-7 text-slate-200">
               <p>
                 LinkGuard is a link and QR inspection workspace with an education layer. You can scan a destination,
                 see the domain and redirect context behind it, read the specific indicators that affected the score,
@@ -62,8 +62,8 @@ export default function About() {
               </p>
             </div>
 
-            <h2 className="mt-8 text-xl font-semibold text-slate-800 sm:text-2xl">What LinkGuard is not</h2>
-            <ul className="mt-3 space-y-2 text-sm leading-7 text-slate-700">
+            <h2 className="mt-8 text-xl font-semibold text-slate-100 sm:text-2xl">What LinkGuard is not</h2>
+            <ul className="mt-3 space-y-2 text-sm leading-7 text-slate-200">
               <li className="flex gap-2">
                 <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-500" aria-hidden="true" />
                 Not a guarantee. A low score means the checks that ran did not find major indicators at that moment.
@@ -84,11 +84,11 @@ export default function About() {
               const Icon = principle.icon
               return (
                 <Card key={principle.title}>
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-50 text-accent-700">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-400/[0.08] text-accent-300">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <h3 className="mt-2.5 text-sm font-semibold text-slate-800">{principle.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">{principle.body}</p>
+                  <h3 className="mt-2.5 text-sm font-semibold text-slate-100">{principle.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-slate-300">{principle.body}</p>
                 </Card>
               )
             })}
@@ -98,8 +98,8 @@ export default function About() {
         <div className="mt-10 rounded-2xl border border-edge bg-tint p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-semibold text-slate-800">Questions, corrections or a partnership?</h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <h2 className="text-base font-semibold text-slate-100">Questions, corrections or a partnership?</h2>
+              <p className="mt-1 text-sm text-slate-300">
                 Support runs over WhatsApp. Signed-in users can also open a tracked support ticket.
               </p>
             </div>
@@ -122,27 +122,27 @@ export default function About() {
             to="/education"
             className="group flex items-start gap-3 rounded-2xl border border-edge bg-tint p-5 hover:border-accent-300"
           >
-            <BookOpen className="mt-0.5 h-5 w-5 text-accent-700" aria-hidden="true" />
+            <BookOpen className="mt-0.5 h-5 w-5 text-accent-300" aria-hidden="true" />
             <span>
-              <span className="block text-sm font-semibold text-slate-800">Browse the Learn Center</span>
-              <span className="mt-1 block text-sm text-slate-600">
+              <span className="block text-sm font-semibold text-slate-100">Browse the Learn Center</span>
+              <span className="mt-1 block text-sm text-slate-300">
                 Read a lesson without creating an account.
               </span>
             </span>
-            <ArrowRight className="ml-auto mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-accent-700" />
+            <ArrowRight className="ml-auto mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-accent-300" />
           </Link>
           <Link
             to="/how-it-works"
             className="group flex items-start gap-3 rounded-2xl border border-edge bg-tint p-5 hover:border-accent-300"
           >
-            <ShieldCheck className="mt-0.5 h-5 w-5 text-accent-700" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 text-accent-300" aria-hidden="true" />
             <span>
-              <span className="block text-sm font-semibold text-slate-800">See how scanning works</span>
-              <span className="mt-1 block text-sm text-slate-600">
+              <span className="block text-sm font-semibold text-slate-100">See how scanning works</span>
+              <span className="mt-1 block text-sm text-slate-300">
                 The checks, the scoring bands and the limits.
               </span>
             </span>
-            <ArrowRight className="ml-auto mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-accent-700" />
+            <ArrowRight className="ml-auto mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-accent-300" />
           </Link>
         </div>
       </section>

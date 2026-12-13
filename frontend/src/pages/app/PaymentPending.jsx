@@ -125,7 +125,7 @@ export default function PaymentPending() {
 
       {!payment ? (
         <Card>
-          <p className="text-sm text-slate-600">No payment was found on this account.</p>
+          <p className="text-sm text-slate-300">No payment was found on this account.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button as={Link} to="/app/premium" size="sm">View plans</Button>
           </div>
@@ -145,10 +145,10 @@ export default function PaymentPending() {
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold text-slate-800">{status.title}</h2>
+                  <h2 className="text-base font-semibold text-slate-100">{status.title}</h2>
                   <Badge tone={status.tone}>{payment.status}</Badge>
                 </div>
-                <p className="mt-1 text-sm leading-6 text-slate-600">{status.body}</p>
+                <p className="mt-1 text-sm leading-6 text-slate-300">{status.body}</p>
                 {payment.gateway_response && payment.status === 'verification_failed' ? (
                   <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-800">{payment.gateway_response}</p>
                 ) : null}
@@ -161,28 +161,28 @@ export default function PaymentPending() {
             <dl className="mt-4 grid gap-3 border-t border-line pt-4 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-xs text-slate-500">Plan</dt>
-                <dd className="mt-0.5 font-medium text-slate-800">{payment.plan_name}</dd>
+                <dd className="mt-0.5 font-medium text-slate-100">{payment.plan_name}</dd>
               </div>
               <div>
                 <dt className="text-xs text-slate-500">Amount</dt>
-                <dd className="mt-0.5 font-medium text-slate-800">{formatNaira(payment.amount_naira)}</dd>
+                <dd className="mt-0.5 font-medium text-slate-100">{formatNaira(payment.amount_naira)}</dd>
               </div>
               <div>
                 <dt className="text-xs text-slate-500">Payment provider</dt>
-                <dd className="mt-0.5 font-medium text-slate-800">{payment.provider || 'Legacy'}</dd>
+                <dd className="mt-0.5 font-medium text-slate-100">{payment.provider || 'Legacy'}</dd>
               </div>
               <div>
                 <dt className="text-xs text-slate-500">Reference</dt>
-                <dd className="mt-0.5 break-all font-mono text-xs text-slate-800">{payment.reference}</dd>
+                <dd className="mt-0.5 break-all font-mono text-xs text-slate-100">{payment.reference}</dd>
               </div>
               <div>
                 <dt className="text-xs text-slate-500">Created</dt>
-                <dd className="mt-0.5 font-medium text-slate-800">{formatDateTime(payment.submitted_at)}</dd>
+                <dd className="mt-0.5 font-medium text-slate-100">{formatDateTime(payment.submitted_at)}</dd>
               </div>
               {payment.verified_at ? (
                 <div>
                   <dt className="text-xs text-slate-500">Verified</dt>
-                  <dd className="mt-0.5 font-medium text-slate-800">{formatDateTime(payment.verified_at)}</dd>
+                  <dd className="mt-0.5 font-medium text-slate-100">{formatDateTime(payment.verified_at)}</dd>
                 </div>
               ) : null}
             </dl>

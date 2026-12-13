@@ -171,7 +171,7 @@ export default function History() {
                     <tr key={scan.id} className="hover:bg-tint">
                       <td className="max-w-[280px] px-4 py-3">
                         <Link to={`/app/history/${scan.id}`} className="block">
-                          <span className="block truncate font-medium text-slate-800">{scan.domain}</span>
+                          <span className="block truncate font-medium text-slate-100">{scan.domain}</span>
                           <span className="block truncate font-mono text-xs text-slate-500">
                             {truncate(scan.target_url, 60)}
                           </span>
@@ -191,7 +191,7 @@ export default function History() {
                         <span className={`text-sm font-semibold ${tone.text}`}>{scan.risk_score}</span>
                         <span className="text-xs text-slate-400">/100</span>
                       </td>
-                      <td className="px-4 py-3 text-slate-600">{scan.finding_count}</td>
+                      <td className="px-4 py-3 text-slate-300">{scan.finding_count}</td>
                       <td className="px-4 py-3 text-xs text-slate-500">{timeAgo(scan.created_at)}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
@@ -223,7 +223,7 @@ export default function History() {
                 <li key={scan.id} className="surface p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-800">{scan.domain}</p>
+                      <p className="truncate text-sm font-medium text-slate-100">{scan.domain}</p>
                       <p className="truncate font-mono text-[11px] text-slate-500">{scan.target_url}</p>
                     </div>
                     <Badge tone={tone.badge}>{tone.label}</Badge>
@@ -281,7 +281,7 @@ export default function History() {
           </>
         }
       >
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-slate-300">
           This cannot be undone. Feedback tickets already attached to the scan are kept for support history.
         </p>
       </Modal>
@@ -301,7 +301,7 @@ export default function History() {
           </>
         }
       >
-        <p className="text-sm leading-6 text-slate-600">
+        <p className="text-sm leading-6 text-slate-300">
           All saved scans and their reports will be permanently deleted from your account. Your learning progress and
           quiz history are not affected.
         </p>

@@ -212,6 +212,20 @@ export default function AppLayout() {
   }, [location.pathname])
 
   useEffect(() => {
+    if (sidebarOpen) {
+      const previousOverflow = document.body.style.overflow
+      const closeOnEscape = (event) => { if (event.key === 'Escape') setSidebarOpen(false) }
+      document.body.style.overflow = 'hidden'
+      document.addEventListener('keydown', closeOnEscape)
+      return () => {
+        document.body.style.overflow = previousOverflow
+        document.removeEventListener('keydown', closeOnEscape)
+      }
+    }
+    return undefined
+  }, [sidebarOpen])
+
+  useEffect(() => {
     if (!menuOpen) return undefined
     const handler = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) setMenuOpen(false)
@@ -242,7 +256,7 @@ export default function AppLayout() {
             aria-label="Close navigation"
             onClick={() => setSidebarOpen(false)}
           />
-          <div className="relative h-full w-72 max-w-[85vw] animate-fade-in shadow-glow">
+          <div role="dialog" aria-modal="true" aria-label="Application navigation" className="relative h-[100dvh] w-72 max-w-[85vw] overflow-y-auto animate-fade-in shadow-glow">
             <div className="absolute right-3 top-4 z-10">
               <IconButton label="Close navigation" onClick={() => setSidebarOpen(false)}>
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -353,7 +367,7 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:py-8 lg:px-8 lg:pb-8">
+        <main className="mx-auto min-w-0 w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:py-8 lg:px-8 lg:pb-8">
           <div key={location.pathname} className="page-transition">
             <Outlet />
           </div>
@@ -372,7 +386,7 @@ export default function AppLayout() {
                 <NavLink
                   to={item.to}
                   className={({ isActive }) =>
-                    `flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${
+                    `flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors ${
                       isActive ? 'text-signal-300' : 'text-slate-500'
                     }`
                   }

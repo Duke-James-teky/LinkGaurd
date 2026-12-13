@@ -222,7 +222,7 @@ export default function Register() {
                   required
                   checked={accepted}
                   onChange={(event) => setAccepted(event.target.checked)}
-                  className="mt-1 h-4 w-4 shrink-0 rounded border-edge text-accent-600 focus:ring-accent-400"
+                  className="mt-1 h-4 w-4 shrink-0 rounded border-edge text-accent-400 focus:ring-accent-400"
                 />
                 <span>
                   I agree to the{' '}
@@ -241,7 +241,7 @@ export default function Register() {
                   type="checkbox"
                   checked={marketing}
                   onChange={(event) => setMarketing(event.target.checked)}
-                  className="mt-1 h-4 w-4 shrink-0 rounded border-edge text-accent-600 focus:ring-accent-400"
+                  className="mt-1 h-4 w-4 shrink-0 rounded border-edge text-accent-400 focus:ring-accent-400"
                 />
                 <span>Send me occasional security tips and product news. Optional.</span>
               </label>

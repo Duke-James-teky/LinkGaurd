@@ -150,11 +150,11 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
               <Badge tone="neutral">{scan.status?.replaceAll('_', ' ')}</Badge>
               <span className="text-xs text-slate-500">{formatDateTime(scan.created_at)}</span>
             </div>
-            <h1 className="mt-2 break-words text-xl font-semibold text-slate-800 sm:text-2xl">{scan.domain}</h1>
+            <h1 className="mt-2 break-words text-xl font-semibold text-slate-100 sm:text-2xl">{scan.domain}</h1>
             <p className="mt-1 break-all font-mono text-xs leading-5 text-slate-500">
               {scan.normalized_url || scan.target_url}
             </p>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-700">{scan.summary}</p>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200">{scan.summary}</p>
             {scan.final_url && scan.final_url !== scan.normalized_url ? (
               <p className="mt-2 break-all text-xs text-slate-500">
                 Final destination: <span className="font-mono">{truncate(scan.final_url, 120)}</span>
@@ -194,7 +194,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
       <Card>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-slate-800">Page evidence</h2>
+            <h2 className="text-sm font-semibold text-slate-100">Page evidence</h2>
             <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">
               Read the content LinkGuard retrieved, and capture a temporary image of the page. Neither action
               opens the destination in your browser or submits anything to it.
@@ -208,7 +208,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <h2 className="text-sm font-semibold text-slate-800">Findings ({findings.length})</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Findings ({findings.length})</h2>
           {findings.length === 0 ? (
             <p className="mt-2 flex items-start gap-2 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.07] p-3 text-sm text-emerald-200">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -225,11 +225,11 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
                       <span className="ml-auto font-mono text-xs text-slate-500">+{finding.score_impact}</span>
                     ) : null}
                   </div>
-                  <p className="mt-1.5 text-sm font-medium text-slate-800">{finding.title}</p>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">{finding.description}</p>
+                  <p className="mt-1.5 text-sm font-medium text-slate-100">{finding.title}</p>
+                  <p className="mt-1 text-sm leading-6 text-slate-300">{finding.description}</p>
                   {finding.recommendation ? (
                     <p className="mt-1.5 text-xs leading-5 text-slate-500">
-                      <span className="font-medium text-slate-700">Recommendation:</span> {finding.recommendation}
+                      <span className="font-medium text-slate-200">Recommendation:</span> {finding.recommendation}
                     </p>
                   ) : null}
                 </li>
@@ -240,18 +240,18 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
 
         <div className="space-y-4">
           <Card>
-            <h2 className="text-sm font-semibold text-slate-800">What to do next</h2>
+            <h2 className="text-sm font-semibold text-slate-100">What to do next</h2>
             {scan.recommendations?.length ? (
-              <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
+              <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-200">
                 {scan.recommendations.map((item, index) => (
                   <li key={index} className="flex gap-2">
-                    <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-accent-600" aria-hidden="true" />
+                    <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-accent-400" aria-hidden="true" />
                     {item}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-slate-300">
                 Continue with normal caution. Do not enter credentials unless you reached the site independently.
               </p>
             )}
@@ -262,8 +262,8 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
           </Card>
 
           <Card>
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-              <Globe2 className="h-4 w-4 text-accent-700" aria-hidden="true" />
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-100">
+              <Globe2 className="h-4 w-4 text-accent-300" aria-hidden="true" />
               Domain intelligence
             </h2>
             {domain ? (
@@ -279,7 +279,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
                 ].map(([label, value]) => (
                   <div key={label} className="flex justify-between gap-3 border-b border-line pb-1.5">
                     <dt className="text-slate-500">{label}</dt>
-                    <dd className="text-right font-medium text-slate-800">
+                    <dd className="text-right font-medium text-slate-100">
                       <TechnicalValue value={value} />
                     </dd>
                   </div>
@@ -287,7 +287,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
                 {domain.nameservers?.length ? (
                   <div className="pt-1">
                     <dt className="text-slate-500">Nameservers</dt>
-                    <dd className="mt-1 space-y-0.5 font-mono text-[11px] text-slate-700">
+                    <dd className="mt-1 space-y-0.5 font-mono text-[11px] text-slate-200">
                       {domain.nameservers.map((item, index) => (
                         <p key={index}>{String(item)}</p>
                       ))}
@@ -301,8 +301,8 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
           </Card>
 
           <Card>
-            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-              <ShieldCheck className="h-4 w-4 text-accent-700" aria-hidden="true" />
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-100">
+              <ShieldCheck className="h-4 w-4 text-accent-300" aria-hidden="true" />
               Threat intelligence
             </h2>
             {threatIntel.length ? (
@@ -310,12 +310,12 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
                 {threatIntel.map((item) => (
                   <li key={item.provider} className="rounded-xl border border-line bg-tint-weak p-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-slate-800">{item.provider.replaceAll('_', ' ')}</span>
+                      <span className="font-medium text-slate-100">{item.provider.replaceAll('_', ' ')}</span>
                       <Badge tone={item.malicious ? 'danger' : item.status === 'ok' ? 'success' : 'neutral'}>
                         {item.malicious ? 'Flagged' : item.status}
                       </Badge>
                     </div>
-                    {item.detail ? <p className="mt-1 leading-5 text-slate-600">{item.detail}</p> : null}
+                    {item.detail ? <p className="mt-1 leading-5 text-slate-300">{item.detail}</p> : null}
                     {item.total_engines ? (
                       <p className="mt-1 text-slate-500">
                         {item.detections || 0} of {item.total_engines} engines flagged this domain.
@@ -336,31 +336,31 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="text-sm font-semibold text-slate-800">Redirect chain ({redirects.length})</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Redirect chain ({redirects.length})</h2>
           {redirects.length ? (
             <ol className="mt-3 space-y-2">
               {redirects.map((hop) => (
                 <li key={hop.hop_index} className="rounded-xl border border-line bg-tint-weak p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-slate-700">Hop {hop.hop_index + 1}</span>
+                    <span className="font-medium text-slate-200">Hop {hop.hop_index + 1}</span>
                     <div className="flex items-center gap-1.5">
                       {hop.status_code ? <Badge tone="neutral">{hop.status_code}</Badge> : null}
                       {hop.blocked ? <Badge tone="danger">Blocked</Badge> : null}
                     </div>
                   </div>
-                  <p className="mt-1 break-all font-mono leading-5 text-slate-600">{hop.from_url}</p>
+                  <p className="mt-1 break-all font-mono leading-5 text-slate-300">{hop.from_url}</p>
                   <p className="break-all font-mono leading-5 text-slate-500">→ {hop.to_url}</p>
                   {hop.block_reason ? <p className="mt-1 text-red-700">{hop.block_reason}</p> : null}
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="mt-2 text-sm text-slate-600">No redirects were followed.</p>
+            <p className="mt-2 text-sm text-slate-300">No redirects were followed.</p>
           )}
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-slate-800">Technical details</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Technical details</h2>
           <dl className="mt-3 divide-y divide-line text-xs">
             {[
               ['Domain', scan.domain],
@@ -371,7 +371,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
             ].map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4 py-1.5">
                 <dt className="shrink-0 text-slate-500">{label.replaceAll('_', ' ')}</dt>
-                <dd className="text-right font-medium text-slate-800">
+                <dd className="text-right font-medium text-slate-100">
                   <TechnicalValue value={value} />
                 </dd>
               </div>
@@ -379,7 +379,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
           </dl>
           {scan.checks_performed?.length ? (
             <div className="mt-3">
-              <p className="text-xs font-medium text-slate-600">Checks performed</p>
+              <p className="text-xs font-medium text-slate-300">Checks performed</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {scan.checks_performed.map((check, index) => (
                   <Badge key={index} tone="success">
@@ -391,7 +391,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
           ) : null}
           {scan.unavailable_checks?.length ? (
             <div className="mt-3">
-              <p className="text-xs font-medium text-slate-600">Checks unavailable</p>
+              <p className="text-xs font-medium text-slate-300">Checks unavailable</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {scan.unavailable_checks.map((check, index) => (
                   <Badge key={index} tone="neutral">

@@ -42,10 +42,10 @@ export default function ResetPassword() {
     <div className="container-page flex min-h-[calc(100vh-4rem)] items-center justify-center py-10 sm:py-16">
       <div className="w-full max-w-md">
         <div className="surface p-6">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-50 text-accent-700">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-400/[0.08] text-accent-300">
             <KeyRound className="h-5 w-5" aria-hidden="true" />
           </span>
-          <h1 className="mt-3 text-xl font-semibold text-slate-800">Choose a new password</h1>
+          <h1 className="mt-3 text-xl font-semibold text-slate-100">Choose a new password</h1>
 
           {!token ? (
             <Alert tone="warning" className="mt-4" title="This link is incomplete">

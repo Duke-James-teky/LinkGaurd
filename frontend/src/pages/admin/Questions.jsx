@@ -187,7 +187,7 @@ export default function AdminQuestions() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <p className="text-xs uppercase tracking-wide text-slate-500">Total questions</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-800">{analytics?.total_questions ?? '—'}</p>
+          <p className="mt-1 text-2xl font-semibold text-slate-100">{analytics?.total_questions ?? '—'}</p>
           <p className="text-xs text-slate-500">{analytics?.published_questions ?? 0} published</p>
         </Card>
         <Card>
@@ -197,14 +197,14 @@ export default function AdminQuestions() {
         </Card>
         <Card>
           <p className="text-xs uppercase tracking-wide text-slate-500">Overall accuracy</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-800">
+          <p className="mt-1 text-2xl font-semibold text-slate-100">
             {analytics ? `${Math.round(analytics.overall_accuracy)}%` : '—'}
           </p>
           <p className="text-xs text-slate-500">{analytics?.total_attempts ?? 0} answers recorded</p>
         </Card>
         <Card>
           <p className="text-xs uppercase tracking-wide text-slate-500">Avg response time</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-800">
+          <p className="mt-1 text-2xl font-semibold text-slate-100">
             {analytics ? `${(analytics.average_response_ms / 1000).toFixed(1)}s` : '—'}
           </p>
           <p className="text-xs text-slate-500">Across answered questions</p>
@@ -272,7 +272,7 @@ export default function AdminQuestions() {
                   ) : null}
                   <span className="ml-auto text-xs text-slate-400">{formatDate(question.created_at)}</span>
                 </div>
-                <p className="mt-2 text-sm font-medium leading-6 text-slate-800">{question.text}</p>
+                <p className="mt-2 text-sm font-medium leading-6 text-slate-100">{question.text}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button size="sm" variant="secondary" onClick={() => setEditor({ question })}>
                     <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -332,11 +332,11 @@ export default function AdminQuestions() {
 
       {analytics?.most_missed?.length ? (
         <Card>
-          <h2 className="text-sm font-semibold text-slate-800">Most missed questions</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Most missed questions</h2>
           <ul className="mt-2 divide-y divide-line text-sm">
             {analytics.most_missed.map((item) => (
               <li key={item.question_id} className="flex items-center justify-between gap-4 py-2">
-                <span className="line-clamp-2 text-slate-700">{item.text}</span>
+                <span className="line-clamp-2 text-slate-200">{item.text}</span>
                 <span className="shrink-0 text-xs text-slate-500">
                   {Math.round(item.accuracy)}% · {item.attempts} attempts
                 </span>
@@ -368,7 +368,7 @@ export default function AdminQuestions() {
           </>
         }
       >
-        <p className="text-sm leading-6 text-slate-600">
+        <p className="text-sm leading-6 text-slate-300">
           Questions that have already been served may be better archived than deleted. This cannot be undone.
         </p>
       </Modal>
@@ -629,7 +629,7 @@ function QuestionEditor({ editor, categories, onClose, onSaved }) {
                   checked={option.is_correct}
                   onChange={() => selectCorrect(index)}
                   aria-label={`Mark option ${index + 1} correct`}
-                  className="h-4 w-4 border-edge text-slate-800 focus:ring-accent-400"
+                  className="h-4 w-4 border-edge text-slate-100 focus:ring-accent-400"
                 />
                 <Input
                   value={option.text}

@@ -81,15 +81,15 @@ export default function QuizPlay() {
         <SectionHeading eyebrow="Quiz complete" title="Your result" />
         <Card>
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-            <div className="flex h-28 w-28 shrink-0 flex-col items-center justify-center rounded-full border-8 border-accent-100 bg-accent-50">
-              <span className="text-3xl font-semibold text-slate-800">{Math.round(result.score)}%</span>
+            <div className="flex h-28 w-28 shrink-0 flex-col items-center justify-center rounded-full border-8 border-accent-400/25 bg-accent-400/[0.08]">
+              <span className="text-3xl font-semibold text-slate-100">{Math.round(result.score)}%</span>
               <span className="text-[11px] uppercase tracking-wide text-slate-500">score</span>
             </div>
             <div>
-              <p className="text-lg font-semibold text-slate-800">
+              <p className="text-lg font-semibold text-slate-100">
                 {result.correct_count} of {result.question_count} correct
               </p>
-              <p className="mt-1 text-sm text-slate-600">{result.recommendation}</p>
+              <p className="mt-1 text-sm text-slate-300">{result.recommendation}</p>
               <p className="mt-1 text-xs text-slate-500">Completed in {result.duration_seconds}s</p>
             </div>
           </div>
@@ -100,7 +100,7 @@ export default function QuizPlay() {
         </Card>
 
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-slate-800">Review</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Review</h2>
           {result.questions.map((question, questionIndex) => (
             <Card key={question.question_id}>
               <div className="flex items-start gap-3">
@@ -110,7 +110,7 @@ export default function QuizPlay() {
                   <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
                 )}
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-800">
+                  <p className="text-sm font-medium text-slate-100">
                     {questionIndex + 1}. {question.text}
                   </p>
                   <ul className="mt-2 space-y-1.5">
@@ -124,7 +124,7 @@ export default function QuizPlay() {
                               ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                               : wasSelected
                                 ? 'border-danger bg-red-50 text-red-900'
-                                : 'border-edge text-slate-600'
+                                : 'border-edge text-slate-300'
                           }`}
                         >
                           {option.text}
@@ -134,7 +134,7 @@ export default function QuizPlay() {
                     })}
                   </ul>
                   {question.explanation ? (
-                    <p className="mt-2 text-xs leading-5 text-slate-600">{question.explanation}</p>
+                    <p className="mt-2 text-xs leading-5 text-slate-300">{question.explanation}</p>
                   ) : null}
                 </div>
               </div>
@@ -198,7 +198,7 @@ export default function QuizPlay() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center justify-between">
-        <Link to="/app/quizzes" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-800">
+        <Link to="/app/quizzes" className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-slate-100">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Quizzes
         </Link>
@@ -215,7 +215,7 @@ export default function QuizPlay() {
           <Badge tone="neutral">{question.difficulty}</Badge>
           <Badge tone="neutral">{isMulti ? 'Select all that apply' : 'Select one'}</Badge>
         </div>
-        <h1 className="mt-3 text-lg font-semibold leading-7 text-slate-800">{question.text}</h1>
+        <h1 className="mt-3 text-lg font-semibold leading-7 text-slate-100">{question.text}</h1>
         {question.hint && !answerResult ? (
           <p className="mt-1.5 text-xs text-slate-500">Hint: {question.hint}</p>
         ) : null}
@@ -234,7 +234,7 @@ export default function QuizPlay() {
                     : isWrongSelection
                       ? 'border-danger bg-red-50'
                       : isSelected
-                        ? 'border-accent-400 bg-accent-50'
+                        ? 'border-accent-400 bg-accent-400/[0.08]'
                         : 'border-edge hover:bg-tint'
                 } ${answerResult ? 'cursor-default' : ''}`}
               >
@@ -245,9 +245,9 @@ export default function QuizPlay() {
                   checked={isSelected}
                   onChange={() => toggleOption(option.id)}
                   disabled={Boolean(answerResult)}
-                  className="mt-0.5 h-4 w-4 border-edge text-slate-800 focus:ring-accent-400"
+                  className="mt-0.5 h-4 w-4 border-edge text-slate-100 focus:ring-accent-400"
                 />
-                <span className="leading-6 text-slate-800">{option.text}</span>
+                <span className="leading-6 text-slate-100">{option.text}</span>
               </label>
             )
           })}
