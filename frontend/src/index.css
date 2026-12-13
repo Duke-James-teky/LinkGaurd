@@ -179,7 +179,7 @@
     z-index: -1;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(135deg, rgba(34, 211, 238, 0.55), rgba(59, 130, 246, 0.2) 40%, rgba(52, 245, 197, 0.4));
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.55), rgba(59, 130, 246, 0.2) 40%, rgba(45, 212, 191, 0.38));
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
@@ -189,11 +189,11 @@
   }
 
   .text-gradient {
-    @apply bg-gradient-to-r from-slate-100 via-accent-200 to-emerald-300 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-slate-100 via-accent-200 to-teal-300 bg-clip-text text-transparent;
   }
 
   .text-gradient-cyan {
-    @apply bg-gradient-to-r from-accent-300 via-signal-blue to-signal-violet bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-accent-300 via-signal-blue to-signal-mint bg-clip-text text-transparent;
   }
 
   .field-label {
@@ -459,7 +459,7 @@
   }
 
   .shimmer-text {
-    background: linear-gradient(90deg, var(--strong) 20%, #22d3ee 40%, #34f5c5 55%, var(--strong) 75%);
+    background: linear-gradient(90deg, var(--strong) 20%, #22d3ee 40%, #2dd4bf 55%, var(--strong) 75%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -523,7 +523,7 @@ pre {
 }
 
 :where(input, select, textarea, button) {
-  font: inherit;
+  font-family: inherit;
 }
 
 :where(input, select, textarea) {
@@ -611,9 +611,6 @@ pre {
     min-width: 0 !important;
   }
 
-  .page-transition {
-    animation-duration: 0.22s;
-  }
 }
 
 @media (min-width: 641px) and (max-width: 1023px) {
