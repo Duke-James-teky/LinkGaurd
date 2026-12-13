@@ -44,7 +44,7 @@ export function Button({
   return (
     <Component
       className={clsx(
-        'inline-flex min-w-0 items-center justify-center gap-2 font-medium transition-all duration-200 focus-visible:outline-none disabled:cursor-not-allowed',
+        'inline-flex min-w-0 items-center justify-center gap-2 font-medium transition-all duration-200 disabled:cursor-not-allowed',
         BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.primary,
         BUTTON_SIZES[size] || BUTTON_SIZES.md,
         className,
