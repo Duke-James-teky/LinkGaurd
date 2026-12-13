@@ -2,44 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Colour tokens. LinkGuard is dark-only, so these values are fixed and every
-   component keeps one vocabulary. */
+/* LinkGuard visual foundation: deep navy surfaces, cool neutral text, one cyan/teal brand family. */
 :root {
-  --ink-950: 4 7 15;
-  --ink-900: 6 11 22;
-  --ink-850: 8 16 29;
-  --ink-800: 11 21 36;
-  --ink-700: 16 28 48;
-  --ink-600: 22 37 61;
+  --ink-950: 5 10 18;
+  --ink-900: 8 16 28;
+  --ink-850: 11 22 37;
+  --ink-800: 15 30 48;
+  --ink-700: 23 42 64;
+  --ink-600: 32 54 78;
 
-  --slate-100: 242 246 255;
-  --slate-200: 223 233 248;
-  --slate-300: 182 198 221;
-  --slate-400: 154 171 196;
-  --slate-500: 147 165 192;
-  --slate-600: 169 185 209;
-  --slate-700: 200 213 231;
-  --slate-800: 230 238 251;
+  /* Existing slate utility classes are retained for compatibility with older screens.
+     Their values now share one cool, blue-neutral family with clear contrast steps. */
+  --slate-100: 247 250 255;
+  --slate-200: 232 240 250;
+  --slate-300: 207 220 237;
+  --slate-400: 163 180 202;
+  --slate-500: 132 152 179;
+  --slate-600: 178 194 216;
+  --slate-700: 210 223 240;
+  --slate-800: 241 246 253;
 
-  --fill-weak: rgba(255, 255, 255, 0.03);
-  --fill: rgba(255, 255, 255, 0.05);
-  --fill-strong: rgba(255, 255, 255, 0.08);
-  --strong: #ffffff;
-  --edge: 95 107 125;
-  --line: rgba(255, 255, 255, 0.08);
+  --fill-weak: rgba(255, 255, 255, 0.025);
+  --fill: rgba(255, 255, 255, 0.045);
+  --fill-strong: rgba(255, 255, 255, 0.075);
+  --strong: #f7faff;
+  --edge: 76 96 122;
+  --line: rgba(177, 199, 226, 0.10);
   --danger: #fecaca;
 
+  --brand-cyan: #22d3ee;
+  --brand-blue: #0ea5e9;
+  --brand-teal: #2dd4bf;
+
   --page-gradient:
-    radial-gradient(1000px 640px at 82% -10%, rgba(37, 99, 235, 0.16), transparent 62%),
-    radial-gradient(900px 560px at 4% 8%, rgba(34, 211, 238, 0.08), transparent 60%),
-    linear-gradient(180deg, #04070f 0%, #050a14 46%, #04070f 100%);
-  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 24px 48px -32px rgba(0, 0, 0, 0.9);
-  --shadow-panel: 0 32px 90px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    radial-gradient(1000px 640px at 82% -10%, rgba(14, 165, 233, 0.12), transparent 62%),
+    radial-gradient(900px 560px at 4% 8%, rgba(34, 211, 238, 0.07), transparent 60%),
+    linear-gradient(180deg, #050a12 0%, #080f1c 48%, #050a12 100%);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 22px 48px -34px rgba(0, 0, 0, 0.88);
+  --shadow-panel: 0 28px 72px -34px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.045);
   --surface-gradient: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.055),
-    rgba(255, 255, 255, 0.012) 55%,
-    rgba(34, 211, 238, 0.02)
+    rgba(255, 255, 255, 0.045),
+    rgba(255, 255, 255, 0.012) 58%,
+    rgba(34, 211, 238, 0.012)
   );
 }
 
@@ -470,5 +475,156 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+
+/* Product-wide layout and interaction polish. These rules are intentionally
+   additive so existing page-specific layouts keep their intended structure. */
+:root {
+  color-scheme: dark;
+  accent-color: var(--brand-cyan);
+  font-synthesis: none;
+}
+
+html,
+body,
+#root {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+#root {
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:where(.flex > *, .grid > *, main, section, article, aside) {
+  min-width: 0;
+}
+
+:where(img, video, canvas, iframe) {
+  max-width: 100%;
+}
+
+:where(pre, code) {
+  overflow-wrap: anywhere;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+:where(input, select, textarea, button) {
+  font: inherit;
+}
+
+:where(input, select, textarea) {
+  min-width: 0;
+  color: var(--strong);
+}
+
+:where(input, select, textarea)::placeholder {
+  color: rgb(var(--slate-500));
+  opacity: 1;
+}
+
+:where(a, button, input, select, textarea, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.surface,
+.glass-panel {
+  min-width: 0;
+  border-color: rgba(132, 157, 190, 0.22);
+}
+
+.surface {
+  border-radius: 1.125rem;
+}
+
+.glass-panel {
+  border-radius: 1.25rem;
+}
+
+.surface-hover:hover {
+  border-color: rgba(34, 211, 238, 0.36);
+}
+
+:where(table) {
+  border-collapse: collapse;
+}
+
+:where(th, td) {
+  vertical-align: top;
+}
+
+:where(.overflow-x-auto) {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+:where(button, [role="button"], a) {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline-color: var(--brand-cyan);
+}
+
+@media (max-width: 640px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .container-page {
+    padding-inline: 1rem;
+  }
+
+  .surface,
+  .glass-panel {
+    border-radius: 1rem;
+  }
+
+  :where(input, select, textarea) {
+    min-height: 2.875rem;
+    font-size: 16px;
+  }
+
+  textarea {
+    min-height: 7rem;
+  }
+
+  nav[aria-label="Quick navigation"] a {
+    min-height: 3.75rem;
+    justify-content: center;
+  }
+
+  .recharts-responsive-container {
+    min-width: 0 !important;
+  }
+
+  .page-transition {
+    animation-duration: 0.22s;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .container-page {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (hover: none) {
+  .surface-hover:hover {
+    transform: none;
+    box-shadow: var(--shadow-card);
   }
 }
