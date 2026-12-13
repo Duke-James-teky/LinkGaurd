@@ -11,16 +11,16 @@
   --ink-700: 23 42 64;
   --ink-600: 32 54 78;
 
-  /* Existing slate utility classes are retained for compatibility with older screens.
-     Their values now share one cool, blue-neutral family with clear contrast steps. */
+  /* Legacy slate classes are grouped by meaning so text hierarchy stays consistent:
+     strong = 100/200/800, body = 300/700, secondary = 400/600, muted = 500. */
   --slate-100: 247 250 255;
   --slate-200: 232 240 250;
   --slate-300: 207 220 237;
   --slate-400: 163 180 202;
   --slate-500: 132 152 179;
-  --slate-600: 178 194 216;
-  --slate-700: 210 223 240;
-  --slate-800: 241 246 253;
+  --slate-600: 163 180 202;
+  --slate-700: 207 220 237;
+  --slate-800: 247 250 255;
 
   --fill-weak: rgba(255, 255, 255, 0.025);
   --fill: rgba(255, 255, 255, 0.045);
