@@ -156,8 +156,8 @@ export default function Profile() {
       {tab === 'profile' ? (
         <div className="grid gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-              <User className="h-4 w-4 text-accent-700" aria-hidden="true" />
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+              <User className="h-4 w-4 text-accent-300" aria-hidden="true" />
               Your details
             </h2>
             {isLoading ? (
@@ -200,7 +200,7 @@ export default function Profile() {
 
           <div className="space-y-4">
             <Card>
-              <h2 className="text-sm font-semibold text-slate-800">Account status</h2>
+              <h2 className="text-sm font-semibold text-slate-100">Account status</h2>
               <dl className="mt-2 space-y-2 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-slate-500">Role</dt>
@@ -218,7 +218,7 @@ export default function Profile() {
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-slate-500">Member since</dt>
-                  <dd className="text-slate-800">{formatDate(profile?.created_at || user?.created_at)}</dd>
+                  <dd className="text-slate-100">{formatDate(profile?.created_at || user?.created_at)}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-slate-500">Plan</dt>
@@ -227,7 +227,7 @@ export default function Profile() {
               </dl>
               {!(profile?.is_email_verified || user?.is_email_verified) ? (
                 <div className="mt-3 border-t border-line pt-3">
-                  <p className="text-xs text-slate-600">Verify your email to secure account recovery.</p>
+                  <p className="text-xs text-slate-300">Verify your email to secure account recovery.</p>
                   <Button
                     variant="secondary"
                     size="sm"
@@ -239,7 +239,7 @@ export default function Profile() {
                     Resend verification
                   </Button>
                   {verificationLink ? (
-                    <a href={verificationLink} className="mt-2 block text-xs font-medium text-accent-700 underline">
+                    <a href={verificationLink} className="mt-2 block text-xs font-medium text-accent-300 underline">
                       Open your verification link
                     </a>
                   ) : null}
@@ -248,8 +248,8 @@ export default function Profile() {
             </Card>
 
             <Card>
-              <h2 className="text-sm font-semibold text-slate-800">Guided tour</h2>
-              <p className="mt-1 text-xs leading-5 text-slate-600">
+              <h2 className="text-sm font-semibold text-slate-100">Guided tour</h2>
+              <p className="mt-1 text-xs leading-5 text-slate-300">
                 Replay the six-step introduction to the dashboard, scanners, learning and support.
               </p>
               <Button
@@ -281,11 +281,11 @@ export default function Profile() {
       {tab === 'privacy' ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
               <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
               Your data
             </h2>
-            <div className="mt-2 space-y-2 text-sm leading-6 text-slate-600">
+            <div className="mt-2 space-y-2 text-sm leading-6 text-slate-300">
               <p>LinkGuard stores your name, email, profile details and the scans you choose to save.</p>
               <p>Anonymous scans made on the public site are not stored and cannot be linked to you.</p>
               <p>Deleting a scan removes its report immediately. Deleting your account removes your profile, scans and learning records.</p>
@@ -305,7 +305,7 @@ export default function Profile() {
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
               Danger zone
             </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-sm leading-6 text-slate-300">
               Deleting your account is permanent. Saved scans, quiz attempts and learning progress are removed. Active
               payment records may be retained where required for accounting.
             </p>
@@ -352,7 +352,7 @@ function SecurityTab({ onSubmit, loading, lastLogin, hasPassword }) {
       <GoogleAccountCard />
 
       <Card>
-        <h2 className="text-sm font-semibold text-slate-800">
+        <h2 className="text-sm font-semibold text-slate-100">
           {hasPassword ? 'Change password' : 'Set a password'}
         </h2>
         <p className="mt-1 text-xs text-slate-500">
@@ -403,8 +403,8 @@ function SecurityTab({ onSubmit, loading, lastLogin, hasPassword }) {
       </Card>
 
       <Card>
-        <h2 className="text-sm font-semibold text-slate-800">Session security</h2>
-        <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-600">
+        <h2 className="text-sm font-semibold text-slate-100">Session security</h2>
+        <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-300">
           <li>Session cookies are httpOnly and same-site; the CSRF token is required for state-changing requests.</li>
           <li>Passwords are stored as Argon2id hashes, never in plain text.</li>
           <li>Last recorded sign-in: {lastLogin ? formatDate(lastLogin, { hour: '2-digit', minute: '2-digit' }) : 'not available'}.</li>
@@ -442,7 +442,7 @@ function NotificationPreferencesTab() {
 
   return (
     <Card>
-      <h2 className="text-sm font-semibold text-slate-800">Email and in-app notifications</h2>
+      <h2 className="text-sm font-semibold text-slate-100">Email and in-app notifications</h2>
       <p className="mt-1 text-xs text-slate-500">
         Security alerts about your account should stay enabled. Other categories are optional.
       </p>
@@ -450,7 +450,7 @@ function NotificationPreferencesTab() {
         {PREFERENCE_FIELDS.map((field) => (
           <li key={field.key} className="flex items-start justify-between gap-4 py-3">
             <div>
-              <p className="text-sm font-medium text-slate-800">{field.label}</p>
+              <p className="text-sm font-medium text-slate-100">{field.label}</p>
               <p className="text-xs text-slate-500">{field.hint}</p>
             </div>
             <label className="relative inline-flex shrink-0 cursor-pointer items-center">

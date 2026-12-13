@@ -135,7 +135,7 @@ export default function AdminFeedback() {
                     </Badge>
                     <span className="font-mono text-[11px] text-slate-500">{item.ticket_number}</span>
                   </div>
-                  <p className="mt-1 text-sm font-medium leading-5 text-slate-800">{item.subject}</p>
+                  <p className="mt-1 text-sm font-medium leading-5 text-slate-100">{item.subject}</p>
                   <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{item.message}</p>
                   <p className="mt-1 text-[11px] text-slate-400">{formatDateTime(item.updated_at)}</p>
                 </Link>
@@ -148,7 +148,7 @@ export default function AdminFeedback() {
           {!ticketId ? (
             <Card className="flex h-full min-h-[280px] flex-col items-center justify-center text-center">
               <Inbox className="h-8 w-8 text-slate-300" aria-hidden="true" />
-              <p className="mt-3 text-sm font-medium text-slate-800">Select a ticket</p>
+              <p className="mt-3 text-sm font-medium text-slate-100">Select a ticket</p>
               <p className="mt-1 max-w-xs text-xs text-slate-500">
                 Choose a ticket from the inbox to read the full conversation and reply.
               </p>
@@ -174,8 +174,8 @@ export default function AdminFeedback() {
                     Close panel
                   </Button>
                 </div>
-                <h2 className="mt-2 text-base font-semibold text-slate-800">{ticket.subject}</h2>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">{ticket.message}</p>
+                <h2 className="mt-2 text-base font-semibold text-slate-100">{ticket.subject}</h2>
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-200">{ticket.message}</p>
                 {ticket.related_scan_id ? (
                   <p className="mt-2 text-xs text-slate-500">
                     Related scan: <span className="font-mono">{ticket.related_scan_id}</span>
@@ -184,7 +184,7 @@ export default function AdminFeedback() {
                 ) : null}
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="ticket-status" className="mb-1 block text-xs font-medium text-slate-600">Status</label>
+                    <label htmlFor="ticket-status" className="mb-1 block text-xs font-medium text-slate-300">Status</label>
                     <Select
                       id="ticket-status"
                       value={ticket.status}
@@ -196,7 +196,7 @@ export default function AdminFeedback() {
                     </Select>
                   </div>
                   <div>
-                    <label htmlFor="ticket-priority" className="mb-1 block text-xs font-medium text-slate-600">Priority</label>
+                    <label htmlFor="ticket-priority" className="mb-1 block text-xs font-medium text-slate-300">Priority</label>
                     <Select
                       id="ticket-priority"
                       value={ticket.priority}
@@ -211,19 +211,19 @@ export default function AdminFeedback() {
               </Card>
 
               <Card>
-                <h3 className="text-sm font-semibold text-slate-800">Conversation</h3>
+                <h3 className="text-sm font-semibold text-slate-100">Conversation</h3>
                 <ul className="mt-2 space-y-3">
                   {(ticket.messages || []).map((item) => (
                     <li
                       key={item.id}
-                      className={`rounded-xl border p-3 ${item.is_staff ? 'border-accent-200 bg-accent-50/50' : 'border-edge'}`}
+                      className={`rounded-xl border p-3 ${item.is_staff ? 'border-accent-400/25 bg-accent-400/[0.08]' : 'border-edge'}`}
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-medium text-slate-800">{item.author_name}</p>
+                        <p className="text-sm font-medium text-slate-100">{item.author_name}</p>
                         {item.is_staff ? <Badge tone="accent">Staff</Badge> : null}
                         <span className="ml-auto text-xs text-slate-400">{formatDateTime(item.created_at)}</span>
                       </div>
-                      <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-slate-700">{item.body}</p>
+                      <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-slate-200">{item.body}</p>
                       {item.attachments?.length ? (
                         <ul className="mt-2 space-y-1 text-xs">
                           {item.attachments.map((attachment) => (
@@ -232,7 +232,7 @@ export default function AdminFeedback() {
                                 href={`/api/v1/feedback/attachments/${attachment.id}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="font-medium text-accent-700 underline"
+                                className="font-medium text-accent-300 underline"
                               >
                                 {attachment.original_name}
                               </a>
@@ -252,7 +252,7 @@ export default function AdminFeedback() {
                     if (reply.trim()) sendReply.mutate(reply.trim())
                   }}
                 >
-                  <label htmlFor="admin-reply" className="mb-1 block text-sm font-medium text-slate-700">
+                  <label htmlFor="admin-reply" className="mb-1 block text-sm font-medium text-slate-200">
                     Reply to the user
                   </label>
                   <Textarea

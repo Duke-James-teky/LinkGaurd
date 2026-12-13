@@ -76,7 +76,7 @@ export default function WebsitePreview({ scan }) {
               </div>
 
               <Section title="Page identity">
-                <p className="text-base font-semibold text-slate-800">{data.title || 'No page title'}</p>
+                <p className="text-base font-semibold text-slate-100">{data.title || 'No page title'}</p>
                 {data.description ? <p className="mt-1 text-slate-400">{data.description}</p> : null}
                 <p className="mt-2 break-all font-mono text-xs text-slate-500">{data.final_url}</p>
                 {data.language ? <p className="mt-1 text-xs text-slate-500">Language: {data.language}</p> : null}
@@ -100,7 +100,7 @@ export default function WebsitePreview({ scan }) {
                         key={index}
                         className={
                           heading.level === 1
-                            ? 'text-base font-semibold text-slate-800'
+                            ? 'text-base font-semibold text-slate-100'
                             : heading.level === 2
                               ? 'font-medium text-slate-300'
                               : 'text-slate-400'

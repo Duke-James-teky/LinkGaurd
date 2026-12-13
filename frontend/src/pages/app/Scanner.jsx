@@ -172,7 +172,7 @@ export default function Scanner() {
                             ? 'border-mint-400/50 bg-mint-500/20 text-mint-300'
                             : active
                               ? 'border-accent-400 bg-accent-400/15 text-accent-200'
-                              : 'border-edge text-slate-600'
+                              : 'border-edge text-slate-300'
                         }`}
                       >
                         {done ? (
@@ -205,7 +205,7 @@ export default function Scanner() {
         </div>
       ) : !scan.isPending ? (
         <Card>
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
             <ShieldCheck className="h-4 w-4 text-mint-400" aria-hidden="true" />
             What this scan checks
           </h2>

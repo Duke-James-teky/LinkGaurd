@@ -136,7 +136,7 @@ export default function AdminOverview() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="text-sm font-semibold text-slate-800">Verdict distribution</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Verdict distribution</h2>
           {verdictData.length ? (
             <div className="mt-2 flex flex-col items-center gap-4 sm:flex-row">
               <div className="h-52 w-52 shrink-0">
@@ -162,7 +162,7 @@ export default function AdminOverview() {
                       />
                       {entry.name}
                     </span>
-                    <span className="font-medium text-slate-800">{entry.value}</span>
+                    <span className="font-medium text-slate-100">{entry.value}</span>
                   </li>
                 ))}
               </ul>
@@ -173,7 +173,7 @@ export default function AdminOverview() {
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-slate-800">Feature usage</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Feature usage</h2>
           {featureData.length ? (
             <div className="mt-3 h-52">
               <ResponsiveContainer width="100%" height="100%">
@@ -207,13 +207,13 @@ export default function AdminOverview() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <h2 className="text-sm font-semibold text-slate-800">Top domains</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Top domains</h2>
           {data.top_domains?.length ? (
             <ul className="mt-2 divide-y divide-line text-sm">
               {data.top_domains.map((item) => (
                 <li key={item.domain} className="flex items-center justify-between gap-2 py-2">
-                  <span className="truncate font-mono text-xs text-slate-700">{item.domain}</span>
-                  <span className="shrink-0 font-medium text-slate-800">{item.scans}</span>
+                  <span className="truncate font-mono text-xs text-slate-200">{item.domain}</span>
+                  <span className="shrink-0 font-medium text-slate-100">{item.scans}</span>
                 </li>
               ))}
             </ul>
@@ -223,7 +223,7 @@ export default function AdminOverview() {
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-slate-800">Content</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Content</h2>
           <dl className="mt-2 space-y-2 text-sm">
             {[
               ['Lessons', `${data.content.published_articles}/${data.content.articles} published`],
@@ -234,19 +234,19 @@ export default function AdminOverview() {
             ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between gap-2 border-b border-line pb-1.5">
                 <dt className="text-slate-500">{label}</dt>
-                <dd className="font-medium text-slate-800">{value}</dd>
+                <dd className="font-medium text-slate-100">{value}</dd>
               </div>
             ))}
           </dl>
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-slate-800">Feedback by category</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Feedback by category</h2>
           {Object.keys(data.feedback.by_category || {}).length ? (
             <ul className="mt-2 space-y-1.5 text-xs">
               {Object.entries(data.feedback.by_category).map(([key, value]) => (
                 <li key={key} className="flex items-center justify-between gap-2">
-                  <span className="text-slate-600">{key.replaceAll('_', ' ')}</span>
+                  <span className="text-slate-300">{key.replaceAll('_', ' ')}</span>
                   <Badge tone="neutral">{value}</Badge>
                 </li>
               ))}
@@ -254,7 +254,7 @@ export default function AdminOverview() {
           ) : (
             <p className="mt-2 text-sm text-slate-500">No feedback has been submitted.</p>
           )}
-          <h3 className="mt-4 text-xs font-medium text-slate-600">By status</h3>
+          <h3 className="mt-4 text-xs font-medium text-slate-300">By status</h3>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {Object.entries(data.feedback.by_status || {}).map(([key, value]) => (
               <Badge key={key} tone={SEVERITY_TONES[key] || 'neutral'}>

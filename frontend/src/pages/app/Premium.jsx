@@ -58,14 +58,14 @@ export default function Premium() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Your plan</p>
-              <p className="mt-1 text-lg font-semibold text-slate-800">
+              <p className="mt-1 text-lg font-semibold text-slate-100">
                 {subscription.is_premium
                   ? PLAN_LABELS[subscription.plan] || subscription.plan
                   : subscription.is_trial
                     ? 'Full-access trial'
                     : 'LinkGuard Free'}
               </p>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-300">
                 <Badge tone={subscription.is_premium ? 'accent' : subscription.is_trial ? 'warning' : 'neutral'}>
                   {subscription.access_level || subscription.status}
                 </Badge>
@@ -86,7 +86,7 @@ export default function Premium() {
           </div>
           <div className="mt-3 grid gap-3 border-t border-line pt-3 text-xs text-slate-400 sm:grid-cols-3">
             <p>
-              <span className="block font-medium text-slate-700">Trial</span>
+              <span className="block font-medium text-slate-200">Trial</span>
               {subscription.is_trial
                 ? `${subscription.days_remaining ?? 0} of ${subscription.trial_days || config.trial_days} days left`
                 : subscription.trial_used
@@ -94,11 +94,11 @@ export default function Premium() {
                   : 'Not started'}
             </p>
             <p>
-              <span className="block font-medium text-slate-700">Payment method</span>
+              <span className="block font-medium text-slate-200">Payment method</span>
               Paystack hosted checkout, verified on the server
             </p>
             <p>
-              <span className="block font-medium text-slate-700">Auto-renewal</span>
+              <span className="block font-medium text-slate-200">Auto-renewal</span>
               None — there is no automatic charge
             </p>
           </div>
@@ -121,9 +121,9 @@ export default function Premium() {
               </span>
             ) : null}
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{plan.duration_label}</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-800">{formatNaira(plan.price_naira)}</p>
+            <p className="mt-2 text-2xl font-semibold text-slate-100">{formatNaira(plan.price_naira)}</p>
             <p className="mt-1 text-xs text-slate-500">{plan.description}</p>
-            <ul className="mt-3 flex-1 space-y-1.5 text-sm text-slate-700">
+            <ul className="mt-3 flex-1 space-y-1.5 text-sm text-slate-200">
               {(plan.features || []).map((feature) => (
                 <li key={feature} className="flex gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint-400" aria-hidden="true" />
@@ -144,18 +144,18 @@ export default function Premium() {
         ))}
         {!plans.length ? (
           <Card className="md:col-span-3">
-            <p className="text-sm text-slate-600">Plan information could not be loaded. Please try again shortly.</p>
+            <p className="text-sm text-slate-300">Plan information could not be loaded. Please try again shortly.</p>
           </Card>
         ) : null}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-            <Sparkles className="h-4 w-4 text-accent-700" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+            <Sparkles className="h-4 w-4 text-accent-300" aria-hidden="true" />
             How checkout works
           </h2>
-          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-slate-600">
+          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-slate-300">
             <li>Choose a plan. The server fixes the amount and currency before checkout starts.</li>
             <li>Pay on the secure Paystack page. LinkGuard never receives your card details.</li>
             <li>Return to LinkGuard, which verifies the transaction directly with Paystack.</li>
@@ -168,13 +168,13 @@ export default function Premium() {
 
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-800">Recent payments</h2>
+            <h2 className="text-sm font-semibold text-slate-100">Recent payments</h2>
             {supportHref ? (
               <a
                 href={supportHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-accent-700 hover:text-accent-800"
+                className="inline-flex items-center gap-1 text-xs font-medium text-accent-300 hover:text-accent-200"
               >
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 Ask about a payment
@@ -186,11 +186,11 @@ export default function Premium() {
               {payments.items.map((payment) => (
                 <li key={payment.id} className="flex items-center justify-between gap-2 py-2.5">
                   <div>
-                    <p className="text-sm font-medium text-slate-800">{payment.plan_name}</p>
+                    <p className="text-sm font-medium text-slate-100">{payment.plan_name}</p>
                     <p className="font-mono text-[11px] text-slate-500">{payment.reference}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs font-medium text-slate-700">{formatNaira(payment.amount_naira)}</p>
+                    <p className="text-xs font-medium text-slate-200">{formatNaira(payment.amount_naira)}</p>
                     <Badge tone={PAYMENT_STATUS_TONES[payment.status] || 'neutral'}>{payment.status}</Badge>
                   </div>
                 </li>

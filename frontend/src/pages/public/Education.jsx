@@ -29,7 +29,7 @@ function ArticleDetail({ slug }) {
 
   return (
     <div className="container-page max-w-4xl py-10 sm:py-14">
-      <Link to="/education" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-800">
+      <Link to="/education" className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-slate-100">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         All lessons
       </Link>
@@ -43,8 +43,8 @@ function ArticleDetail({ slug }) {
             {article.reading_minutes} min read
           </span>
         </div>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-800 sm:text-3xl">{article.title}</h1>
-        <p className="mt-3 text-base leading-7 text-slate-600">{article.summary}</p>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">{article.title}</h1>
+        <p className="mt-3 text-base leading-7 text-slate-300">{article.summary}</p>
       </header>
 
       <article className="surface mt-6 p-5 sm:p-8">
@@ -55,7 +55,7 @@ function ArticleDetail({ slug }) {
         {article.warning_signs?.length ? (
           <Card>
             <h2 className="text-sm font-semibold text-red-700">Warning signs</h2>
-            <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
+            <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-200">
               {article.warning_signs.map((item, index) => (
                 <li key={index} className="flex gap-2">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" aria-hidden="true" />
@@ -68,7 +68,7 @@ function ArticleDetail({ slug }) {
         {article.prevention_tips?.length ? (
           <Card>
             <h2 className="text-sm font-semibold text-emerald-700">Prevention tips</h2>
-            <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
+            <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-200">
               {article.prevention_tips.map((item, index) => (
                 <li key={index} className="flex gap-2">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
@@ -81,9 +81,9 @@ function ArticleDetail({ slug }) {
       </div>
 
       {article.key_takeaways?.length ? (
-        <Card className="mt-4 border-accent-200 bg-accent-50/60">
-          <h2 className="text-sm font-semibold text-slate-800">Key takeaways</h2>
-          <ul className="mt-2 space-y-1.5 text-sm leading-6 text-slate-700">
+        <Card className="mt-4 border-accent-400/25 bg-accent-400/[0.08]">
+          <h2 className="text-sm font-semibold text-slate-100">Key takeaways</h2>
+          <ul className="mt-2 space-y-1.5 text-sm leading-6 text-slate-200">
             {article.key_takeaways.map((item, index) => (
               <li key={index} className="flex gap-2">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-500" aria-hidden="true" />
@@ -110,7 +110,7 @@ function ArticleDetail({ slug }) {
 
       {article.related?.length ? (
         <section className="mt-8">
-          <h2 className="text-base font-semibold text-slate-800">Related lessons</h2>
+          <h2 className="text-base font-semibold text-slate-100">Related lessons</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {article.related.map((item) => (
               <Link
@@ -119,7 +119,7 @@ function ArticleDetail({ slug }) {
                 className="rounded-xl border border-edge bg-tint p-4 hover:border-accent-300"
               >
                 <p className="text-xs text-slate-500">{item.category_name}</p>
-                <p className="mt-1 text-sm font-medium text-slate-800">{item.title}</p>
+                <p className="mt-1 text-sm font-medium text-slate-100">{item.title}</p>
               </Link>
             ))}
           </div>
@@ -176,11 +176,11 @@ function EducationList() {
     <div>
       <section className="border-b border-line bg-tint">
         <div className="container-page py-12 sm:py-16">
-          <p className="text-xs font-semibold uppercase tracking-widest text-accent-700">Learn Center</p>
-          <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-slate-800 sm:text-4xl">
+          <p className="text-xs font-semibold uppercase tracking-widest text-accent-300">Learn Center</p>
+          <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl">
             Short lessons for safer decisions online
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
             Practical explanations of phishing, social engineering, passwords and safe browsing. Lessons are free to
             read; sign in to track progress and take quizzes.
           </p>
@@ -276,16 +276,16 @@ function EducationList() {
                   <Badge tone="accent">{article.category_name}</Badge>
                   <Badge tone="neutral">{article.difficulty}</Badge>
                 </div>
-                <h2 className="mt-3 text-base font-semibold leading-6 text-slate-800 group-hover:text-accent-700">
+                <h2 className="mt-3 text-base font-semibold leading-6 text-slate-100 group-hover:text-accent-300">
                   {article.title}
                 </h2>
-                <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">{article.summary}</p>
+                <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-300">{article.summary}</p>
                 <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     {article.reading_minutes} min
                   </span>
-                  <span className="inline-flex items-center gap-1 font-medium text-accent-700">
+                  <span className="inline-flex items-center gap-1 font-medium text-accent-300">
                     Read lesson
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>

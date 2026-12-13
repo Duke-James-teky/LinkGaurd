@@ -132,7 +132,7 @@ export default function AdminLayout() {
             aria-label="Close admin navigation"
             onClick={() => setOpen(false)}
           />
-          <div className="relative h-full w-72 max-w-[85vw] animate-fade-in shadow-glow">
+          <div role="dialog" aria-modal="true" aria-label="Administration navigation" className="relative h-[100dvh] w-72 max-w-[85vw] overflow-y-auto animate-fade-in shadow-glow">
             <div className="absolute right-3 top-4 z-10">
               <IconButton label="Close navigation" onClick={() => setOpen(false)}>
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -164,7 +164,7 @@ export default function AdminLayout() {
             <NotificationBell />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main className="mx-auto min-w-0 w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           <div key={location.pathname} className="page-transition">
             <Outlet />
           </div>

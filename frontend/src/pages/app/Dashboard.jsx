@@ -29,7 +29,7 @@ const METRIC_TONES = {
   mint: 'border-mint-400/30 bg-mint-500/10 text-mint-300',
   cyan: 'border-accent-400/30 bg-accent-400/10 text-accent-300',
   blue: 'border-signal-blue/40 bg-signal-blue/15 text-[#7dd3fc]',
-  amber: 'border-amber-400/30 bg-amber-400/10 text-amber-700',
+  amber: 'border-accent-400/30 bg-accent-400/10 text-accent-300',
 }
 
 const QUICK_FEATURES = [
@@ -327,8 +327,8 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        <Card className="relative overflow-hidden bg-gradient-to-br from-amber-400/[0.07] via-ink-900 to-ink-950">
-          <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-amber-400/10 blur-3xl" />
+        <Card className="relative overflow-hidden bg-gradient-to-br from-accent-400/[0.07] via-ink-900 to-ink-950">
+          <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-accent-400/10 blur-3xl" />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
               <h2 className="font-display text-lg font-semibold text-strong">Go Premium</h2>
@@ -341,7 +341,7 @@ export default function Dashboard() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
-            <span className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-400/25 via-amber-400/10 to-transparent text-amber-300 shadow-[0_0_28px_-12px_rgba(251,191,36,0.8)] sm:inline-flex">
+            <span className="hidden h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-accent-400/30 bg-gradient-to-br from-accent-400/25 via-accent-400/10 to-transparent text-accent-300 shadow-glow-sm sm:inline-flex">
               <Crown className="h-9 w-9" strokeWidth={1.5} aria-hidden="true" />
             </span>
           </div>

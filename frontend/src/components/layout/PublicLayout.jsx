@@ -34,13 +34,13 @@ export default function PublicLayout() {
   const supportHref = whatsappLink(config, 'Hello LinkGuard, I need help with the platform.')
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-ink-950">
+    <div className="relative flex min-h-screen min-w-0 flex-col bg-ink-950">
       <AmbientBackground />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-ink-950/70 backdrop-blur-xl">
-        <div className="container-page flex h-16 items-center justify-between gap-4">
+        <div className="container-page flex h-16 min-w-0 items-center justify-between gap-3 sm:gap-4">
           <Logo />
           <nav className="hidden items-center gap-1 sm:flex" aria-label="Main navigation">
             {NAV.map((item) => (

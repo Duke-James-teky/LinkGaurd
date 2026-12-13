@@ -130,7 +130,7 @@ function AssistantMessage({ message, onRetry, isLast }) {
         ) : null}
 
         {message.knowledge_topics?.length ? (
-          <p className="mt-3 text-2xs text-slate-600">
+          <p className="mt-3 text-2xs text-slate-300">
             LinkGuard reference used: {message.knowledge_topics.join(' · ')}
           </p>
         ) : null}
@@ -792,7 +792,7 @@ export default function Assistant() {
                 <span className="text-2xs text-slate-500">{status.voice_note}</span>
               ) : null}
               {imageQuota ? (
-                <span className="ml-auto text-2xs text-slate-600">
+                <span className="ml-auto text-2xs text-slate-300">
                   {imageQuota.remaining} of {imageQuota.limit} image actions left today
                 </span>
               ) : null}
@@ -823,7 +823,7 @@ export default function Assistant() {
               <p id="assistant-composer-hint" className="hidden text-2xs text-slate-500 sm:block">
                 Enter to send · Shift + Enter for a new line
               </p>
-              <span className="text-2xs text-slate-600 sm:hidden">{input.length}/{(status?.max_input_chars || 2000)}</span>
+              <span className="text-2xs text-slate-300 sm:hidden">{input.length}/{(status?.max_input_chars || 2000)}</span>
               <div className="flex items-center gap-1.5">
                 {sending ? (
                   <Button type="button" variant="secondary" size="sm" onClick={stop}>

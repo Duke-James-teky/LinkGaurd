@@ -62,16 +62,16 @@ export default {
           950: '#020814',
         },
         accent: {
-          50: 'rgba(34, 211, 238, 0.08)',
-          100: 'rgba(34, 211, 238, 0.16)',
-          200: 'rgba(34, 211, 238, 0.30)',
+          50: '#f0fdff',
+          100: '#cffafe',
+          200: '#a5f3fc',
           300: '#67e8f9',
           400: '#22d3ee',
           500: '#06b6d4',
           600: '#0891b2',
-          700: '#22d3ee',
-          800: '#a5f3fc',
-          900: '#cffafe',
+          700: '#0e7490',
+          800: '#155e75',
+          900: '#164e63',
         },
         // Text tones only, light to dark by role: 100–200 near-white emphasis
         // (form values, titles), 300–800 the body ramp. Backgrounds and edges use

@@ -89,11 +89,11 @@ export default function AdminAudit() {
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
                       {formatDateTime(entry.created_at)}
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{entry.actor_email || 'system'}</td>
+                    <td className="px-4 py-3 text-slate-200">{entry.actor_email || 'system'}</td>
                     <td className="px-4 py-3">
                       <Badge tone="neutral">{entry.action}</Badge>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
+                    <td className="px-4 py-3 text-xs text-slate-300">
                       {entry.entity_type ? `${entry.entity_type}${entry.entity_id ? ` · ${entry.entity_id}` : ''}` : '—'}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -125,11 +125,11 @@ export default function AdminAudit() {
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-slate-500">Actor</dt>
-            <dd className="text-slate-800">{selected?.actor_email || 'system'}</dd>
+            <dd className="text-slate-100">{selected?.actor_email || 'system'}</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-slate-500">Entity</dt>
-            <dd className="text-right text-slate-800">
+            <dd className="text-right text-slate-100">
               {selected?.entity_type || '—'} {selected?.entity_id ? `(${selected.entity_id})` : ''}
             </dd>
           </div>

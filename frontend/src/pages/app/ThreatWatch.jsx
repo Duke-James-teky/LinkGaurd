@@ -111,8 +111,8 @@ export default function ThreatWatch() {
                 <ShieldCheck className="ml-auto h-4 w-4 text-emerald-600" aria-label="Verified advisory" />
               ) : null}
             </div>
-            <h2 className="mt-2 text-sm font-semibold leading-6 text-slate-800">{threat.title}</h2>
-            <p className="mt-1.5 line-clamp-3 flex-1 text-xs leading-5 text-slate-600">{threat.summary}</p>
+            <h2 className="mt-2 text-sm font-semibold leading-6 text-slate-100">{threat.title}</h2>
+            <p className="mt-1.5 line-clamp-3 flex-1 text-xs leading-5 text-slate-300">{threat.summary}</p>
             <p className="mt-3 text-[11px] text-slate-500">
               {threat.source_name} · {formatDate(threat.published_at)}
             </p>
@@ -158,7 +158,7 @@ export default function ThreatWatch() {
               {selected.is_verified ? <Badge tone="success">Verified</Badge> : <Badge tone="neutral">Unverified</Badge>}
               <span className="text-xs text-slate-500">{formatDate(selected.published_at)}</span>
             </div>
-            <p className="mt-3 text-sm font-medium leading-6 text-slate-800">{selected.summary}</p>
+            <p className="mt-3 text-sm font-medium leading-6 text-slate-100">{selected.summary}</p>
             {selected.content ? (
               <div className="mt-3">
                 <Markdown content={selected.content} />

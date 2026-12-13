@@ -56,7 +56,7 @@ export default function PaymentCallback() {
   return (
     <Card>
       <SectionHeading eyebrow="Payment verification" title="Checking your payment" />
-      <p className="mt-2 text-sm text-slate-600">LinkGuard is confirming the transaction with Paystack. Please keep this page open.</p>
+      <p className="mt-2 text-sm text-slate-300">LinkGuard is confirming the transaction with Paystack. Please keep this page open.</p>
     </Card>
   )
 }

@@ -64,7 +64,7 @@ export default function AdminSettings() {
             <Card key={setting.key}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="min-w-0 flex-1">
-                  <label htmlFor={`setting-${setting.key}`} className="mb-1 block font-mono text-xs font-medium text-slate-700">
+                  <label htmlFor={`setting-${setting.key}`} className="mb-1 block font-mono text-xs font-medium text-slate-200">
                     {setting.key}
                   </label>
                   <Input
@@ -94,7 +94,7 @@ export default function AdminSettings() {
       ) : null}
 
       <Card>
-        <h2 className="text-sm font-semibold text-slate-800">Deployment information</h2>
+        <h2 className="text-sm font-semibold text-slate-100">Deployment information</h2>
         <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
           <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Environment</dt>
@@ -102,7 +102,7 @@ export default function AdminSettings() {
           </div>
           <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Version</dt>
-            <dd className="font-mono text-xs text-slate-800">{config.version || 'unknown'}</dd>
+            <dd className="font-mono text-xs text-slate-100">{config.version || 'unknown'}</dd>
           </div>
           <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Premium</dt>
@@ -110,7 +110,7 @@ export default function AdminSettings() {
           </div>
           <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Threat feeds</dt>
-            <dd className="text-right text-xs text-slate-800">
+            <dd className="text-right text-xs text-slate-100">
               {config.threat_intel_providers?.length ? config.threat_intel_providers.join(', ') : 'None configured'}
             </dd>
           </div>
@@ -120,7 +120,7 @@ export default function AdminSettings() {
           </div>
           <div className="flex justify-between gap-3 border-b border-line pb-1.5">
             <dt className="text-slate-500">Trial length</dt>
-            <dd className="text-slate-800">{config.trial_days} days</dd>
+            <dd className="text-slate-100">{config.trial_days} days</dd>
           </div>
         </dl>
       </Card>

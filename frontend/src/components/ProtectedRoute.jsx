@@ -30,8 +30,8 @@ export default function ProtectedRoute({ children, admin = false }) {
         <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
           <ShieldAlert className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="text-xl font-semibold text-slate-800">Administrator access required</h1>
-        <p className="mt-2 max-w-md text-sm text-slate-600">
+        <h1 className="text-xl font-semibold text-slate-100">Administrator access required</h1>
+        <p className="mt-2 max-w-md text-sm text-slate-300">
           This area is restricted to LinkGuard administrators. If you believe you should have access,
           contact the platform owner.
         </p>

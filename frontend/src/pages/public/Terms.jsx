@@ -108,12 +108,12 @@ export default function Terms() {
     <div>
       <section className="border-b border-line bg-tint">
         <div className="container-page py-12 sm:py-16">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-700">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-300">
             <ScrollText className="h-4 w-4" aria-hidden="true" />
             Legal
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-800 sm:text-4xl">Terms of Service</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl">Terms of Service</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
             The rules for using LinkGuard, what a scan can tell you, and how the trial and paid plans work.
           </p>
           <p className="mt-2 text-xs text-slate-500">Version 2026-12-10 · Last updated 10 December 2026</p>
@@ -126,7 +126,7 @@ export default function Terms() {
           <ul className="mt-3 space-y-2 text-sm">
             {SECTIONS.map((section) => (
               <li key={section.id}>
-                <a href={`#${section.id}`} className="text-slate-500 hover:text-accent-700">
+                <a href={`#${section.id}`} className="text-slate-500 hover:text-accent-300">
                   {section.title}
                 </a>
               </li>
@@ -137,10 +137,10 @@ export default function Terms() {
         <div className="max-w-3xl space-y-8">
           {SECTIONS.map((section) => (
             <section key={section.id} id={section.id} className="scroll-mt-24">
-              <h2 className="text-lg font-semibold text-slate-800">{section.title}</h2>
+              <h2 className="text-lg font-semibold text-slate-100">{section.title}</h2>
               <div className="mt-2 space-y-2.5">
                 {section.body.map((paragraph) => (
-                  <p key={paragraph} className="text-sm leading-7 text-slate-600">
+                  <p key={paragraph} className="text-sm leading-7 text-slate-300">
                     {paragraph}
                   </p>
                 ))}
@@ -149,12 +149,12 @@ export default function Terms() {
           ))}
 
           <section className="rounded-2xl border border-line bg-tint p-5">
-            <h2 className="text-base font-semibold text-slate-800">Related documents</h2>
+            <h2 className="text-base font-semibold text-slate-100">Related documents</h2>
             <div className="mt-2 flex flex-wrap gap-3 text-sm font-medium">
-              <Link to="/privacy" className="text-accent-700 hover:text-accent-800">
+              <Link to="/privacy" className="text-accent-300 hover:text-accent-200">
                 Privacy Policy
               </Link>
-              <Link to="/contact" className="text-accent-700 hover:text-accent-800">
+              <Link to="/contact" className="text-accent-300 hover:text-accent-200">
                 Contact &amp; support
               </Link>
             </div>

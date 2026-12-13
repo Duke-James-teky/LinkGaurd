@@ -62,7 +62,7 @@ export default function ScanDetail() {
           </>
         }
       >
-        <p className="text-sm text-slate-600">This action cannot be undone.</p>
+        <p className="text-sm text-slate-300">This action cannot be undone.</p>
       </Modal>
     </>
   )

@@ -76,7 +76,7 @@ export default function Checkout() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <Link to="/app/premium" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-800">
+      <Link to="/app/premium" className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-slate-100">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Premium plans
       </Link>
@@ -87,11 +87,11 @@ export default function Checkout() {
         description="LinkGuard uses Paystack-hosted checkout for one-time NGN payments. Card details and payment credentials are entered only on Paystack."
       />
 
-      <Card className="border-accent-200">
+      <Card className="border-accent-400/25">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Amount due</p>
-            <p className="mt-1 text-3xl font-semibold text-slate-800">{formatNaira(plan.price_naira)}</p>
+            <p className="mt-1 text-3xl font-semibold text-slate-100">{formatNaira(plan.price_naira)}</p>
             <p className="mt-1 text-xs text-slate-500">{plan.duration_label} · one-time payment · NGN</p>
           </div>
           <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
@@ -100,11 +100,11 @@ export default function Checkout() {
           </span>
         </div>
         <div className="mt-4 rounded-xl bg-ink-950 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
             <CreditCard className="h-4 w-4" aria-hidden="true" />
             What happens next
           </div>
-          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-5 text-slate-600">
+          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-5 text-slate-300">
             <li>LinkGuard creates a unique payment reference and initializes the transaction on its server.</li>
             <li>You complete the payment on Paystack's secure checkout page.</li>
             <li>Paystack returns you to LinkGuard, which verifies the transaction directly with Paystack.</li>

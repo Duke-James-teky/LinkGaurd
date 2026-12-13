@@ -119,12 +119,12 @@ export default function Privacy() {
     <div>
       <section className="border-b border-line bg-tint">
         <div className="container-page py-12 sm:py-16">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-700">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent-300">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             Legal
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-800 sm:text-4xl">Privacy Policy</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl">Privacy Policy</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
             What LinkGuard collects, why it uses it, who it shares it with, and the choices you have.
           </p>
           <p className="mt-2 text-xs text-slate-500">Version 2026-12-10 · Last updated 10 December 2026</p>
@@ -137,7 +137,7 @@ export default function Privacy() {
           <ul className="mt-3 space-y-2 text-sm">
             {SECTIONS.map((section) => (
               <li key={section.id}>
-                <a href={`#${section.id}`} className="text-slate-500 hover:text-accent-700">
+                <a href={`#${section.id}`} className="text-slate-500 hover:text-accent-300">
                   {section.title}
                 </a>
               </li>
@@ -148,10 +148,10 @@ export default function Privacy() {
         <div className="max-w-3xl space-y-8">
           {SECTIONS.map((section) => (
             <section key={section.id} id={section.id} className="scroll-mt-24">
-              <h2 className="text-lg font-semibold text-slate-800">{section.title}</h2>
+              <h2 className="text-lg font-semibold text-slate-100">{section.title}</h2>
               <div className="mt-2 space-y-2.5">
                 {section.body.map((paragraph) => (
-                  <p key={paragraph} className="text-sm leading-7 text-slate-600">
+                  <p key={paragraph} className="text-sm leading-7 text-slate-300">
                     {paragraph}
                   </p>
                 ))}
@@ -160,13 +160,13 @@ export default function Privacy() {
           ))}
 
           <section className="rounded-2xl border border-line bg-tint p-5">
-            <h2 className="text-base font-semibold text-slate-800">Contact us about privacy</h2>
-            <p className="mt-1.5 text-sm leading-7 text-slate-600">
+            <h2 className="text-base font-semibold text-slate-100">Contact us about privacy</h2>
+            <p className="mt-1.5 text-sm leading-7 text-slate-300">
               Open a support ticket from your account, or message LinkGuard Support on WhatsApp. Both routes reach the
               team that handles data requests.
             </p>
             <div className="mt-3 flex flex-wrap gap-3 text-sm font-medium">
-              <Link to="/contact" className="text-accent-700 hover:text-accent-800">
+              <Link to="/contact" className="text-accent-300 hover:text-accent-200">
                 Contact &amp; support
               </Link>
               {supportHref ? (
@@ -174,12 +174,12 @@ export default function Privacy() {
                   href={supportHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-accent-700 hover:text-accent-800"
+                  className="text-accent-300 hover:text-accent-200"
                 >
                   WhatsApp support
                 </a>
               ) : null}
-              <Link to="/terms" className="text-accent-700 hover:text-accent-800">
+              <Link to="/terms" className="text-accent-300 hover:text-accent-200">
                 Terms of Service
               </Link>
             </div>

@@ -129,7 +129,7 @@ export default function OnboardingTour() {
         <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-accent-400/25 bg-accent-400/10 text-accent-300 shadow-glow-sm">
           <Icon className="h-6 w-6" aria-hidden="true" />
         </span>
-        <p className="text-sm leading-6 text-slate-700">{current.body}</p>
+        <p className="text-sm leading-6 text-slate-200">{current.body}</p>
       </div>
       <div className="mt-5">
         <ProgressBar value={step + 1} max={STEPS.length} label="Tour progress" />

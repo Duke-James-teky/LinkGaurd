@@ -32,13 +32,13 @@ export default function LegalConsentCard() {
 
   return (
     <Card>
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
         <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
         Legal documents
       </h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600">
-        Read the <Link to="/privacy" className="font-medium text-accent-700 hover:text-accent-800">Privacy Policy</Link>{' '}
-        and the <Link to="/terms" className="font-medium text-accent-700 hover:text-accent-800">Terms of Service</Link>.
+      <p className="mt-2 text-sm leading-6 text-slate-300">
+        Read the <Link to="/privacy" className="font-medium text-accent-300 hover:text-accent-200">Privacy Policy</Link>{' '}
+        and the <Link to="/terms" className="font-medium text-accent-300 hover:text-accent-200">Terms of Service</Link>.
         They explain how LinkGuard handles your data and how the service works.
       </p>
 

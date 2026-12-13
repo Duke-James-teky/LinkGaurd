@@ -86,7 +86,7 @@ export default function SupportTicket() {
     <div className="mx-auto max-w-3xl space-y-4">
       <Link
         to="/app/profile/support"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-800"
+        className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-slate-100"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         All tickets
@@ -99,12 +99,12 @@ export default function SupportTicket() {
           <Badge tone="neutral">{ticket.category_label}</Badge>
           <span className="ml-auto text-xs text-slate-400">Updated {formatDateTime(ticket.updated_at)}</span>
         </div>
-        <h1 className="mt-2 text-xl font-semibold text-slate-800">{ticket.subject}</h1>
-        <p className="mt-1 text-sm leading-6 text-slate-700">{ticket.message}</p>
+        <h1 className="mt-2 text-xl font-semibold text-slate-100">{ticket.subject}</h1>
+        <p className="mt-1 text-sm leading-6 text-slate-200">{ticket.message}</p>
         {ticket.related_scan_id ? (
           <Link
             to={`/app/history/${ticket.related_scan_id}`}
-            className="mt-2 inline-flex text-xs font-medium text-accent-700 hover:text-accent-800"
+            className="mt-2 inline-flex text-xs font-medium text-accent-300 hover:text-accent-200"
           >
             View the related scan{ticket.related_url ? ` (${ticket.related_url})` : ''}
           </Link>
@@ -112,8 +112,8 @@ export default function SupportTicket() {
       </Card>
 
       <div className="space-y-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <MessageSquare className="h-4 w-4 text-accent-700" aria-hidden="true" />
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+          <MessageSquare className="h-4 w-4 text-accent-300" aria-hidden="true" />
           Conversation
         </h2>
         {(ticket.messages || []).length === 0 ? (
@@ -124,15 +124,15 @@ export default function SupportTicket() {
               <li
                 key={item.id}
                 className={`rounded-xl border p-4 ${
-                  item.is_staff ? 'border-accent-200 bg-accent-50/50' : 'border-line bg-tint'
+                  item.is_staff ? 'border-accent-400/25 bg-accent-400/[0.08]' : 'border-line bg-tint'
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-medium text-slate-800">{item.author_name}</p>
+                  <p className="text-sm font-medium text-slate-100">{item.author_name}</p>
                   {item.is_staff ? <Badge tone="accent">LinkGuard support</Badge> : null}
                   <span className="ml-auto text-xs text-slate-500">{formatDateTime(item.created_at)}</span>
                 </div>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{item.body}</p>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-200">{item.body}</p>
                 {item.attachments?.length ? (
                   <ul className="mt-2 space-y-1">
                     {item.attachments.map((attachment) => (
@@ -141,7 +141,7 @@ export default function SupportTicket() {
                           href={`${apiBase()}/feedback/attachments/${attachment.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-700 hover:text-accent-800"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-300 hover:text-accent-200"
                         >
                           <Download className="h-3.5 w-3.5" aria-hidden="true" />
                           {attachment.original_name}
@@ -174,7 +174,7 @@ export default function SupportTicket() {
                 <Send className="h-4 w-4" aria-hidden="true" />
                 Send reply
               </Button>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-edge bg-tint px-3 py-2 text-sm font-medium text-slate-700 hover:bg-tint">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-edge bg-tint px-3 py-2 text-sm font-medium text-slate-200 hover:bg-tint">
                 <Paperclip className="h-4 w-4" aria-hidden="true" />
                 {file ? 'Choose another file' : 'Attach a file'}
                 <input

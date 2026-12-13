@@ -80,12 +80,12 @@ export default function Quizzes() {
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Card className="border-accent-200 bg-accent-50/50">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent-800">
+        <Card className="border-accent-400/25 bg-accent-400/[0.08]">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent-200">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
             Daily quiz
           </p>
-          <p className="mt-1.5 text-sm text-slate-600">A short set to keep the habit going.</p>
+          <p className="mt-1.5 text-sm text-slate-300">A short set to keep the habit going.</p>
           <Button size="sm" className="mt-3" onClick={() => openFor('', 'daily')}>
             Take the daily quiz
           </Button>
@@ -95,7 +95,7 @@ export default function Quizzes() {
             <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
             Weekly challenge
           </p>
-          <p className="mt-1.5 text-sm text-slate-600">Ten questions across all topics.</p>
+          <p className="mt-1.5 text-sm text-slate-300">Ten questions across all topics.</p>
           <Button size="sm" variant="secondary" className="mt-3" onClick={() => openFor('', 'weekly')}>
             Start the challenge
           </Button>
@@ -105,7 +105,7 @@ export default function Quizzes() {
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             Practice
           </p>
-          <p className="mt-1.5 text-sm text-slate-600">Pick a topic and a difficulty that suits you.</p>
+          <p className="mt-1.5 text-sm text-slate-300">Pick a topic and a difficulty that suits you.</p>
           <Button size="sm" variant="secondary" className="mt-3" onClick={() => openFor('')}>
             Custom practice
           </Button>
@@ -113,16 +113,16 @@ export default function Quizzes() {
       </div>
 
       <section>
-        <h2 className="text-sm font-semibold text-slate-800">Topics</h2>
+        <h2 className="text-sm font-semibold text-slate-100">Topics</h2>
         {categoriesLoading ? <LoadingBlock label="Loading quiz topics…" rows={2} className="mt-2" /> : null}
         <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {(categories || []).map((item) => (
             <Card key={item.slug} className="flex flex-col">
               <div className="flex items-start justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-800">{item.name}</h3>
+                <h3 className="text-sm font-semibold text-slate-100">{item.name}</h3>
                 <Badge tone="neutral">{item.question_count} Qs</Badge>
               </div>
-              <p className="mt-1 line-clamp-2 flex-1 text-xs leading-5 text-slate-600">{item.description}</p>
+              <p className="mt-1 line-clamp-2 flex-1 text-xs leading-5 text-slate-300">{item.description}</p>
               <div className="mt-3 flex items-center justify-between gap-2">
                 <span className="text-xs text-slate-500">
                   {item.attempted ? `${Math.round(item.accuracy)}% accuracy` : 'Not attempted'}
@@ -138,17 +138,17 @@ export default function Quizzes() {
 
       <section>
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-800">Recent attempts</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Recent attempts</h2>
         </div>
         {history?.items?.length ? (
           <ul className="mt-2 divide-y divide-line rounded-2xl border border-edge bg-tint">
             {history.items.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-tint-strong text-xs font-semibold text-slate-800">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-tint-strong text-xs font-semibold text-slate-100">
                   {Math.round(item.score)}%
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-slate-800">
+                  <p className="truncate text-sm font-medium text-slate-100">
                     {item.category?.replaceAll('_', ' ') || 'Mixed topics'}
                   </p>
                   <p className="text-xs text-slate-500">

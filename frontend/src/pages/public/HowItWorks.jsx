@@ -66,17 +66,17 @@ export default function HowItWorks() {
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <h2 className="text-base font-semibold text-slate-800">{step.title}</h2>
-                    <p className="mt-1.5 text-sm leading-6 text-slate-600">{step.body}</p>
+                    <h2 className="text-base font-semibold text-slate-100">{step.title}</h2>
+                    <p className="mt-1.5 text-sm leading-6 text-slate-300">{step.body}</p>
                   </div>
                 </div>
               </li>
             )
           })}
-          <li className="surface flex flex-col justify-between gap-4 border-accent-200 bg-accent-50/60 p-5">
+          <li className="surface flex flex-col justify-between gap-4 border-accent-400/25 bg-accent-400/[0.08] p-5">
             <div>
-              <h2 className="text-base font-semibold text-slate-800">What we deliberately do not do</h2>
-              <ul className="mt-2 space-y-1.5 text-sm leading-6 text-slate-700">
+              <h2 className="text-base font-semibold text-slate-100">What we deliberately do not do</h2>
+              <ul className="mt-2 space-y-1.5 text-sm leading-6 text-slate-200">
                 <li className="flex gap-2">
                   <CircleSlash className="mt-1 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
                   Open the destination in your browser, or submit forms on your behalf.
@@ -103,8 +103,8 @@ export default function HowItWorks() {
         </ol>
 
         <div className="mt-10">
-          <h2 className="text-xl font-semibold text-slate-800 sm:text-2xl">How to read the risk score</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+          <h2 className="text-xl font-semibold text-slate-100 sm:text-2xl">How to read the risk score</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
             Bands are a summary, not a verdict from a person. Open the findings to see the evidence behind the score.
           </p>
           <div className="mt-4 overflow-x-auto">
@@ -124,10 +124,10 @@ export default function HowItWorks() {
                       <td className="border-b border-line py-3 pr-4">
                         <Badge tone={tone.badge}>{tone.label}</Badge>
                       </td>
-                      <td className="border-b border-line py-3 pr-4 font-mono text-xs text-slate-600">
+                      <td className="border-b border-line py-3 pr-4 font-mono text-xs text-slate-300">
                         {row.range}
                       </td>
-                      <td className="border-b border-line py-3 text-slate-700">{row.meaning}</td>
+                      <td className="border-b border-line py-3 text-slate-200">{row.meaning}</td>
                     </tr>
                   )
                 })}
@@ -138,16 +138,16 @@ export default function HowItWorks() {
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           <Card>
-            <h3 className="text-sm font-semibold text-slate-800">Privacy and retention</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <h3 className="text-sm font-semibold text-slate-100">Privacy and retention</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-300">
               Anonymous scans are processed and discarded. Signed-in scans are visible only to you and administrators
               performing support, and can be deleted individually or cleared entirely. PDF reports are generated on
               request and served with no-store caching.
             </p>
           </Card>
           <Card>
-            <h3 className="text-sm font-semibold text-slate-800">Known limitations</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <h3 className="text-sm font-semibold text-slate-100">Known limitations</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-300">
               Some destinations block automated requests. Domain records are not available for every TLD. Threat
               feeds are optional and depend on configured API keys. A site can change immediately after a scan, so
               treat results as time-stamped evidence.

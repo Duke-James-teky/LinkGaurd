@@ -106,7 +106,7 @@ export default function AdminUsers() {
                 {data.items.map((user) => (
                   <tr key={user.id} className="hover:bg-tint">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-800">{user.full_name}</p>
+                      <p className="font-medium text-slate-100">{user.full_name}</p>
                       <p className="text-xs text-slate-500">{user.email}</p>
                       <p className="text-[11px] text-slate-400">
                         {user.last_login_at ? `Last login ${timeAgo(user.last_login_at)}` : 'Never signed in'}
@@ -128,7 +128,7 @@ export default function AdminUsers() {
                         <span className="text-[11px] text-slate-500">Plan: {user.plan}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{user.scan_count}</td>
+                    <td className="px-4 py-3 text-slate-200">{user.scan_count}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{formatDate(user.created_at)}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center justify-end gap-1">
@@ -218,7 +218,7 @@ export default function AdminUsers() {
           </>
         }
       >
-        <p className="text-sm leading-6 text-slate-600">{pending?.detail}</p>
+        <p className="text-sm leading-6 text-slate-300">{pending?.detail}</p>
       </Modal>
     </div>
   )

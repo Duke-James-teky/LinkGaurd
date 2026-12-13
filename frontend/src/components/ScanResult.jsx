@@ -24,11 +24,11 @@ export default function ScanResult({ result, savedScanId, onReset, compact = fal
               <Badge tone="neutral">{result.status.replaceAll('_', ' ')}</Badge>
             ) : null}
           </div>
-          <h2 className="mt-2 break-words text-lg font-semibold text-slate-800">{result.domain}</h2>
+          <h2 className="mt-2 break-words text-lg font-semibold text-slate-100">{result.domain}</h2>
           <p className="mt-1 break-all font-mono text-xs text-slate-500">
             {truncate(result.normalized_url || '', 110)}
           </p>
-          <p className="mt-3 text-sm leading-6 text-slate-700">{result.summary}</p>
+          <p className="mt-3 text-sm leading-6 text-slate-200">{result.summary}</p>
         </div>
         <RiskScore score={result.risk_score} band={result.risk_band} size={128} />
       </div>
@@ -47,12 +47,12 @@ export default function ScanResult({ result, savedScanId, onReset, compact = fal
                 <li key={finding.id || finding.code} className="rounded-xl border border-line bg-tint-weak p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={SEVERITY_TONES[finding.severity] || 'neutral'}>{finding.severity}</Badge>
-                    <p className="text-sm font-medium text-slate-800">{finding.title}</p>
+                    <p className="text-sm font-medium text-slate-100">{finding.title}</p>
                   </div>
-                  <p className="mt-1 text-xs leading-5 text-slate-600">{finding.description}</p>
+                  <p className="mt-1 text-xs leading-5 text-slate-300">{finding.description}</p>
                   {finding.recommendation ? (
                     <p className="mt-1 text-xs leading-5 text-slate-500">
-                      <span className="font-medium text-slate-700">What to do:</span> {finding.recommendation}
+                      <span className="font-medium text-slate-200">What to do:</span> {finding.recommendation}
                     </p>
                   ) : null}
                 </li>
@@ -67,7 +67,7 @@ export default function ScanResult({ result, savedScanId, onReset, compact = fal
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Recommended next steps
               </h3>
-              <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
+              <ul className="mt-2 space-y-1.5 text-sm text-slate-200">
                 {recommendations.slice(0, 5).map((item, index) => (
                   <li key={index} className="flex gap-2">
                     <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${tone.bg}`} aria-hidden="true" />

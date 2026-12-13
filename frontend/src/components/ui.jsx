@@ -334,7 +334,7 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'default' }) {
     danger: 'border-red-400/20 bg-red-400/[0.08] text-red-300',
     warning: 'border-amber-400/20 bg-amber-400/[0.08] text-amber-200',
     success: 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300',
-    accent: 'border-signal-mint/20 bg-signal-mint/[0.08] text-signal-mint',
+    accent: 'border-accent-400/20 bg-accent-400/[0.08] text-accent-300',
   }
   return (
     <div className="surface surface-hover group overflow-hidden p-4 sm:p-5">
@@ -382,7 +382,7 @@ export function Tabs({ items, value, onChange, className }) {
   )
 }
 
-export function ProgressBar({ value, max = 100, tone = 'bg-gradient-to-r from-signal-blue via-accent-400 to-signal-mint', className, label }) {
+export function ProgressBar({ value, max = 100, tone = 'bg-gradient-to-r from-accent-500 via-accent-400 to-accent-300', className, label }) {
   const width = Math.min(Math.max((Number(value) / Number(max || 1)) * 100, 0), 100)
   return (
     <div

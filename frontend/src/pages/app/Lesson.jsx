@@ -42,7 +42,7 @@ export default function Lesson() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <Link to="/app/learn" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-800">
+      <Link to="/app/learn" className="inline-flex items-center gap-1.5 text-sm text-slate-300 hover:text-slate-100">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Learn Center
       </Link>
@@ -57,8 +57,8 @@ export default function Lesson() {
           </span>
           {article.is_read ? <Badge tone="success" icon={CheckCircle2}>Completed</Badge> : null}
         </div>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-800 sm:text-3xl">{article.title}</h1>
-        <p className="mt-2 text-sm leading-7 text-slate-600">{article.summary}</p>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">{article.title}</h1>
+        <p className="mt-2 text-sm leading-7 text-slate-300">{article.summary}</p>
       </header>
 
       <article className="surface p-5 sm:p-7">
@@ -86,7 +86,7 @@ export default function Lesson() {
         {article.warning_signs?.length ? (
           <Card>
             <h2 className="text-sm font-semibold text-red-700">Warning signs</h2>
-            <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
+            <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-200">
               {article.warning_signs.map((item, index) => (
                 <li key={index} className="flex gap-2">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" aria-hidden="true" />
@@ -99,7 +99,7 @@ export default function Lesson() {
         {article.prevention_tips?.length ? (
           <Card>
             <h2 className="text-sm font-semibold text-emerald-700">Prevention tips</h2>
-            <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
+            <ul className="mt-2 space-y-2 text-sm leading-6 text-slate-200">
               {article.prevention_tips.map((item, index) => (
                 <li key={index} className="flex gap-2">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
@@ -112,12 +112,12 @@ export default function Lesson() {
       </div>
 
       {article.key_takeaways?.length ? (
-        <Card className="border-accent-200 bg-accent-50/60">
-          <h2 className="text-sm font-semibold text-slate-800">Key takeaways</h2>
-          <ul className="mt-2 space-y-1.5 text-sm leading-6 text-slate-700">
+        <Card className="border-accent-400/25 bg-accent-400/[0.08]">
+          <h2 className="text-sm font-semibold text-slate-100">Key takeaways</h2>
+          <ul className="mt-2 space-y-1.5 text-sm leading-6 text-slate-200">
             {article.key_takeaways.map((item, index) => (
               <li key={index} className="flex gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent-400" aria-hidden="true" />
                 {item}
               </li>
             ))}
@@ -128,7 +128,7 @@ export default function Lesson() {
       <Card>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-slate-800">Finished this lesson?</h2>
+            <h2 className="text-sm font-semibold text-slate-100">Finished this lesson?</h2>
             <p className="mt-1 text-xs text-slate-500">
               Marking it complete updates your progress and streak, then try the related quiz.
             </p>
@@ -153,7 +153,7 @@ export default function Lesson() {
 
       {article.related?.length ? (
         <section>
-          <h2 className="text-base font-semibold text-slate-800">Related lessons</h2>
+          <h2 className="text-base font-semibold text-slate-100">Related lessons</h2>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {article.related.map((item) => (
               <Link
@@ -162,7 +162,7 @@ export default function Lesson() {
                 className="rounded-xl border border-edge bg-tint p-4 hover:border-accent-300"
               >
                 <p className="text-xs text-slate-500">{item.category_name}</p>
-                <p className="mt-1 text-sm font-medium text-slate-800">{item.title}</p>
+                <p className="mt-1 text-sm font-medium text-slate-100">{item.title}</p>
               </Link>
             ))}
           </div>
