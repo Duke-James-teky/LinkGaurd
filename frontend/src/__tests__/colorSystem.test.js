@@ -1,10 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import tailwindConfig from '../../tailwind.config.js'
 
-const SOURCE_ROOT = fileURLToPath(new URL('..', import.meta.url))
+const SOURCE_ROOT = path.resolve(process.cwd(), 'src')
 
 function relativeLuminance(rgb) {
   const channels = rgb.map((value) => {
@@ -54,6 +53,6 @@ describe('LinkGuard color system', () => {
     expect(source).not.toMatch(/\btext-slate-(600|700|800)\b/)
     expect(source).not.toMatch(/\btext-accent-(600|700|800)\b/)
     expect(source).not.toMatch(/\bbg-accent-50(?:\/(50|60))?\b/)
-    expect(source).not.toMatch(/\bborder-accent-200\b/)\n    expect(source).not.toMatch(/\bborder-accent-100\b/)
+    expect(source).not.toMatch(/\bborder-accent-200\b/)\n    expect(source).not.toMatch(/\bborder-accent-100\b/)\n    expect(source).not.toMatch(/\bborder-accent-100\b/)
   })
 })
