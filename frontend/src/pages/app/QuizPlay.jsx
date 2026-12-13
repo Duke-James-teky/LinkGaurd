@@ -81,7 +81,7 @@ export default function QuizPlay() {
         <SectionHeading eyebrow="Quiz complete" title="Your result" />
         <Card>
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-            <div className="flex h-28 w-28 shrink-0 flex-col items-center justify-center rounded-full border-8 border-accent-100 bg-accent-400/[0.08]">
+            <div className="flex h-28 w-28 shrink-0 flex-col items-center justify-center rounded-full border-8 border-accent-400/25 bg-accent-400/[0.08]">
               <span className="text-3xl font-semibold text-slate-100">{Math.round(result.score)}%</span>
               <span className="text-[11px] uppercase tracking-wide text-slate-500">score</span>
             </div>
