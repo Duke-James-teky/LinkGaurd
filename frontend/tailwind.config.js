@@ -22,6 +22,13 @@ export default {
         },
         // Strongest readable text (titles on surfaces).
         strong: 'var(--strong)',
+        // Explicit semantic text roles for shared components and new screens.
+        fg: {
+          strong: 'var(--strong)',
+          body: 'rgb(var(--slate-300))',
+          secondary: 'rgb(var(--slate-400))',
+          muted: 'rgb(var(--slate-500))',
+        },
         // Text placed on a saturated accent button (always dark ink).
         onaccent: '#04121b',
         signal: {
@@ -73,9 +80,8 @@ export default {
           800: '#155e75',
           900: '#164e63',
         },
-        // Text tones only, light to dark by role: 100–200 near-white emphasis
-        // (form values, titles), 300–800 the body ramp. Backgrounds and edges use
-        // ink-* / edge / line so one scale never serves three jobs at once.
+        // Compatibility text classes use deliberate role aliases (strong/body/secondary/muted).
+        // New shared components can use fg-* semantic utilities instead of legacy slate numbers.
         slate: {
           100: 'rgb(var(--slate-100) / <alpha-value>)',
           200: 'rgb(var(--slate-200) / <alpha-value>)',
