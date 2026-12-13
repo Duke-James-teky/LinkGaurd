@@ -350,7 +350,7 @@ export default function ScanDetailView({ scan, showBack = false, onDelete }) {
                   </div>
                   <p className="mt-1 break-all font-mono leading-5 text-slate-600">{hop.from_url}</p>
                   <p className="break-all font-mono leading-5 text-slate-500">→ {hop.to_url}</p>
-                  {hop.block_reason ? <p className="mt-1 text-red-700">{hop.block_reason}</p> : null}
+                  {hop.block_reason ? <p className="mt-1 text-red-300">{hop.block_reason}</p> : null}
                 </li>
               ))}
             </ol>

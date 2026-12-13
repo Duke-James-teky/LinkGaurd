@@ -22,6 +22,13 @@ export default {
         },
         // Strongest readable text (titles on surfaces).
         strong: 'var(--strong)',
+        // Explicit semantic text roles for shared components and new screens.
+        fg: {
+          strong: 'var(--strong)',
+          body: 'rgb(var(--slate-300))',
+          secondary: 'rgb(var(--slate-400))',
+          muted: 'rgb(var(--slate-500))',
+        },
         // Text placed on a saturated accent button (always dark ink).
         onaccent: '#04121b',
         signal: {
@@ -33,20 +40,20 @@ export default {
           500: '#06b6d4',
           600: '#0891b2',
           700: '#0e7490',
-          blue: '#3b82f6',
+          blue: '#0ea5e9',
           cyan: '#22d3ee',
-          mint: '#34f5c5',
-          violet: '#8b5cf6',
+          mint: '#2dd4bf',
+          violet: '#2dd4bf',
         },
         mint: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#10b981',
-          600: '#059669',
-          700: '#047857',
+          50: '#f0fdfa',
+          100: '#ccfbf1',
+          200: '#99f6e4',
+          300: '#5eead4',
+          400: '#2dd4bf',
+          500: '#14b8a6',
+          600: '#0d9488',
+          700: '#0f766e',
         },
         navy: {
           50: '#eef4fb',
@@ -69,13 +76,12 @@ export default {
           400: '#22d3ee',
           500: '#06b6d4',
           600: '#0891b2',
-          700: '#22d3ee',
-          800: '#a5f3fc',
-          900: '#cffafe',
+          700: '#0e7490',
+          800: '#155e75',
+          900: '#164e63',
         },
-        // Text tones only, light to dark by role: 100–200 near-white emphasis
-        // (form values, titles), 300–800 the body ramp. Backgrounds and edges use
-        // ink-* / edge / line so one scale never serves three jobs at once.
+        // Compatibility text classes use deliberate role aliases (strong/body/secondary/muted).
+        // New shared components can use fg-* semantic utilities instead of legacy slate numbers.
         slate: {
           100: 'rgb(var(--slate-100) / <alpha-value>)',
           200: 'rgb(var(--slate-200) / <alpha-value>)',

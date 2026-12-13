@@ -390,7 +390,7 @@ export default function Home() {
       {/* Threat watch preview */}
       <section className="relative overflow-hidden border-y border-line">
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_420px_at_50%_-10%,rgba(59,130,246,0.14),transparent_65%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_420px_at_50%_-10%,rgba(14,165,233,0.12),transparent_65%)]"
           aria-hidden="true"
         />
         <div className="container-page relative py-16 sm:py-24">

@@ -48,7 +48,7 @@ export default function RiskScore({ score = 0, band = 'unknown', size = 132, cla
         >
           {value}
         </text>
-        <text x="60" y="78" textAnchor="middle" fontSize="8.5" letterSpacing="1.4" fill="#8fa2bf">
+        <text x="60" y="78" textAnchor="middle" fontSize="8.5" letterSpacing="1.4" fill="#94a6bf">
           RISK SCORE
         </text>
       </svg>

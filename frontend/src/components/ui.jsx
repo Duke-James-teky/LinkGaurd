@@ -13,11 +13,11 @@ import {
 
 const BUTTON_VARIANTS = {
   primary:
-    'bg-gradient-to-r from-signal-cyan via-[#38bdf8] to-signal-blue text-onaccent font-semibold shadow-[0_10px_30px_-12px_rgba(34,211,238,0.65)] hover:brightness-110 hover:shadow-glow active:brightness-95 disabled:bg-none disabled:bg-tint-strong disabled:text-slate-500 disabled:shadow-none',
+    'bg-gradient-to-r from-accent-300 to-accent-500 text-onaccent font-semibold shadow-[0_8px_24px_-12px_rgba(34,211,238,0.48)] hover:brightness-110 hover:shadow-glow-sm active:brightness-95 disabled:bg-none disabled:bg-tint-strong disabled:text-slate-500 disabled:shadow-none',
   accent:
-    'bg-gradient-to-r from-emerald-300 to-signal-mint text-onaccent font-semibold shadow-[0_10px_30px_-14px_rgba(52,245,197,0.7)] hover:brightness-110 hover:shadow-glow-mint active:brightness-95 disabled:bg-none disabled:bg-tint-strong disabled:text-slate-500 disabled:shadow-none',
+    'bg-gradient-to-r from-teal-300 to-teal-500 text-onaccent font-semibold shadow-[0_8px_24px_-12px_rgba(45,212,191,0.42)] hover:brightness-110 hover:shadow-glow-sm active:brightness-95 disabled:bg-none disabled:bg-tint-strong disabled:text-slate-500 disabled:shadow-none',
   secondary:
-    'border border-edge bg-tint text-slate-200 hover:border-accent-300 hover:bg-tint-strong hover:text-strong active:bg-tint-strong disabled:text-slate-500',
+    'border border-edge bg-ink-850/70 text-slate-200 hover:border-accent-300/60 hover:bg-ink-800 hover:text-strong active:bg-ink-800 disabled:text-slate-500',
   ghost: 'text-slate-300 hover:bg-tint-strong hover:text-strong active:bg-tint-strong disabled:text-slate-500',
   danger:
     'bg-red-500 text-[#fff] font-semibold shadow-[0_10px_26px_-14px_rgba(239,68,68,0.8)] hover:bg-red-400 active:bg-red-500 disabled:bg-tint-strong disabled:text-slate-500 disabled:shadow-none',
@@ -44,7 +44,7 @@ export function Button({
   return (
     <Component
       className={clsx(
-        'inline-flex items-center justify-center font-medium transition-all duration-200 disabled:cursor-not-allowed',
+        'inline-flex min-w-0 items-center justify-center gap-2 font-medium transition-all duration-200 disabled:cursor-not-allowed',
         BUTTON_VARIANTS[variant] || BUTTON_VARIANTS.primary,
         BUTTON_SIZES[size] || BUTTON_SIZES.md,
         className,

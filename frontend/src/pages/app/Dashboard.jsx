@@ -85,9 +85,9 @@ function SafetyRing({ score, empty = false }) {
         />
         <defs>
           <linearGradient id="safety-ring-gradient" x1="20" y1="20" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#34f5c5" />
+            <stop stopColor="#2dd4bf" />
             <stop offset="0.55" stopColor="#22d3ee" />
-            <stop offset="1" stopColor="#3b82f6" />
+            <stop offset="1" stopColor="#0ea5e9" />
           </linearGradient>
         </defs>
       </svg>
@@ -167,7 +167,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <section className="relative overflow-hidden rounded-3xl border border-edge bg-gradient-to-br from-[#0a1f45] via-ink-900 to-ink-950">
+      <section className="relative overflow-hidden rounded-3xl border border-edge bg-gradient-to-br from-ink-800 via-ink-900 to-ink-950">
         <div className="pointer-events-none absolute inset-0 cyber-grid opacity-60" aria-hidden="true" />
         <div
           className="pointer-events-none absolute -left-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-signal-blue/25 blur-[110px]"
