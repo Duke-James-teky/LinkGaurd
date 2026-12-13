@@ -147,7 +147,7 @@ export default function AdminOverview() {
                         <Cell key={entry.key} fill={VERDICT_COLORS[entry.key] || '#94a3b8'} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} itemStyle={{ color: '#e6eefb', fontSize: 12 }} />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} itemStyle={{ color: '#e8f0fa', fontSize: 12 }} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -193,7 +193,7 @@ export default function AdminOverview() {
                   <Tooltip
                     contentStyle={CHART_TOOLTIP_STYLE}
                     cursor={{ fill: 'rgba(255,255,255,0.04)' }}
-                    itemStyle={{ color: '#e6eefb', fontSize: 12 }}
+                    itemStyle={{ color: '#e8f0fa', fontSize: 12 }}
                   />
                   <Bar dataKey="count" fill="#22d3ee" radius={[6, 6, 0, 0]} />
                 </BarChart>
