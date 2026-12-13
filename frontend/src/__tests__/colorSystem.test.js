@@ -54,6 +54,6 @@ describe('LinkGuard color system', () => {
     expect(source).not.toMatch(/\btext-slate-(600|700|800)\b/)
     expect(source).not.toMatch(/\btext-accent-(600|700|800)\b/)
     expect(source).not.toMatch(/\bbg-accent-50(?:\/(50|60))?\b/)
-    expect(source).not.toMatch(/\bborder-accent-200\b/)
+    expect(source).not.toMatch(/\bborder-accent-200\b/)\n    expect(source).not.toMatch(/\bborder-accent-100\b/)
   })
 })
