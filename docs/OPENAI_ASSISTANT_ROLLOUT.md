@@ -1,53 +1,76 @@
-# OpenAI Assistant rollout
+# LinkGuard Assistant rollout
 
-## What this branch changes
+## Default chat provider
 
-- Selects OpenAI as LinkGuard's preferred assistant provider while keeping the global provider gate closed by default.
-- Uses the OpenAI Responses API with `gpt-6.3-astra` for assistant text.
-- Requests input and output moderation on Responses calls.
-- Sets `store=false` on Responses requests. This is a request-level storage setting; it does **not** mean the organization has Zero Data Retention (ZDR), and it does not override default abuse-monitoring retention.
-- Adds a gated GPT Image generation endpoint using `gpt-image-2.6-flare`.
-- Saves generated output in LinkGuard's private, expiring image store and charges it against the existing per-user daily image quota.
-- Keeps image understanding and GPT-Live voice disabled. Image understanding needs a separate child-safety image-handling decision; GPT-Live needs realtime transcript monitoring and intervention before it is exposed to minors.
+LinkGuard's default conversational provider is Google Gemini 3.5 Flash-Lite
+(`gemini-3.5-flash-lite`). The backend already implements the Gemini
+`generateContent` API. One shared API key is held by the backend; end users
+do not need their own provider accounts or keys.
 
-## Current fail-closed defaults
+The assistant endpoint is authenticated. Any signed-in LinkGuard user can use
+it; access is not restricted to administrators. Per-user daily limits are
+enforced by the backend. Anonymous chat is not enabled.
 
-The following are deliberate defaults in `backend/app/core/config.py` and `backend/.env.example`:
+## Deliberate provider approval gate
+
+The default remains fail-closed:
 
 ```dotenv
 AI_ASSISTANT_ENABLED=true
-AI_PROVIDER=openai
+AI_PROVIDER=gemini
 AI_PROVIDER_ALLOWED=false
-
-OPENAI_API_KEY=
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_ASSISTANT_MODEL=gpt-6.3-astra
-OPENAI_MODERATION_MODEL=omni-moderation-latest
-OPENAI_IMAGE_MODEL=gpt-image-2.6-flare
-
-AI_IMAGE_GENERATION_ENABLED=false
-AI_LIVE_VOICE_ENABLED=false
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta
 ```
 
-The model choice does not activate the integration. The global gate and feature-specific gates remain closed until the API organization owner has completed a documented review.
+Changing the model or provider does not approve the provider. A responsible
+adult/API organization owner must own and manage the provider account, review
+the current provider terms, confirm that this youth-accessible use case is
+permitted, and complete the required privacy, child-consent, age-assurance,
+disclosure, moderation, reporting/escalation and data-retention review before
+opening `AI_PROVIDER_ALLOWED`.
 
-## Provider account and secrets
+Google's Gemini API free-tier access is project/account dependent and subject
+to quotas. It is not a guarantee of unlimited or permanent free service.
+Check the exact model availability and current limits in the API project before
+launch. Do not enable paid billing or increase quotas without the owner's
+approval.
 
-- A responsible adult/API organization owner must own the provider account, accept the applicable API agreement, configure billing and usage alerts, and review whether the use case is permitted.
-- Put `OPENAI_API_KEY` only in the backend host's secret environment (Render service environment). Never put it in a Vite variable, frontend code, Git, a browser bundle, issue, screenshot, or chat message.
-- After saving a secret, redeploy the backend. Never paste the key into the repository or this conversation.
-- Image generation is metered. The existing database quota currently permits five image actions per free user per UTC day. It is intentionally not unlimited.
+## Key handling
 
-## Child-safety and privacy gate
+- Store `GEMINI_API_KEY` only as a secret environment variable on the backend
+  service (for example, the private environment settings of the Render API).
+- Never put the key in the frontend, a `VITE_*` variable, Git, a public issue,
+  screenshot, or chat message.
+- Do not send the provider key to individual users.
+- Set `AI_PROVIDER=gemini` and the approved key on the backend service only.
+  Keep `AI_PROVIDER_ALLOWED=false` until the review above is complete.
 
-LinkGuard is intended for a youth-accessible audience. Before opening the provider gate, the responsible organization owner should review the current OpenAI API Services Agreement, the under-18 API guidance, local privacy/child-consent laws, appropriate disclosures, age assurance, moderation, reporting and escalation, and account-level data controls.
+## Safety and feature limits
 
-For personal data of children under 13 (or the applicable age of digital consent), OpenAI's API guidance requires Zero Data Retention to be implemented before processing that data. A request-level `store=false` setting is not a substitute for an approved ZDR arrangement. This code does not yet implement an age/guardian-consent workflow or a complete under-13 access restriction, so it must not be represented as ready for a public 10+ launch.
-
-## GPT-Live voice is a later phase
-
-The official GPT-Live browser flow uses WebRTC and a trusted backend to create sessions. A youth-facing rollout also needs a backend monitoring path for input and output transcript events, policy checks, prompt/output interventions, clear microphone disclosures, consent, and tested handling of unsafe or interrupted speech. LinkGuard's current recorded-voice endpoint deliberately sends no audio to a provider and returns an unavailable response. Do not set `AI_LIVE_VOICE_ENABLED=true` until those controls are implemented, tested and reviewed.
+- Gemini chat requests use explicit safety thresholds for harassment, hate
+  speech, sexually explicit content and dangerous content. Google's core
+  protections remain active.
+- The assistant system prompt also requires age-appropriate responses and
+  prohibits requests for children's contact details, exact location, passwords,
+  verification codes or private school records.
+- LinkGuard's deterministic scanner remains authoritative for risk scores and
+  verdicts. The assistant may explain scan results, but it does not create a
+  verdict.
+- Image understanding remains unavailable. Image generation is a separate,
+  metered OpenAI feature and stays disabled by default.
+- Voice transcription and live voice stay disabled. Do not turn them on until
+  audio handling, transcript monitoring/intervention, consent and youth-safety
+  review are implemented and approved.
 
 ## Verification
 
-Automated tests in this branch mock provider responses; they do not use a live API key, spend money, or prove that the Render account has access to the selected model. A real provider smoke test, approved organization settings, usage limits, and browser testing are still required before deployment.
+Automated tests mock provider responses. They do not contact Gemini, prove
+project-level access, or incur API usage. Before launch, the responsible
+organization owner must perform a small test using a synthetic, non-personal
+prompt, confirm the project's quota and billing state, check failure handling,
+and review the privacy/disclosure experience.
+
+A request-level storage option is not a substitute for reviewing the provider's
+actual data-retention terms and any applicable legal requirements.
