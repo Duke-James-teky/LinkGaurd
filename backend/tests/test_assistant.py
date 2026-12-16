@@ -199,6 +199,12 @@ def test_request_carries_guardrails_and_keeps_user_text_out_of_system(monkeypatc
     assert body["contents"][0]["parts"][0]["text"] == injection
     assert captured[0]["headers"]["x-goog-api-key"] == STUB_KEY
     assert settings.gemini_model in captured[0]["url"]
+    assert body["safetySettings"] == [
+        {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
+        {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
+        {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_LOW_AND_ABOVE"},
+        {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_LOW_AND_ABOVE"},
+    ]
 
 
 def _reference_block(prompt: str, heading: str, next_heading: str) -> str:

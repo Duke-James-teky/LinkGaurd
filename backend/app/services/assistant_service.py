@@ -196,6 +196,26 @@ def _gemini(
             "maxOutputTokens": MAX_REPLY_TOKENS,
             "topP": 0.95,
         },
+        # Explicitly enable adjustable safety classifiers. Google's core
+        # protections, including child-safety protections, remain active too.
+        "safetySettings": [
+            {
+                "category": "HARM_CATEGORY_HARASSMENT",
+                "threshold": "BLOCK_MEDIUM_AND_ABOVE",
+            },
+            {
+                "category": "HARM_CATEGORY_HATE_SPEECH",
+                "threshold": "BLOCK_MEDIUM_AND_ABOVE",
+            },
+            {
+                "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                "threshold": "BLOCK_LOW_AND_ABOVE",
+            },
+            {
+                "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+                "threshold": "BLOCK_LOW_AND_ABOVE",
+            },
+        ],
     }
     if grounding:
         # Google Search grounding. Only enabled when the owner approves the cost
