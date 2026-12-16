@@ -23,3 +23,12 @@ def test_production_requires_seed_to_be_explicitly_disabled():
 
 def test_public_metrics_are_disabled_by_default():
     assert Settings().metrics_enabled is False
+
+
+def test_assistant_defaults_to_gemini_but_provider_gate_stays_closed():
+    settings = Settings(_env_file=None)
+    assert settings.ai_provider == "gemini"
+    assert settings.gemini_model == "gemini-3.5-flash-lite"
+    assert settings.ai_provider_allowed is False
+    assert settings.ai_image_generation_enabled is False
+    assert settings.ai_live_voice_enabled is False
