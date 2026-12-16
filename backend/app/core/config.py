@@ -116,10 +116,10 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
 
-    # LinkGuard Assistant. OpenAI Responses is the preferred provider path.
-    # Keep the global gate closed until the API account owner has completed
-    # provider-contract, child-privacy, consent and safety reviews for the
-    # application's actual audience. This is a fail-closed production default.
+    # LinkGuard Assistant. Gemini is the default text provider; OpenAI remains
+    # available as an optional provider. Keep the global gate closed until the
+    # responsible API organization owner completes provider, privacy, consent
+    # and safety reviews for the application's actual audience.
     ai_assistant_enabled: bool = True
     ai_provider_allowed: bool = False
     ai_provider: Literal["auto", "gemini", "openai", "none"] = "gemini"
