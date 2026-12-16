@@ -26,9 +26,11 @@ def test_public_metrics_are_disabled_by_default():
 
 
 def test_assistant_defaults_to_gemini_but_provider_gate_stays_closed():
-    settings = Settings(_env_file=None)
-    assert settings.ai_provider == "gemini"
-    assert settings.gemini_model == "gemini-3.5-flash-lite"
-    assert settings.ai_provider_allowed is False
-    assert settings.ai_image_generation_enabled is False
-    assert settings.ai_live_voice_enabled is False
+    # Inspect declared model defaults so CI-provided environment overrides do
+    # not change what this regression test is asserting.
+    defaults = Settings.model_fields
+    assert defaults["ai_provider"].default == "gemini"
+    assert defaults["gemini_model"].default == "gemini-3.5-flash-lite"
+    assert defaults["ai_provider_allowed"].default is False
+    assert defaults["ai_image_generation_enabled"].default is False
+    assert defaults["ai_live_voice_enabled"].default is False
