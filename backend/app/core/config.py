@@ -122,7 +122,7 @@ class Settings(BaseSettings):
     # application's actual audience. This is a fail-closed production default.
     ai_assistant_enabled: bool = True
     ai_provider_allowed: bool = False
-    ai_provider: Literal["auto", "gemini", "openai", "none"] = "openai"
+    ai_provider: Literal["auto", "gemini", "openai", "none"] = "gemini"
     openai_assistant_model: str = "gpt-6.3-astra"
     openai_moderation_model: str = "omni-moderation-latest"
     openai_image_model: str = "gpt-image-2.6-flare"
